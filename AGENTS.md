@@ -4,8 +4,8 @@
 |----------|-------|
 | PROJECT_NAME | Templato1 |
 | REPO | your-username/templato1 |
-| AUTHOR_NAME | Your Name |
-| AUTHOR_GITHUB | your-username |
+| AUTHOR_NAME | Nicolas Dwi Dharma |
+| AUTHOR_GITHUB | nekonaru |
 | PROJECT_KIND | web |
 | STACK | Astro + TypeScript |
 | PLATFORMS | Web |

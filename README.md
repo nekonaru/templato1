@@ -56,32 +56,31 @@ Content lives in typed data files and JSON collections. Images are optimized at 
 
 | Feature | Description |
 |---------|-------------|
-| **Home** | Hero, persona portraits, animated counters, selected projects, and gallery preview |
-| **About and Education** | Personal data, interests, experience, and a four stage education timeline |
-| **Skills** | Three skill groups with animated progress bars and a tool list |
-| **Projects** | Seven projects with category filters and individual detail pages |
-| **Gallery** | 28 photos with category filters and a keyboard accessible lightbox |
-| **Notes** | Long form article pages generated from migrated content |
-| **Manifesto** | Four creative pillars behind the creative identity |
-| **Contact** | Validated form with honeypot, email fallback, copy button, and social links |
+| **Three homes** | Professional CV, creative zine, and studio console on separate routes |
+| **Content pages** | About, education, skills, projects, gallery, notes, karya, manifesto, and more |
+| **Empty states** | Every list explains what to add and which file to edit |
+| **Contact** | Form with honeypot, email fallback, copy button, and social links |
+| **Workspace** | Per persona collections, preferences, export, import, and reset |
 
 ### Interface
 
 | Feature | Description |
 |---------|-------------|
-| **Two personas** | Professional and creative modes share one layout and change accents and portraits |
+| **Isolated personas** | Each route keeps its own storage, links, navigation, and visual identity |
+| **Persona switch** | Header control opens an explicit dialog with three destinations |
 | **Theme control** | Light and dark themes follow the system preference and remember the choice |
 | **Bilingual UI** | Indonesian and English text switch without a page reload |
-| **Command palette** | Ctrl or Cmd plus K searches pages, projects, notes, and photos |
+| **Command palette** | Ctrl or Cmd plus K searches with arrow keys and per persona history |
 | **Reduced motion** | Animations fall back to final states when the system requests less motion |
 
 ### Technical
 
 | Feature | Description |
 |---------|-------------|
-| **Build time images** | WebP output at thumbnail and lightbox sizes, with lazy loading and reserved dimensions |
-| **Design tokens** | One token file drives colors, spacing, type scale, radius, and motion |
-| **Single source data** | Profile, projects, gallery, notes, timeline, and skills live in typed modules |
+| **Build time images** | WebP output with lazy loading and reserved dimensions |
+| **Design tokens** | One persona config generates colors, spacing, type scale, radius, and motion |
+| **Typed data** | Profile, projects, gallery, notes, timeline, and skills live in typed modules |
+| **Authoring tools** | Scaffold new entries and validate slugs and image references |
 | **SEO and feeds** | Canonical URLs, Open Graph tags, Person schema, sitemap, robots, and RSS |
 | **Automated gates** | Typecheck, tests with coverage, build, dash and secret scans, and link check |
 
@@ -312,10 +311,10 @@ They are migrated from the older portfolio and stored in `src/assets/galeri`. As
 
 <div align="center">
 
-| Placeholder |
+| [![Nicolas Dwi Dharma](https://github.com/nekonaru.png?size=100)](https://github.com/nekonaru) |
 |:---:|
-| **Your Name** |
-| Replace this section with your details |
+| **Nicolas Dwi Dharma** |
+| [github.com/nekonaru](https://github.com/nekonaru) |
 
 </div>
 

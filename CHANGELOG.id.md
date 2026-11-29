@@ -1,3 +1,21 @@
+## v2.0.1
+
+Lengkapi terjemahan English dan cantumkan penulis template.
+
+### Fitur baru
+
+- **Label opsi dinamis.** Opsi pilihan kini berganti bahasa bersama antarmuka lainnya.
+
+### Peningkatan
+
+- **Kredit penulis.** README dan metadata proyek kini mencantumkan Nicolas Dwi Dharma sebagai penulis.
+- **Tabel fitur baru.** Kedua README menggambarkan template tiga persona, bukan konten contoh lama.
+
+### Perbaikan bug
+
+- **Navigasi campur bahasa.** Label bio, beranda creative, halaman sukses, dan koleksi kini sepenuhnya berganti ke English.
+- **Label favorit lama.** Tombol koleksi dan favorit kini ikut berubah saat bahasa diganti.
+
 ## v2.0.0
 
 Fitur yang sudah ada dirapikan dan starter lebih mudah diisi, diperiksa, dan di-deploy.

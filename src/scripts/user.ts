@@ -239,6 +239,7 @@ export function initUser(): void {
   trackView(window.location.pathname);
   applyUserLabels();
   document.addEventListener('astro:page-load', applyUserLabels);
+  document.addEventListener('porto:langchange', applyUserLabels);
   initFavorites();
   initReading();
   initShare();

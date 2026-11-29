@@ -56,32 +56,31 @@ Konten disimpan dalam file data bertipe dan koleksi JSON. Gambar dioptimalkan sa
 
 | Fitur | Deskripsi |
 |-------|-----------|
-| **Beranda** | Hero, potret dua persona, penghitung animasi, proyek pilihan, dan pratinjau galeri |
-| **Tentang dan Pendidikan** | Data diri, minat, pengalaman, dan linimasa pendidikan empat jenjang |
-| **Keterampilan** | Tiga kelompok skill dengan progress bar animasi dan daftar alat |
-| **Proyek** | Tujuh proyek dengan filter kategori dan halaman detail tersendiri |
-| **Galeri** | 28 foto dengan filter kategori dan lightbox yang bisa dipakai dengan keyboard |
-| **Catatan** | Halaman artikel panjang yang dibuat dari konten hasil migrasi |
-| **Manifesto** | Empat pilar kreatif di balik identitas kreatif |
-| **Kontak** | Form tervalidasi dengan honeypot, fallback email, tombol salin, dan tautan sosial |
+| **Tiga beranda** | CV profesional, zine kreatif, dan konsol studio pada rute terpisah |
+| **Halaman konten** | Tentang, pendidikan, keahlian, proyek, galeri, catatan, karya, manifesto, dan lainnya |
+| **Empty state** | Setiap daftar menjelaskan apa yang harus ditambah dan file mana yang diedit |
+| **Kontak** | Form dengan honeypot, fallback email, tombol salin, dan tautan sosial |
+| **Ruang kerja** | Koleksi, preferensi, ekspor, impor, dan reset per persona |
 
 ### Antarmuka
 
 | Fitur | Deskripsi |
 |-------|-----------|
-| **Dua persona** | Mode profesional dan kreatif memakai tata letak yang sama dan mengubah aksen serta potret |
+| **Persona terisolasi** | Tiap rute menyimpan state, tautan, navigasi, dan identitas visualnya sendiri |
+| **Ganti persona** | Kontrol di header membuka dialog dengan tiga tujuan eksplisit |
 | **Kontrol tema** | Tema terang dan gelap mengikuti preferensi sistem dan menyimpan pilihan |
 | **UI dwibahasa** | Teks Indonesia dan English berganti tanpa memuat ulang halaman |
-| **Palette perintah** | Ctrl atau Cmd ditambah K membuka pencarian halaman, proyek, catatan, dan foto |
+| **Palette perintah** | Ctrl atau Cmd ditambah K membuka pencarian dengan panah dan riwayat per persona |
 | **Gerakan berkurang** | Animasi kembali ke keadaan akhir saat sistem meminta lebih sedikit gerakan |
 
 ### Teknis
 
 | Fitur | Deskripsi |
 |-------|-----------|
-| **Gambar saat build** | Output WebP untuk ukuran thumbnail dan lightbox, dengan lazy loading dan dimensi tersimpan |
-| **Token desain** | Satu file token mengatur warna, spasi, skala tipografi, radius, dan gerakan |
-| **Data tunggal** | Profil, proyek, galeri, catatan, linimasa, dan skill disimpan dalam modul bertipe |
+| **Gambar saat build** | Output WebP dengan lazy loading dan dimensi tersimpan |
+| **Token desain** | Satu config persona menghasilkan warna, spasi, skala tipografi, radius, dan gerakan |
+| **Data bertipe** | Profil, proyek, galeri, catatan, linimasa, dan skill disimpan dalam modul bertipe |
+| **Alat authoring** | Buat entri baru dan periksa slug serta referensi gambar |
 | **SEO dan feed** | URL kanonik, tag Open Graph, skema Person, sitemap, robots, dan RSS |
 | **Gerbang otomatis** | Pemeriksaan tipe, tes dengan cakupan, build, pemindaian tanda baca dan rahasia, serta pengecekan tautan |
 
@@ -312,10 +311,10 @@ Foto tersebut dimigrasikan dari portofolio lama dan disimpan di `src/assets/gale
 
 <div align="center">
 
-| Placeholder |
+| [![Nicolas Dwi Dharma](https://github.com/nekonaru.png?size=100)](https://github.com/nekonaru) |
 |:---:|
-| **Your Name** |
-| Ganti bagian ini dengan data Anda |
+| **Nicolas Dwi Dharma** |
+| [github.com/nekonaru](https://github.com/nekonaru) |
 
 </div>
 

@@ -17,11 +17,11 @@ const base = import.meta.env.BASE_URL;
       <p><B id={profile.tagline.id} en={profile.tagline.en} /></p>
       <a class="button button--accent" href={`mailto:${profile.email}`}>{profile.email}</a>
       <div class="bio-links">
-        <a class="bio-link" href={`${base}projects/`}>Proyek / Projects <span>&#8594;</span></a>
-        <a class="bio-link" href={`${base}karya/`}>Karya / Works <span>&#8594;</span></a>
-        <a class="bio-link" href={`${base}gallery/`}>Galeri / Gallery <span>&#8594;</span></a>
+        <a class="bio-link" href={`${base}projects/`}><span data-lang="id">Proyek</span><span data-lang="en">Projects</span> <span>&#8594;</span></a>
+        <a class="bio-link" href={`${base}karya/`}><span data-lang="id">Karya</span><span data-lang="en">Works</span> <span>&#8594;</span></a>
+        <a class="bio-link" href={`${base}gallery/`}><span data-lang="id">Galeri</span><span data-lang="en">Gallery</span> <span>&#8594;</span></a>
         <a class="bio-link" href={`${base}cv/`}>CV <span>&#8594;</span></a>
-        <a class="bio-link" href={`${base}contact/`}>Kontak / Contact <span>&#8594;</span></a>
+        <a class="bio-link" href={`${base}contact/`}><span data-lang="id">Kontak</span><span data-lang="en">Contact</span> <span>&#8594;</span></a>
       </div>
       <div class="bio-socials mono">
         {profile.socials.map((social) => (

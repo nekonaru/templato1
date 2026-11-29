@@ -36,6 +36,10 @@ export function applyLabels() {
     }
   });
 
+  doc.querySelectorAll('[data-text-en]').forEach((element) => {
+    element.textContent = pick(lang, element.dataset.textId || '', element.dataset.textEn || '');
+  });
+
   const langText = lang.toUpperCase();
   const langSpan = doc.querySelector('#lang-toggle span');
   if (langSpan) langSpan.textContent = langText;
