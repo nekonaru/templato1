@@ -1,3 +1,9 @@
+## v2.0.2
+
+### Bug fixes
+
+- **Footer heading order.** Footer column headings are now `h2` instead of `h3`, so pages without a mid level heading pass the accessibility audit.
+
 ## v2.0.1
 
 Complete the English translation and credit the template author.

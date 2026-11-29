@@ -1,3 +1,9 @@
+## v2.0.2
+
+### Perbaikan bug
+
+- **Urutan judul footer.** Judul kolom footer kini memakai `h2`, bukan `h3`, sehingga halaman tanpa judul tingkat menengah lolos audit aksesibilitas.
+
 ## v2.0.1
 
 Lengkapi terjemahan English dan cantumkan penulis template.
