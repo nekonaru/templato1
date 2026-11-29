@@ -1,0 +1,15 @@
+---
+import { ui, type UiKey } from '~/i18n/ui';
+
+interface Props {
+  k: UiKey;
+  as?: 'span' | 'p' | 'div' | 'li' | 'strong' | 'em';
+  class?: string;
+}
+
+const { k, as = 'span', class: className } = Astro.props;
+const Tag = as;
+---
+
+<Tag data-lang="id" class={className}>{ui.id[k]}</Tag>
+<Tag data-lang="en" class={className}>{ui.en[k]}</Tag>

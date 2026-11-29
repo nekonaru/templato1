@@ -1,3 +1,29 @@
+## v3.0.0
+
+Existing features are deepened and the starter gains its own quality gates.
+
+### New features
+
+- **Central i18n dictionary.** New interface strings live in `src/i18n/ui.ts` and render through a typed `T` component.
+- **Build time link scoping.** A post build pass prefixes internal links per persona and skips explicit persona switches.
+- **Return path.** The persona dialog offers a link back to the previous persona and page.
+- **Search filters.** Results can be filtered by kind, with a per kind summary.
+- **Storage inspector.** Workspace shows every scoped key, value, and size.
+- **Intl formatting.** Dates and numbers follow the active language.
+- **Shared primitives.** Button, Card, Chip, SectionHeader, Stat, DataTable, and Dialog are available as components.
+- **Authoring v2.** `content:status`, `content:preview`, and `scaffold:interactive` join the existing scripts.
+- **Accessibility audit.** `npm run audit:a11y` checks heading order, labels, and alt text on built HTML.
+
+### Improvements
+
+- **Gallery metadata.** Photos can declare camera, date, and location, shown in the lightbox.
+- **Lightbox zoom.** Mouse wheel and plus or minus keys toggle zoom.
+- **Persona aware sitemap input.** Scoped links keep generated URLs inside the active persona.
+
+### Bug fixes
+
+- **Step labels.** Inquiry step buttons now expose accessible names.
+
 ## v2.0.2
 
 ### Bug fixes

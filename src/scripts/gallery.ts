@@ -24,7 +24,8 @@ function render(): void {
     const width = trigger?.dataset.width || item.src.width;
     const height = trigger?.dataset.height || item.src.height;
     const format = (trigger?.dataset.format || item.src.format).toUpperCase();
-    exif.textContent = `${width} × ${height} / ${format}`;
+    const extra = [item.camera, item.date, item.location].filter(Boolean).join(' / ');
+    exif.textContent = extra ? `${width} × ${height} / ${format} / ${extra}` : `${width} × ${height} / ${format}`;
   }
   if (counter) counter.textContent = `${position + 1} / ${visible.length}`;
 }
@@ -77,6 +78,13 @@ function init(): void {
   }, 'lightboxKeyBound');
 
   let touchX = 0;
+  bindOnce(dialog, 'wheel', (event: Event) => {
+    const wheel = event as WheelEvent;
+    if (!image) return;
+    wheel.preventDefault();
+    image.classList.toggle('is-zoomed', wheel.deltaY < 0);
+  }, 'lightboxWheelBound');
+
   bindOnce(dialog, 'touchstart', (event: Event) => {
     touchX = (event as TouchEvent).changedTouches[0].screenX;
   }, 'lightboxTouchStartBound');

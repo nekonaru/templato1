@@ -1,5 +1,6 @@
 ---
 import { personaSwitchOptions } from '~/personas/config.mjs';
+import T from './T.astro';
 
 const options = personaSwitchOptions();
 ---
@@ -19,10 +20,53 @@ const options = personaSwitchOptions();
       </a>
     ))}
   </div>
+  <div id="persona-return" class="switch-return" hidden>
+    <a id="persona-return-link" href="#" data-allow-persona><T k="returnTo" /></a>
+  </div>
 </dialog>
 
 <script>
   const dialog = document.getElementById('persona-switch') as HTMLDialogElement | null;
+  const base = document.querySelector('meta[name="site-base"]')?.getAttribute('content') || '/templato1/';
+  const current = document.documentElement.dataset.persona || 'professional';
+
+  function prefixOf(persona: string): string {
+    return persona === 'professional' ? '' : `${persona}/`;
+  }
+
+  const returnBox = document.getElementById('persona-return');
+  const returnLink = document.getElementById('persona-return-link') as HTMLAnchorElement | null;
+  try {
+    const raw = sessionStorage.getItem('porto7:switch');
+    if (raw) {
+      const previous = JSON.parse(raw) as { persona: string; path: string };
+      if (previous.persona && previous.persona !== current) {
+        let path = previous.path || base;
+        const from = prefixOf(previous.persona);
+        const to = prefixOf(current);
+        if (from && path.includes(`/${from}`)) path = path.replace(`/${from}`, to ? `/${to}` : '/');
+        else if (!from && to) path = path.replace(base, `${base}${to}`);
+        if (returnLink) returnLink.href = path;
+        if (returnBox) returnBox.hidden = false;
+      }
+    }
+  } catch {
+    /* session storage is optional */
+  }
+
+  document.querySelectorAll<HTMLAnchorElement>('.switch-option').forEach((option) => {
+    option.addEventListener('click', () => {
+      try {
+        sessionStorage.setItem('porto7:switch', JSON.stringify({
+          persona: current,
+          path: window.location.pathname + window.location.search + window.location.hash,
+        }));
+      } catch {
+        /* session storage is optional */
+      }
+    });
+  });
+
   document.getElementById('persona-toggle')?.addEventListener('click', (event) => {
     event.preventDefault();
     event.stopPropagation();
@@ -43,4 +87,6 @@ const options = personaSwitchOptions();
   .switch-option strong { grid-column: 2 / -1; font-family: var(--font-display); font-size: var(--step-1); }
   .switch-option small { grid-column: 2; color: var(--muted); }
   .switch-option > span:last-child { grid-column: 3; }
+  .switch-return { padding: 0 var(--space-4) var(--space-4); }
+  .switch-return a { display: inline-block; padding-block: var(--space-2); color: var(--accent); font-size: var(--step--1); }
 </style>

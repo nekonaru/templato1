@@ -1,0 +1,17 @@
+---
+interface Props {
+  tone?: 'default' | 'accent';
+  class?: string;
+}
+
+const { tone = 'default', class: className } = Astro.props;
+---
+
+<span class:list={['chip', 'ui-chip', tone === 'accent' && 'chip--accent', className]}><slot /></span>
+
+<style>
+  .ui-chip { white-space: nowrap; }
+
+  html[data-persona='creative'] .ui-chip { border-width: 2px; }
+  html[data-persona='studio'] .ui-chip { letter-spacing: 0.08em; text-transform: uppercase; }
+</style>

@@ -326,7 +326,11 @@ Use the authoring scripts to add an entry without editing array syntax by hand.
 
 ```bash
 npm run scaffold -- project my-project
+npm run scaffold:interactive
+npm run content:status
+npm run content:preview
 npm run validate:content
+npm run audit:a11y
 ```
 
 `npm run scaffold` appends a minimal entry to the matching file and refuses duplicate slugs or ids. Supported types: `project`, `note`, `photo`, `service`, `episode`, `video`, `lab-note`, `case-study`.
@@ -344,7 +348,7 @@ npm run validate:content
 
 Replace the placeholder values in the new entry with your own content. Put images in `src/assets/` and update the import in the data file. Sample entries for every collection are in `examples/`. That folder is documentation only and is not imported by the build.
 
-`npm run validate:content` checks duplicate slugs and ids, image references under `src/assets/`, and the JSON collections in `src/content/`. Run it before every commit.
+`npm run scaffold:interactive` asks for the type and slug. `npm run content:status` reports which collections are still empty. `npm run content:preview` writes a self contained HTML preview into `preview/`, which is ignored by git. `npm run validate:content` checks duplicate slugs and ids, image references under `src/assets/`, and the JSON collections in `src/content/`. `npm run audit:a11y` checks heading order, labels, and alt text on the built site. Run these before every commit.
 
 ---
 

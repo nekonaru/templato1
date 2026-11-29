@@ -45,6 +45,9 @@ export interface GalleryImage {
   subtitle: Record<Locale, string>;
   category: 'alam' | 'kota' | 'potret';
   album?: 'astro' | 'street' | 'nature' | 'portrait';
+  camera?: string;
+  date?: string;
+  location?: string;
   caption: Record<Locale, string>;
   alt: Record<Locale, string>;
   src: ImageMetadata;

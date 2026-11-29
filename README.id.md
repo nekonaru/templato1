@@ -326,7 +326,11 @@ Pakai skrip penulisan untuk menambah entri tanpa mengedit sintaks array secara m
 
 ```bash
 npm run scaffold -- project nama-proyek
+npm run scaffold:interactive
+npm run content:status
+npm run content:preview
 npm run validate:content
+npm run audit:a11y
 ```
 
 `npm run scaffold` menambahkan entri minimal ke berkas yang sesuai dan menolak slug atau id yang duplikat. Jenis yang didukung: `project`, `note`, `photo`, `service`, `episode`, `video`, `lab-note`, `case-study`.
@@ -344,7 +348,7 @@ npm run validate:content
 
 Ganti nilai placeholder pada entri baru dengan konten Anda sendiri. Simpan gambar di `src/assets/` dan perbarui impor di berkas data. Contoh entri untuk setiap koleksi ada di `examples/`. Folder tersebut hanya dokumentasi dan tidak diimpor saat build.
 
-`npm run validate:content` memeriksa slug dan id duplikat, referensi gambar di `src/assets/`, dan koleksi JSON di `src/content/`. Jalankan sebelum setiap commit.
+`npm run scaffold:interactive` menanyakan jenis dan slug. `npm run content:status` melaporkan koleksi yang masih kosong. `npm run content:preview` menulis pratinjau HTML mandiri ke `preview/` yang diabaikan git. `npm run validate:content` memeriksa slug dan id duplikat, referensi gambar di `src/assets/`, dan koleksi JSON di `src/content/`. `npm run audit:a11y` memeriksa urutan judul, label, dan alt teks pada situs hasil build. Jalankan semuanya sebelum setiap commit.
 
 ---
 

@@ -1,0 +1,55 @@
+---
+interface Props {
+  href?: string;
+  variant?: 'default' | 'accent' | 'ghost';
+  size?: 'sm' | 'md' | 'lg';
+  class?: string;
+}
+
+const { href, variant = 'default', size = 'md', class: className } = Astro.props;
+const Tag = href ? 'a' : 'button';
+---
+
+<Tag
+  class:list={['ui-button', `ui-button--${variant}`, `ui-button--${size}`, className]}
+  href={href}
+  type={href ? undefined : 'button'}
+>
+  <slot />
+</Tag>
+
+<style>
+  .ui-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--step--1);
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), transform var(--dur) var(--ease);
+  }
+  .ui-button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  .ui-button:active:not(:disabled) { transform: translateY(1px); }
+  .ui-button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .ui-button--accent { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .ui-button--accent:hover:not(:disabled) { background: var(--surface); color: var(--accent); }
+
+  .ui-button--ghost { background: transparent; border-color: transparent; color: var(--muted); }
+  .ui-button--ghost:hover:not(:disabled) { background: var(--surface); border-color: var(--line); color: var(--text); }
+
+  .ui-button--sm { min-block-size: 32px; padding: var(--space-1) var(--space-3); }
+  .ui-button--md { min-block-size: 44px; padding: var(--space-3) var(--space-5); }
+  .ui-button--lg { min-block-size: 56px; padding: var(--space-4) var(--space-6); font-size: var(--step-0); }
+
+  html[data-persona='creative'] .ui-button--accent:hover:not(:disabled) { box-shadow: 3px 3px 0 var(--accent); }
+  html[data-persona='studio'] .ui-button { letter-spacing: 0.06em; text-transform: uppercase; }
+</style>

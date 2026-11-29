@@ -1,0 +1,50 @@
+---
+interface Props {
+  columns: Array<{ key: string; label: string }>;
+  rows: Array<Record<string, string>>;
+  class?: string;
+}
+
+const { columns, rows, class: className } = Astro.props;
+---
+
+<div class:list={['data-table-wrap', className]}>
+  <table class="data-table">
+    <thead>
+      <tr>
+        {columns.map((column) => <th scope="col">{column.label}</th>)}
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((row) => (
+        <tr>
+          {columns.map((column) => <td>{row[column.key] ?? ''}</td>)}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .data-table-wrap { overflow-x: auto; }
+  .data-table { inline-size: 100%; border-collapse: collapse; font-size: var(--step--1); }
+  .data-table th,
+  .data-table td {
+    padding: var(--space-3) var(--space-4);
+    border-block-end: 1px solid var(--line);
+    text-align: start;
+    vertical-align: top;
+  }
+  .data-table th {
+    background: var(--surface);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .data-table tbody tr:hover { background: var(--surface-2); }
+
+  html[data-persona='studio'] .data-table th { color: var(--text); text-transform: none; }
+</style>

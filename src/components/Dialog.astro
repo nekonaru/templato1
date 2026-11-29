@@ -1,0 +1,58 @@
+---
+interface Props {
+  id: string;
+  label: string;
+  class?: string;
+}
+
+const { id, label, class: className } = Astro.props;
+---
+
+<dialog id={id} class:list={['dialog', 'ui-dialog', className]} aria-label={label}>
+  <button type="button" class="dialog-close" data-dialog-close aria-label="Close">
+    <span aria-hidden="true">&times;</span>
+  </button>
+  <slot />
+</dialog>
+
+<style>
+  .ui-dialog { position: relative; }
+  .dialog-close {
+    position: absolute;
+    inset-block-start: var(--space-3);
+    inset-inline-end: var(--space-3);
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    inline-size: 32px;
+    block-size: 32px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--muted);
+    font: inherit;
+    font-size: var(--step-1);
+    line-height: 1;
+    cursor: pointer;
+    transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+  }
+  .dialog-close:hover { color: var(--accent); border-color: var(--accent); }
+
+  html[data-persona='creative'] .dialog-close { border-width: 2px; }
+</style>
+
+<script>
+  function bindDialogClose() {
+    document.querySelectorAll<HTMLButtonElement>('[data-dialog-close]').forEach((button) => {
+      if (button.dataset.dialogCloseBound === 'true') return;
+      button.dataset.dialogCloseBound = 'true';
+      button.addEventListener('click', () => {
+        const host = button.closest('dialog');
+        if (host && typeof host.close === 'function') host.close();
+      });
+    });
+  }
+
+  bindDialogClose();
+  document.addEventListener('astro:page-load', bindDialogClose);
+</script>

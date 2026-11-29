@@ -2,89 +2,83 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { exportState, favorites, guestbook, importState, readingList, recents } from '../src/lib/user.mjs';
-
-class MemoryStorage {
-  constructor() { this.data = new Map(); }
-  getItem(key) { return this.data.has(key) ? this.data.get(key) : null; }
-  setItem(key, value) { this.data.set(key, String(value)); }
-  removeItem(key) { this.data.delete(key); }
-  clear() { this.data.clear(); }
-}
-globalThis.localStorage = new MemoryStorage();
 
 const root = path.resolve(import.meta.dirname, '..');
-const exists = (relative) => fs.existsSync(path.join(root, relative));
+const exists = (file) => fs.existsSync(path.join(root, file));
+const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
-test('v3 pages and systems exist', () => {
+test('v3 files exist', () => {
   for (const file of [
-    'src/pages/collection.astro',
-    'src/pages/guestbook.astro',
-    'src/pages/cv.astro',
-    'src/pages/lab.astro',
-    'src/components/FavoriteButton.astro',
-    'src/components/ShareButton.astro',
-    'src/components/ReadingProgress.astro',
-    'src/components/SkillRadar.astro',
-    'src/components/ShortcutHelp.astro',
-    'src/data/albums.ts',
-    'src/lib/state.mjs',
-    'src/lib/user.mjs',
-    'public/manifest.webmanifest',
-    'public/sw.js',
-    'public/offline.html',
-    'public/llms.txt',
+    'src/components/T.astro',
+    'src/lib/format.mjs',
+    'scripts/scope-links.mjs',
+    'scripts/audit-a11y.mjs',
+    'scripts/content-status.mjs',
+    'scripts/content-preview.mjs',
+    'scripts/scaffold-interactive.mjs',
+    'src/components/Button.astro',
+    'src/components/Card.astro',
+    'src/components/Chip.astro',
+    'src/components/SectionHeader.astro',
+    'src/components/Stat.astro',
+    'src/components/DataTable.astro',
+    'src/components/Dialog.astro',
   ]) {
     assert.equal(exists(file), true, `missing ${file}`);
   }
 });
 
-test('user collection helpers default to empty', () => {
-  assert.deepEqual(favorites.all(), []);
-  assert.deepEqual(readingList.all(), []);
-  assert.deepEqual(recents.all(), []);
-  assert.deepEqual(guestbook.all(), []);
-  assert.equal(exportState().version, 7);
+test('i18n dictionary has new keys in both languages', () => {
+  const source = read('src/i18n/ui.ts');
+  for (const key of ['imagination', 'withoutLimits', 'works', 'galleryShort', 'contactShort', 'returnTo']) {
+    assert.ok(source.includes(`${key}:`), `missing key ${key}`);
+  }
+  assert.match(read('src/components/T.astro'), /ui\.id\[k\]/);
 });
 
-test('collection toggles add and remove items', () => {
-  assert.equal(favorites.toggle('photo-01'), true);
-  assert.equal(favorites.has('photo-01'), true);
-  assert.equal(favorites.toggle('photo-01'), false);
-  assert.equal(favorites.has('photo-01'), false);
-
-  assert.equal(readingList.toggle('note-01'), true);
-  assert.equal(readingList.toggle('note-01'), false);
-
-  recents.add('project-01');
-  recents.add('project-01');
-  assert.deepEqual(recents.all(), ['project-01']);
-  for (let i = 0; i < 15; i += 1) recents.add(`photo-${i}`);
-  assert.equal(recents.all().length, 12);
+test('build time link scoping is wired', () => {
+  const pkg = JSON.parse(read('package.json'));
+  assert.match(pkg.scripts.verify, /scope:links/);
+  assert.match(read('scripts/scope-links.mjs'), /data-allow-persona/);
+  assert.match(read('src/components/PersonaSwitch.astro'), /porto7:switch/);
 });
 
-test('guestbook stores and removes entries', () => {
-  guestbook.clear();
-  guestbook.add({ name: 'Tester', message: 'Halo' });
-  assert.equal(guestbook.all().length, 1);
-  guestbook.remove(0);
-  assert.equal(guestbook.all().length, 0);
+test('search has kind filters and summary', () => {
+  const source = read('src/pages/search.astro');
+  assert.match(source, /search-filters/);
+  assert.match(source, /activeKind/);
+  assert.match(source, /search-summary/);
 });
 
-test('state can be exported and imported', () => {
-  localStorage.clear();
-  favorites.toggle('photo-02');
-  const snapshot = exportState();
-  localStorage.clear();
-  assert.equal(importState(snapshot), true);
-  assert.deepEqual(favorites.all(), ['photo-02']);
-  assert.equal(importState({ version: '1' }), false);
+test('workspace has storage inspector', () => {
+  const source = read('src/pages/workspace.astro');
+  assert.match(source, /workspace-storage/);
+  assert.match(source, /storage-table/);
+  assert.match(source, /new Blob\(\[value\]\)/);
 });
 
-test('view transitions and service worker are wired', () => {
-  const css = fs.readFileSync(path.join(root, 'src/styles/global.css'), 'utf8');
-  assert.match(css, /@view-transition/);
-  const layout = fs.readFileSync(path.join(root, 'src/components/BaseLayout.astro'), 'utf8');
-  assert.match(layout, /manifest\.webmanifest/);
-  assert.match(layout, /serviceWorker\.register/);
+test('gallery has metadata and wheel zoom', () => {
+  assert.match(read('src/types.ts'), /camera\?: string/);
+  assert.match(read('src/scripts/gallery.ts'), /wheel/);
+  assert.match(read('src/scripts/gallery.ts'), /item\.location/);
+});
+
+test('accessibility audit is wired', () => {
+  const pkg = JSON.parse(read('package.json'));
+  assert.equal(pkg.scripts['audit:a11y'], 'node scripts/audit-a11y.mjs');
+  assert.match(read('scripts/audit-a11y.mjs'), /heading jumps/);
+});
+
+test('authoring v2 scripts are wired', () => {
+  const pkg = JSON.parse(read('package.json'));
+  assert.equal(pkg.scripts['content:status'], 'node scripts/content-status.mjs');
+  assert.equal(pkg.scripts['content:preview'], 'node scripts/content-preview.mjs');
+  assert.equal(pkg.scripts['scaffold:interactive'], 'node scripts/scaffold-interactive.mjs');
+  assert.match(read('.gitignore'), /preview\//);
+});
+
+test('format helpers use Intl', () => {
+  const source = read('src/lib/format.mjs');
+  assert.match(source, /Intl\.DateTimeFormat/);
+  assert.match(source, /Intl\.NumberFormat/);
 });

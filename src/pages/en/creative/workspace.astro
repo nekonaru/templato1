@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '~/components/BaseLayout.astro';
 import B from '~/components/B.astro';
+import T from '~/components/T.astro';
 import { catalog } from '~/data/catalog';
 ---
 
@@ -16,24 +17,33 @@ import { catalog } from '~/data/catalog';
   <section class="section">
     <div class="container workspace-grid">
       <div>
-        <h2><B id="Favorit" en="Favorites" /></h2>
+        <h2><T k="favorites" /></h2>
         <ul id="workspace-favorites" class="item-list"></ul>
       </div>
       <div>
-        <h2><B id="Daftar baca" en="Reading list" /></h2>
+        <h2><T k="readingList" /></h2>
         <ul id="workspace-reading" class="item-list"></ul>
       </div>
       <div>
-        <h2><B id="Preferensi" en="Preferences" /></h2>
+        <h2><T k="preferences" /></h2>
         <dl id="workspace-preferences" class="preference-list"></dl>
       </div>
+      <div class="workspace-wide">
+        <h2><B id="Inspeksi penyimpanan" en="Storage inspector" /></h2>
+        <div class="table-scroll">
+          <table class="storage-table">
+            <thead><tr><th scope="col">Key</th><th scope="col">Value</th><th scope="col">Size</th></tr></thead>
+            <tbody id="workspace-storage"></tbody>
+          </table>
+        </div>
+      </div>
       <div>
-        <h2><B id="Data lokal" en="Local data" /></h2>
+        <h2><T k="localData" /></h2>
         <div class="data-actions">
-          <button id="workspace-export" class="button" type="button"><B id="Ekspor JSON" en="Export JSON" /></button>
-          <label class="button" for="workspace-file"><B id="Impor JSON" en="Import JSON" /></label>
+          <button id="workspace-export" class="button" type="button"><T k="exportJson" /></button>
+          <label class="button" for="workspace-file"><T k="importJson" /></label>
           <input id="workspace-file" type="file" accept="application/json" hidden />
-          <button id="workspace-reset" class="button button--accent" type="button"><B id="Reset persona ini" en="Reset this persona" /></button>
+          <button id="workspace-reset" class="button button--accent" type="button"><T k="resetPersona" /></button>
         </div>
         <p id="workspace-status" class="mono" role="status"></p>
       </div>
@@ -98,6 +108,37 @@ import { catalog } from '~/data/catalog';
     const status = document.getElementById('workspace-status');
     const report = (message) => { if (status) status.textContent = message; };
 
+    const storageBody = document.getElementById('workspace-storage');
+    function renderStorage() {
+      if (!storageBody) return;
+      storageBody.replaceChildren();
+      const keys = Object.keys(localStorage).filter((key) => key.startsWith(prefix)).sort();
+      if (!keys.length) {
+        const row = document.createElement('tr');
+        const cell = document.createElement('td');
+        cell.colSpan = 3;
+        cell.textContent = 'Empty';
+        row.append(cell);
+        storageBody.append(row);
+        return;
+      }
+      keys.forEach((key) => {
+        const value = localStorage.getItem(key) || '';
+        const row = document.createElement('tr');
+        const name = document.createElement('td');
+        name.className = 'mono';
+        name.textContent = key.slice(prefix.length);
+        const data = document.createElement('td');
+        data.textContent = value.length > 160 ? value.slice(0, 160) + '...' : value;
+        const size = document.createElement('td');
+        size.className = 'mono';
+        size.textContent = `${new Blob([value]).size} B`;
+        row.append(name, data, size);
+        storageBody.append(row);
+      });
+    }
+    renderStorage();
+
     document.getElementById('workspace-export')?.addEventListener('click', () => {
       const payload = { version: 7, persona, exportedAt: new Date().toISOString() };
       for (let index = 0; index < localStorage.length; index += 1) {
@@ -143,6 +184,12 @@ import { catalog } from '~/data/catalog';
 
 <style>
   .workspace-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--space-6); }
+  .workspace-wide { grid-column: 1 / -1; }
+  .table-scroll { overflow-x: auto; margin-block-start: var(--space-4); }
+  .storage-table { inline-size: 100%; border-collapse: collapse; font-size: var(--step--1); }
+  .storage-table th, .storage-table td { padding: var(--space-3); border-block-end: 1px solid var(--line); text-align: start; vertical-align: top; }
+  .storage-table th { color: var(--muted); font-weight: 600; }
+  .storage-table .mono { font-size: 0.68rem; overflow-wrap: anywhere; }
   .item-list { list-style: none; padding: 0; margin: var(--space-4) 0 0; }
   .item-list li { padding-block: var(--space-3); border-block-start: 1px solid var(--line); }
   .preference-list { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); margin: var(--space-4) 0 0; }

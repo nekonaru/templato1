@@ -1,3 +1,29 @@
+## v3.0.0
+
+Fitur yang sudah ada diperdalam dan starter mendapat gerbang kualitas sendiri.
+
+### Fitur baru
+
+- **Dictionary i18n terpusat.** String antarmuka baru disimpan di `src/i18n/ui.ts` dan dirender lewat komponen `T` bertipe.
+- **Scoping tautan saat build.** Proses pasca build memberi awalan persona pada tautan internal dan melewati tombol ganti persona.
+- **Return path.** Dialog persona menawarkan tautan kembali ke persona dan halaman sebelumnya.
+- **Filter pencarian.** Hasil bisa difilter per jenis dengan ringkasan per jenis.
+- **Inspeksi storage.** Workspace menampilkan setiap kunci, nilai, dan ukuran terlingkup.
+- **Format Intl.** Tanggal dan angka mengikuti bahasa aktif.
+- **Primitive bersama.** Button, Card, Chip, SectionHeader, Stat, DataTable, dan Dialog tersedia sebagai komponen.
+- **Authoring v2.** `content:status`, `content:preview`, dan `scaffold:interactive` bergabung dengan skrip lama.
+- **Audit aksesibilitas.** `npm run audit:a11y` memeriksa urutan judul, label, dan alt teks pada HTML hasil build.
+
+### Peningkatan
+
+- **Metadata galeri.** Foto bisa menyatakan kamera, tanggal, dan lokasi yang tampil di lightbox.
+- **Zoom lightbox.** Wheel mouse dan tombol plus atau minus mengubah zoom.
+- **Input sitemap sadar persona.** Tautan ter-scoping menjaga URL hasil build tetap di persona aktif.
+
+### Perbaikan bug
+
+- **Label langkah.** Tombol langkah formulir kini punya nama aksesibel.
+
 ## v2.0.2
 
 ### Perbaikan bug

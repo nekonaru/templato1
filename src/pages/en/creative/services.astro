@@ -43,9 +43,9 @@ const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT || '';
       <p class="eyebrow mono">Inquiry</p>
       <h2><B id="Ceritakan proyekmu" en="Tell us about your project" /></h2>
       <div class="steps" aria-label="Inquiry steps">
-        <button class="step-dot" type="button" data-step="0" aria-current="true">1</button>
-        <button class="step-dot" type="button" data-step="1">2</button>
-        <button class="step-dot" type="button" data-step="2">3</button>
+        <button class="step-dot" type="button" data-step="0" aria-current="true" aria-label="Step 1">1</button>
+        <button class="step-dot" type="button" data-step="1" aria-label="Step 2">2</button>
+        <button class="step-dot" type="button" data-step="2" aria-label="Step 3">3</button>
       </div>
       <form class="contact-form" data-contact-form data-endpoint={endpoint}>
         <fieldset data-step-panel="0">

@@ -1,0 +1,27 @@
+---
+interface Props {
+  padded?: boolean;
+  interactive?: boolean;
+  class?: string;
+}
+
+const { padded = true, interactive = false, class: className } = Astro.props;
+---
+
+<article class:list={['card', 'ui-card', { 'is-padded': padded, 'is-interactive': interactive }, className]}>
+  <slot />
+</article>
+
+<style>
+  .ui-card { background: var(--surface); border-radius: var(--radius); }
+  .ui-card.is-padded { padding: var(--space-5); }
+  .ui-card:not(.is-padded) { padding: 0; }
+  .ui-card.is-interactive {
+    transition: border-color var(--dur) var(--ease), transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+  }
+  .ui-card.is-interactive:hover,
+  .ui-card.is-interactive:focus-within { border-block-start-color: var(--accent); transform: translateY(-2px); }
+
+  html[data-persona='creative'] .ui-card.is-interactive:hover { box-shadow: 4px 4px 0 var(--accent); }
+  html[data-persona='studio'] .ui-card { border-radius: 0; }
+</style>
