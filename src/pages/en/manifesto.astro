@@ -1,0 +1,105 @@
+---
+import BaseLayout from '~/components/BaseLayout.astro';
+import B from '~/components/B.astro';
+import Icon from '~/components/Icon.astro';
+import Reveal from '~/components/Reveal.astro';
+import { pillars } from '~/data/creative';
+---
+
+<BaseLayout lang="en" title="Manifesto | Your Name" description="The four creative pillars and the Creator identity.">
+  <header class="page-header manifesto-hero">
+    <div class="container">
+      <p class="eyebrow">Creator</p>
+      <h1><B id="Manifesto" en="Manifesto" /></h1>
+      <p class="lede"><B id="Prinsip dan pandangan di balik setiap karya." en="The principles and point of view behind every piece of work." /></p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container identity-grid">
+      <Reveal class="identity-panel">
+        <span class="ghost-mark" aria-hidden="true"><Icon name="sparkles" size={54} /></span>
+        <h2>Creator</h2>
+        <p><B id="Identitas digital" en="Digital identity" /></p>
+      </Reveal>
+      <Reveal delay={80}>
+        <h2><B id="Lebih dari sekadar nama" en="More than a name" /></h2>
+        <p class="lede"><B id='Di tengah riuhnya dunia digital, "Creator" bukan sekadar nama pengguna. Ia adalah bendera kebebasan untuk bereksplorasi tanpa batas, di dalam game, di balik kamera, atau ketika menulis cerita.'
+          en='In the noise of the digital world, "Creator" is more than a username. It is a flag of freedom to explore without limits, in games, behind the camera, or while writing stories.' /></p>
+        <p class="text-muted"><B id="Ia adalah sisi paling otentik dalam berkreasi. Saya hidup dengan prinsip Jack of all trades, master of none, but oftentimes better than a master of one. Ini bukan batasan, melainkan kebebasan untuk menghubungkan titik yang tak terlihat oleh spesialis."
+          en="It is the most authentic side of creating. I live by the principle of being a jack of all trades, master of none, but oftentimes better than a master of one. This is not a limit, but the freedom to connect dots specialists cannot see." /></p>
+      </Reveal>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <Reveal class="section-head">
+        <p class="eyebrow"><B id="Fondasi" en="Foundations" /></p>
+        <h2><B id="Empat pilar kreasi" en="Four creative pillars" /></h2>
+      </Reveal>
+      <div class="pillar-grid">
+        {pillars.map((pillar, index) => (
+          <Reveal as="article" class="pillar" delay={index * 70} tabindex={0}>
+            <div class="pillar-inner">
+              <div class="pillar-face pillar-front">
+                <span class="pillar-icon"><Icon name={pillar.icon} size={28} /></span>
+                <h3><B id={pillar.title.id} en={pillar.title.en} /></h3>
+                <p class="text-muted"><B id={pillar.description.id} en={pillar.description.en} /></p>
+                <span class="pillar-hint"><B id="Tampilkan kutipan" en="Show quote" /> +</span>
+              </div>
+              <div class="pillar-face pillar-back">
+                <Icon name="quote" size={26} />
+                <p class="pillar-quote">{pillar.quote}</p>
+                <a href={pillar.href}><B id={pillar.action.id} en={pillar.action.en} /> <Icon name="arrow" size={15} /></a>
+              </div>
+            </div>
+          </Reveal>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section action-section">
+    <div class="container action-grid">
+      <Reveal><h2><B id="Lihat manifesto ini beraksi" en="See this manifesto in action" /></h2></Reveal>
+      <Reveal delay={80} class="action-links">
+        <a class="button button--accent" href={`${import.meta.env.BASE_URL}karya/`}><B id="Jelajahi karya" en="Explore works" /> <Icon name="arrow" size={16} /></a>
+        <a class="button" href={`${import.meta.env.BASE_URL}gallery/`}><B id="Buka galeri" en="Open gallery" /> <Icon name="arrow" size={16} /></a>
+      </Reveal>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .manifesto-hero { position: relative; overflow: hidden; }
+  .manifesto-hero::after { content: ''; position: absolute; inset-block-start: -60%; inset-inline-end: -10%; inline-size: 30rem; block-size: 30rem; border-radius: 50%; background: var(--accent-soft); filter: blur(50px); opacity: 0.6; animation: drift 14s ease-in-out infinite alternate; }
+  @keyframes drift { to { transform: translate3d(-4rem, 6rem, 0); } }
+  @media (prefers-reduced-motion: reduce) { .manifesto-hero::after { animation: none; } }
+
+  .identity-grid { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); gap: var(--space-8); align-items: center; }
+  .identity-panel { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-8); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow); text-align: center; }
+  .ghost-mark { display: grid; place-items: center; inline-size: 6rem; block-size: 6rem; border-radius: 50%; background: var(--accent-soft); color: var(--accent-strong); animation: float-node 7s ease-in-out infinite; }
+  .identity-panel h2 { margin: 0; font-size: var(--step-3); }
+  .identity-panel p { margin: 0; color: var(--text-muted); }
+
+  .section-head { max-width: 46rem; margin-block-end: var(--space-7); }
+  .pillar-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--space-5); }
+  .pillar { block-size: 20rem; perspective: 1200px; cursor: pointer; }
+  .pillar-inner { position: relative; inline-size: 100%; block-size: 100%; transform-style: preserve-3d; transition: transform 600ms var(--ease); }
+  .pillar:hover .pillar-inner, .pillar:focus .pillar-inner, .pillar:focus-within .pillar-inner { transform: rotateY(180deg); }
+  .pillar-face { position: absolute; inset: 0; display: grid; align-content: start; gap: var(--space-3); padding: var(--space-5); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-sm); backface-visibility: hidden; }
+  .pillar-back { transform: rotateY(180deg); align-content: center; justify-items: start; background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .pillar-back a { display: inline-flex; align-items: center; gap: var(--space-2); color: inherit; font-weight: 600; }
+  .pillar-quote { font-family: var(--font-serif); font-size: var(--step-1); font-style: italic; }
+  .pillar-icon { display: grid; place-items: center; inline-size: 3rem; block-size: 3rem; border-radius: 14px; background: var(--accent-soft); color: var(--accent-strong); }
+  .pillar h3 { font-size: var(--step-1); margin: 0; }
+  .pillar-hint { margin-block-start: auto; font-family: var(--font-mono); font-size: var(--step--1); color: var(--accent-strong); }
+
+  .action-section { background: var(--surface-2); border-radius: var(--radius-lg); }
+  .action-grid { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-5); }
+  .action-links { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  @keyframes float-node { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+  @media (prefers-reduced-motion: reduce) { .ghost-mark { animation: none; } }
+  @media (max-width: 56rem) { .identity-grid { grid-template-columns: 1fr; } }
+</style>

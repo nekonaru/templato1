@@ -1,0 +1,66 @@
+---
+import BaseLayout from '~/components/BaseLayout.astro';
+import B from '~/components/B.astro';
+---
+
+<BaseLayout lang="en" title="Local analytics | Your Name" description="Privacy friendly visit stats stored only in this browser.">
+  <header class="page-header">
+    <div class="container">
+      <p class="eyebrow mono">Studio / Analytics</p>
+      <h1><B id="Statistik lokal" en="Local analytics" /></h1>
+      <p class="lede"><B id="Data hanya disimpan di browser ini. Tidak ada pengiriman ke server." en="Data stays in this browser. Nothing is sent to a server." /></p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container stats-grid">
+      <div><span class="mono stat-label">Views</span><strong id="stat-total">0</strong></div>
+      <div><span class="mono stat-label">Days</span><strong id="stat-days">0</strong></div>
+      <div><span class="mono stat-label">Pages</span><strong id="stat-pages">0</strong></div>
+    </div>
+    <div class="container">
+      <ul id="stat-list" class="stat-list"></ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { stats } from '~/lib/analytics.mjs';
+
+  (() => {
+    const data = stats();
+    const total = document.getElementById('stat-total');
+    const days = document.getElementById('stat-days');
+    const pages = document.getElementById('stat-pages');
+    if (total) total.textContent = String(data.total);
+    if (days) days.textContent = String(data.days);
+    if (pages) pages.textContent = String(Object.keys(data.pages).length);
+    const list = document.getElementById('stat-list');
+    if (list) {
+      (Object.entries(data.pages) as Array<[string, number]>)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 12)
+        .forEach(([path, count]) => {
+          const li = document.createElement('li');
+          const link = document.createElement('a');
+          link.href = path;
+          link.textContent = path;
+          const value = document.createElement('span');
+          value.className = 'mono';
+          value.textContent = String(count);
+          li.append(link, value);
+          list.append(li);
+        });
+    }
+  })();
+</script>
+
+<style>
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--space-5); margin-block-end: var(--space-7); }
+  .stats-grid > div { padding: var(--space-5); border: 1px solid var(--line); background: var(--surface); display: grid; gap: var(--space-2); }
+  .stat-label { font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .stats-grid strong { font-family: var(--font-display); font-size: var(--step-3); font-weight: 400; }
+  .stat-list { list-style: none; padding: 0; margin: 0; border-block-start: 1px solid var(--line); }
+  .stat-list li { display: flex; justify-content: space-between; gap: var(--space-4); padding-block: var(--space-3); border-block-end: 1px solid var(--line); }
+  .stat-list .mono { color: var(--accent); }
+</style>

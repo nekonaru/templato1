@@ -1,0 +1,325 @@
+<div align="center">
+  <h1>Templato1: Multi Persona Portfolio Starter</h1>
+  <p><b>Present professional and creative portfolios with bilingual pages, optimized images,<br/>
+  and keyboard friendly navigation. No account required.</b></p>
+
+  <a href="https://github.com/your-username/templato1/releases"><img src="https://img.shields.io/github/v/release/your-username/templato1?style=flat-square&color=blue" alt="Release" /></a>
+  <a href="https://github.com/your-username/templato1/actions/workflows/ci.yml"><img src="https://github.com/your-username/templato1/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <img src="https://img.shields.io/badge/Astro-7.4-7C3AED?style=flat-square&logo=astro&logoColor=white" alt="Astro" />
+  <img src="https://img.shields.io/badge/Platform-Web-0052CC?style=flat-square" alt="Platform" />
+  <img src="https://img.shields.io/badge/License-All%20rights%20reserved-lightgrey?style=flat-square" alt="License" />
+  <img src="https://img.shields.io/badge/Status-Active-brightgreen?style=flat-square" alt="Status" />
+</div>
+
+<br />
+
+**English** | [Bahasa Indonesia](README.id.md)
+
+> [!NOTE]
+> This is an empty starter. Add your own identity, projects, photos, and notes before publishing.
+
+---
+
+## Table of Contents
+
+- [About](#about)
+- [Features](#features)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Display Language](#display-language)
+- [Project Structure](#project-structure)
+- [Development](#development)
+- [Testing](#testing)
+- [Security](#security)
+- [Continuous Integration](#continuous-integration)
+- [FAQ](#faq)
+- [Author](#author)
+- [License](#license)
+
+---
+
+## About
+
+**Templato1** is a bilingual portfolio starter built with Astro. It ships three isolated personas in one codebase: a professional home, a creative zine, and a studio console. All content is empty and every identity value is a placeholder.
+
+Content lives in typed data files and JSON collections. Images are optimized at build time, and the interface supports Bahasa Indonesia and English on every page.
+
+> _"Three identities, one system, no duplicated code."_
+
+---
+
+## Features
+
+### Pages
+
+| Feature | Description |
+|---------|-------------|
+| **Home** | Hero, persona portraits, animated counters, selected projects, and gallery preview |
+| **About and Education** | Personal data, interests, experience, and a four stage education timeline |
+| **Skills** | Three skill groups with animated progress bars and a tool list |
+| **Projects** | Seven projects with category filters and individual detail pages |
+| **Gallery** | 28 photos with category filters and a keyboard accessible lightbox |
+| **Notes** | Long form article pages generated from migrated content |
+| **Manifesto** | Four creative pillars behind the creative identity |
+| **Contact** | Validated form with honeypot, email fallback, copy button, and social links |
+
+### Interface
+
+| Feature | Description |
+|---------|-------------|
+| **Two personas** | Professional and creative modes share one layout and change accents and portraits |
+| **Theme control** | Light and dark themes follow the system preference and remember the choice |
+| **Bilingual UI** | Indonesian and English text switch without a page reload |
+| **Command palette** | Ctrl or Cmd plus K searches pages, projects, notes, and photos |
+| **Reduced motion** | Animations fall back to final states when the system requests less motion |
+
+### Technical
+
+| Feature | Description |
+|---------|-------------|
+| **Build time images** | WebP output at thumbnail and lightbox sizes, with lazy loading and reserved dimensions |
+| **Design tokens** | One token file drives colors, spacing, type scale, radius, and motion |
+| **Single source data** | Profile, projects, gallery, notes, timeline, and skills live in typed modules |
+| **SEO and feeds** | Canonical URLs, Open Graph tags, Person schema, sitemap, robots, and RSS |
+| **Automated gates** | Typecheck, tests with coverage, build, dash and secret scans, and link check |
+
+---
+
+## Requirements
+
+| Dependency | Minimum Version | Notes |
+|------------|-----------------|-------|
+| **Node.js** | 24 | Required to build and preview locally |
+| **npm** | 11 | Ships with Node.js 24 |
+
+> [!TIP]
+> You do not need a local Node installation to read the site. Open the hosted version instead.
+
+### Never used a terminal? Start here
+
+<details>
+<summary><b>How to open a terminal on Windows</b></summary>
+
+1. Press the **Windows** key, type `PowerShell`, then press **Enter**
+2. A blue window opens. That is where you type commands
+3. Every `npm ...` or `git ...` command in this guide is typed in that window, followed by **Enter**
+
+</details>
+
+---
+
+## Installation
+
+### Option A: Open the hosted site
+
+1. Open `https://your-username.github.io/templato1/`
+2. Use the header controls to switch persona, theme, and language
+
+### Option B: Build from source (for development)
+
+#### 1. Get the project code
+
+<details>
+<summary><b>I have Git installed</b></summary>
+
+```bash
+git clone https://github.com/your-username/templato1.git
+cd templato1
+```
+
+</details>
+
+<details>
+<summary><b>I don't have Git</b></summary>
+
+1. Open the repository page on GitHub
+2. Click the green **`Code`** button, choose **`Download ZIP`**
+3. Extract the ZIP to a folder of your choice
+4. In the terminal, go into the extracted folder
+
+```bash
+cd Downloads/templato1-main
+```
+
+</details>
+
+#### 2. Install dependencies and verify
+
+```bash
+npm ci
+npm run verify
+```
+
+> [!IMPORTANT]
+> `npm run verify` must finish with zero errors and all tests passing.
+
+#### 3. Run the site
+
+```bash
+npm run dev
+```
+
+Open the local URL printed by Astro. Use `npm run build` and `npm run preview` to check the production output.
+
+---
+
+## Usage
+
+### First launch
+
+1. Open the home page and choose a persona with the toggle in the header
+2. Switch theme or language with the neighboring controls
+3. Press Ctrl or Cmd plus K to open the command palette
+
+> [!NOTE]
+> Preferences are stored in the browser. They do not require an account.
+
+### Everyday use
+
+- Filter **Projects** by category and open a detail page
+- Filter **Gallery** and navigate photos with the arrow keys or swipe
+- Read **Notes** and share the RSS feed
+- Copy the email address or download the CV from the header and footer
+
+---
+
+## Display Language
+
+The interface is available in **Bahasa Indonesia** and **English**.
+
+1. Click the **ID** button in the header
+2. The label changes to **EN** and every bilingual text node switches language
+3. The choice is remembered between sessions
+
+---
+
+## Project Structure
+
+```
+templato1/
+├── .github/
+│   └── workflows/
+│       ├── ci.yml                 # typecheck, tests, build, scans
+│       └── deploy.yml             # GitHub Pages deployment
+├── public/                        # favicon, CV, OG image, robots
+├── scripts/                       # migration and verification scripts
+├── src/
+│   ├── assets/                    # source images, optimized at build time
+│   ├── components/                # layout, header, footer, cards, dialogs
+│   ├── data/                      # profile, projects, gallery, notes, skills
+│   ├── i18n/                      # UI dictionary
+│   ├── pages/                     # routes and RSS endpoint
+│   ├── scripts/                   # client interactions
+│   ├── styles/                    # design tokens and global CSS
+│   └── types.ts                   # shared content types
+├── test/                          # content and structure tests
+├── astro.config.mjs               # site URL and base path
+├── README.md                      # main documentation (English)
+└── README.id.md                   # documentation (Bahasa Indonesia)
+```
+
+---
+
+## Development
+
+### Changing content
+
+1. Edit the relevant file in `src/data/`
+2. Run `npm run verify`
+3. Commit the data change with a `docs:` or `feat:` message
+
+### Changing visual style
+
+1. Edit `src/styles/tokens.css` for color, spacing, type, and motion
+2. Edit `src/styles/global.css` for shared component styles
+3. Run `npm run dev` and check both themes and both personas
+
+> [!WARNING]
+> Files in `src/data/gallery.ts` and `src/data/notes.ts` are generated by `npm run migrate`. Change the migration script or the source site instead of editing them by hand.
+
+---
+
+## Testing
+
+Verification before every push, all commands must be clean:
+
+```bash
+npm run verify
+npm run build && npm run links
+```
+
+| Check | Requirement |
+|-------|-------------|
+| `npm run check` | Zero TypeScript and Astro diagnostics |
+| `npm test` | All tests pass with coverage at or above the configured thresholds |
+| `npm run build` | Static output builds without errors |
+| `npm run lint:dash` | No em dash or en dash in source files |
+| `npm run links` | No broken internal links in the build output |
+| `npm run lint:secrets` | No credential patterns in the repository |
+
+Lints are enforced by the scripts in `package.json` and by the pre-commit hook installed with `node scripts/install-hooks.mjs`.
+
+---
+
+## Security
+
+The site has no accounts or server side storage. Form input is validated in the browser, a honeypot discards automated submissions, secrets are scanned before every commit, dependencies are audited in CI, and the published site is served over HTTPS.
+
+> [!NOTE]
+> To report a vulnerability, use the private route described in [`SECURITY.md`](SECURITY.md).
+
+---
+
+## Continuous Integration
+
+| Workflow | Purpose |
+|----------|---------|
+| `ci.yml` | Typecheck, tests, build, punctuation, link, secret, and dependency checks |
+| `deploy.yml` | Build and publish the site to GitHub Pages from `main` |
+
+GitHub Pages is enabled with GitHub Actions as the source. `netlify.toml` is included as an alternative deployment target.
+
+---
+
+## FAQ
+
+<details>
+<summary><b>Why are there two personas?</b></summary>
+
+The older site had two separate portfolios. They now share one codebase, and the persona control changes accents and portraits without a second site.
+
+</details>
+
+<details>
+<summary><b>Does the contact form store messages?</b></summary>
+
+No backend is configured by default. The form opens a prefilled email. Set `PUBLIC_FORM_ENDPOINT` to a trusted form service to deliver messages through HTTP instead.
+
+</details>
+
+<details>
+<summary><b>Where do the photos come from?</b></summary>
+
+They are migrated from the older portfolio and stored in `src/assets/galeri`. Astro converts them to WebP at build time.
+
+</details>
+
+---
+
+## Author
+
+<div align="center">
+
+| Placeholder |
+|:---:|
+| **Your Name** |
+| Replace this section with your details |
+
+</div>
+
+---
+
+## License
+
+All rights reserved. No license file is published for this repository.

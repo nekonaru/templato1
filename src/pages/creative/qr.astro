@@ -1,0 +1,74 @@
+---
+import BaseLayout from '~/components/BaseLayout.astro';
+import B from '~/components/B.astro';
+import { profile } from '~/data/profile';
+---
+
+<BaseLayout title="QR studio | Your Name" description="Generate a QR code for contact or a project link.">
+  <header class="page-header">
+    <div class="container">
+      <p class="eyebrow mono">Studio / QR</p>
+      <h1><B id="QR studio" en="QR studio" /></h1>
+      <p class="lede"><B id="Buat QR untuk kontak, CV, atau halaman proyek." en="Create a QR code for contact, CV, or a project page." /></p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container qr-grid">
+      <div>
+        <label for="qr-url"><B id="Tautan" en="Link" /></label>
+        <input id="qr-url" type="url" value={`https://your-username.github.io/templato1/`} />
+        <div class="presets">
+          <button class="chip" type="button" data-qr-value={`mailto:${profile.email}`}>Email</button>
+          <button class="chip" type="button" data-qr-value={`https://your-username.github.io/templato1/cv/`}>CV</button>
+          <button class="chip" type="button" data-qr-value="https://your-username.github.io/templato1/">Home</button>
+        </div>
+        <button id="qr-download" class="button button--accent" type="button"><B id="Unduh PNG" en="Download PNG" /></button>
+      </div>
+      <div class="qr-output"><img id="qr-image" alt="Generated QR code" /></div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import QRCode from 'qrcode';
+
+  (() => {
+    const input = document.getElementById('qr-url') as HTMLInputElement | null;
+    const image = document.getElementById('qr-image') as HTMLImageElement | null;
+    if (!input || !image) return;
+
+    async function render(value: string) {
+      try {
+        image!.src = await QRCode.toDataURL(value, { width: 512, margin: 2, color: { dark: '#17150f', light: '#f2efe9' } });
+      } catch {
+        image!.removeAttribute('src');
+      }
+    }
+
+    input.addEventListener('input', () => render(input.value));
+    document.querySelectorAll<HTMLButtonElement>('[data-qr-value]').forEach((button) => {
+      button.addEventListener('click', () => {
+        input.value = button.dataset.qrValue || '';
+        render(input.value);
+      });
+    });
+    document.getElementById('qr-download')?.addEventListener('click', () => {
+      const link = document.createElement('a');
+      link.download = 'porto-qr.png';
+      link.href = image.src;
+      link.click();
+    });
+    render(input.value);
+  })();
+</script>
+
+<style>
+  .qr-grid { display: grid; grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); gap: var(--space-7); align-items: start; }
+  label { font-size: var(--step--1); font-weight: 600; }
+  input { inline-size: 100%; padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--text); font: inherit; }
+  .presets { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block: var(--space-4); }
+  .qr-output { display: grid; place-items: center; padding: var(--space-6); border: 1px solid var(--line); background: var(--surface); }
+  .qr-output img { inline-size: min(100%, 24rem); }
+  @media (max-width: 60rem) { .qr-grid { grid-template-columns: 1fr; } }
+</style>

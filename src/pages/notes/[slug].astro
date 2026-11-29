@@ -1,0 +1,82 @@
+---
+import BaseLayout from '~/components/BaseLayout.astro';
+import Icon from '~/components/Icon.astro';
+import B from '~/components/B.astro';
+import ReadingProgress from '~/components/ReadingProgress.astro';
+import FavoriteButton from '~/components/FavoriteButton.astro';
+import ShareButton from '~/components/ShareButton.astro';
+import SpeechButton from '~/components/SpeechButton.astro';
+import { notes } from '~/data/notes';
+
+export function getStaticPaths() {
+  return notes.map((note) => ({ params: { slug: note.slug }, props: { note } }));
+}
+
+const { note } = Astro.props;
+---
+
+<BaseLayout title={`${note.title} | Notes`} description={note.description} image={`og/note-${note.slug}.jpg`} schemaType="Article">
+  <article class="article" data-article data-recent-id={`note-${note.slug}`}>
+    <ReadingProgress />
+    <header class="page-header">
+      <div class="container">
+        <a class="back-link" href={`${import.meta.env.BASE_URL}notes/`}><Icon name="arrow" size={16} class="back-arrow" /> Notes</a>
+        <p class="eyebrow">{note.date} / {note.minutes} min read</p>
+        <h1>{note.title}</h1>
+        <p class="lede">{note.description}</p>
+        <p class="text-muted"><B id="Artikel ini tersedia dalam Bahasa Indonesia." en="This article is available in Bahasa Indonesia." /></p>
+        <div class="note-actions">
+          <FavoriteButton id={`note-${note.slug}`} />
+          <ShareButton />
+          <SpeechButton />
+        </div>
+        <nav class="toc" aria-label="Table of contents">
+          <p class="mono">Contents</p>
+          <ul>
+            {note.sections.map((section, index) => (
+              <li><a href={`#section-${index}`}>{section.heading}</a></li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <div class="container article-body">
+      {note.sections.map((section, index) => (
+        <section id={`section-${index}`}>
+          <h2>{section.heading}</h2>
+          {section.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+          {section.items && section.items.length > 0 && (
+            <ul>{section.items.map((item) => <li>{item}</li>)}</ul>
+          )}
+        </section>
+      ))}
+      <aside class="note-callout">
+        <Icon name="sparkles" size={22} />
+        <p><B id="Pesan penutup: kuncinya adalah kesabaran dan kemauan untuk bereksperimen. Jangan takut gagal pada percobaan pertama."
+          en="Closing note: the key is patience and a willingness to experiment. Do not fear a failed first attempt." /></p>
+      </aside>
+      <a class="button note-back" href={`${import.meta.env.BASE_URL}karya/`}>
+        <Icon name="arrow-left" size={16} />
+        <B id="Kembali ke koleksi karya" en="Back to creative works" />
+      </a>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .back-link { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--step--1); font-weight: 700; margin-block-end: var(--space-4); }
+  .back-arrow { transform: rotate(180deg); }
+  .article-body { max-inline-size: 70ch; padding-block: var(--space-7); }
+  .article-body section { margin-block-end: var(--space-6); }
+  .article-body h2 { font-size: var(--step-2); border-inline-start: 6px solid var(--accent); padding-inline-start: var(--space-3); }
+  .article-body p, .article-body li { line-height: 1.75; }
+  .note-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-block-start: var(--space-5); }
+  .toc { margin-block-start: var(--space-6); padding: var(--space-5); border: 1px solid var(--line); }
+  .toc p { margin: 0 0 var(--space-3); font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .toc ul { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-2); }
+  .toc a { font-size: var(--step--1); text-decoration: none; }
+  .toc a:hover { color: var(--accent); }
+  .note-callout { display: flex; gap: var(--space-3); align-items: start; padding: var(--space-5); margin-block: var(--space-7); border-radius: var(--radius); background: var(--accent-soft); color: var(--accent-strong); }
+  .note-callout p { margin: 0; font-family: var(--font-serif); font-size: var(--step-1); font-style: italic; }
+  .note-back { margin-block-start: var(--space-4); }
+</style>

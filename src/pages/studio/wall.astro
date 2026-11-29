@@ -1,0 +1,37 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '~/components/BaseLayout.astro';
+import B from '~/components/B.astro';
+import Reveal from '~/components/Reveal.astro';
+
+const entries = await getCollection('testimonials');
+---
+
+<BaseLayout title="Wall of appreciation | Your Name" description="Collaboration quotes and appreciations.">
+  <header class="page-header">
+    <div class="container">
+      <p class="eyebrow mono">Studio / Wall</p>
+      <h1><B id="Dinding apresiasi" en="Wall of appreciation" /></h1>
+      <p class="lede"><B id="Kutipan dari kolaborasi dan orang yang pernah bekerja bersama." en="Quotes from collaborations and people worked with." /></p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container wall-grid">
+      {entries.map((entry, index) => (
+        <Reveal as="blockquote" delay={index * 60} class:list={['wall-card', { pending: entry.data.status === 'needs-content' }]}>
+          <p class="wall-quote"><B id={entry.data.quoteId} en={entry.data.quoteEn} /></p>
+          <footer class="mono">{entry.data.author} / {entry.data.status}</footer>
+        </Reveal>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .wall-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--space-5); }
+  .wall-card { margin: 0; padding: var(--space-6); border: 1px solid var(--line); background: var(--surface); }
+  .wall-card.pending { border-style: dashed; opacity: 0.75; }
+  .wall-quote { font-family: var(--font-display); font-size: var(--step-1); }
+  footer { font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+</style>

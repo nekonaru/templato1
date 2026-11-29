@@ -1,0 +1,70 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { gallery } from '~/data/gallery';
+import { ui } from '~/i18n/ui';
+import FavoriteButton from './FavoriteButton.astro';
+import { albumOf, albums } from '~/data/albums';
+
+const categories = [
+  { key: 'all', id: ui.id.all, en: ui.en.all },
+  { key: 'alam', id: ui.id.nature, en: ui.en.nature },
+  { key: 'kota', id: ui.id.city, en: ui.en.city },
+  { key: 'potret', id: ui.id.portrait, en: ui.en.portrait },
+] as const;
+---
+
+<div class="gallery-controls">
+  <div class="filters" role="group" aria-label={ui.id.filterBy}>
+    {categories.map((category) => (
+      <button class="filter-button" type="button" data-gallery-filter={category.key} aria-pressed={category.key === 'all'}>
+        <span data-lang="id">{category.id}</span><span data-lang="en">{category.en}</span>
+        <span class="count">{category.key === 'all' ? gallery.length : gallery.filter((item) => item.category === category.key).length}</span>
+      </button>
+    ))}
+  </div>
+  <div class="filters album-filters" role="group" aria-label="Albums">
+    {albums.map((album) => (
+      <button class="filter-button" type="button" data-gallery-filter={`album-${album.key}`} aria-pressed={album.key === 'all'}>
+        <span data-lang="id">{album.id}</span><span data-lang="en">{album.en}</span>
+      </button>
+    ))}
+  </div>
+</div>
+
+<div class="gallery-grid" id="gallery-grid">
+  {gallery.map(async (image, index) => {
+    const full = (await getImage({ src: image.src, width: 1200, format: 'webp', quality: 65 })).src;
+    const anchor = image.src.src.includes('langitmalam') ? 'gema-langit-malam' : image.id;
+    return (
+    <figure class="gallery-item" id={anchor} data-category={image.category} data-album={albumOf(image.src.src)}>
+      <button type="button" class="gallery-trigger" data-gallery-index={index} data-full={full} data-width={image.src.width} data-height={image.src.height} data-format={image.src.format} aria-label={`${image.title}. ${image.caption.id}`}>
+        <Image src={image.src} width={420} height={420} alt={image.alt.id} data-alt-id={image.alt.id} data-alt-en={image.alt.en} loading="lazy" sizes="(max-width: 600px) 90vw, (max-width: 1000px) 45vw, 20vw" />
+        <span class="gallery-overlay" aria-hidden="true">+</span>
+      </button>
+      <figcaption>
+        <strong>{image.title}</strong>
+        <span class="text-muted"><span data-lang="id">{image.subtitle.id}</span><span data-lang="en">{image.subtitle.en}</span></span>
+        <FavoriteButton id={image.id} />
+      </figcaption>
+    </figure>
+    );
+  })}
+</div>
+<p id="gallery-empty" class="text-muted" hidden><span data-lang="id">Tidak ada hasil untuk filter ini.</span><span data-lang="en">No results for this filter.</span></p>
+
+<style>
+  .gallery-controls { margin-block-end: var(--space-6); border-block-end: 1px solid var(--line); padding-block-end: var(--space-5); }
+  .album-filters { margin-block-start: var(--space-4); }
+  .filters { display: flex; flex-wrap: wrap; gap: var(--space-5); }
+  .filter-button { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 40px; padding: 0; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: var(--step--1); font-weight: 600; cursor: pointer; }
+  .filter-button[aria-pressed='true'] { color: var(--accent); border-block-end: 1px solid var(--accent); }
+  .count { font-family: var(--font-mono); font-size: 0.68rem; opacity: 0.7; }
+  .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: var(--space-5); }
+  .gallery-item { margin: 0; scroll-margin-block-start: 7rem; }
+  .gallery-trigger { position: relative; display: block; inline-size: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+  .gallery-trigger img { inline-size: 100%; aspect-ratio: 1; object-fit: cover; filter: grayscale(1); transition: filter var(--dur) var(--ease), transform var(--dur-slow) var(--ease); }
+  .gallery-item:hover img { filter: grayscale(0); transform: scale(1.02); }
+  .gallery-overlay { position: absolute; inset-block-end: var(--space-2); inset-inline-end: var(--space-2); font-family: var(--font-mono); font-size: 0.7rem; color: var(--on-accent); background: var(--accent); padding: 0 var(--space-2); }
+  figcaption { display: grid; gap: var(--space-1); padding-block-start: var(--space-3); font-size: var(--step--1); }
+  figcaption strong { font-weight: 600; }
+</style>

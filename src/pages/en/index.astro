@@ -1,0 +1,95 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '~/components/BaseLayout.astro';
+import B from '~/components/B.astro';
+import ProjectCard from '~/components/ProjectCard.astro';
+import { profile } from '~/data/profile';
+import { projects } from '~/data/projects';
+import { skillGroups } from '~/data/skills';
+import { education, experience } from '~/data/timeline';
+
+const base = import.meta.env.BASE_URL;
+---
+
+<BaseLayout lang="en" title="Your Name | Professional" description="Professional profile, education, skills, and selected work.">
+  <section class="pro-hero">
+    <div class="container pro-hero-grid">
+      <div>
+        <p class="eyebrow mono">Professional / 2026</p>
+        <h1>Your<br />Dwi Dharma<span class="dot">.</span></h1>
+        <p class="lede"><B id={profile.role.id} en={profile.role.en} /> / {profile.location}</p>
+        <p class="summary"><B id={profile.summary.id} en={profile.summary.en} /></p>
+        <div class="hero-actions">
+          <a class="button button--accent" href={`${base}cv/`}><B id="Lihat CV" en="View CV" /> &#8594;</a>
+          <a class="button" href={`${base}projects/`}><B id="Proyek" en="Projects" /></a>
+        </div>
+        <dl class="stats">
+          <div><dt>Projects</dt><dd>{projects.length}</dd></div>
+          <div><dt>Experience</dt><dd>{experience.length}</dd></div>
+          <div><dt>Education</dt><dd>{education.length}</dd></div>
+        </dl>
+      </div>
+      <figure>
+        <Image src={profile.portraitProfessional} width={760} height={920} alt={profile.name} loading="eager" fetchpriority="high" />
+        <figcaption class="mono">Fig. 01 / Professional portrait</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container split">
+      <div>
+        <p class="eyebrow mono">01 / Skills</p>
+        <h2><B id="Kompetensi" en="Competencies" /></h2>
+        <div class="skill-table">
+          {skillGroups.map((group) => (
+            <div class="skill-row">
+              <span>{group.title.id} / {group.title.en}</span>
+              <span class="mono">{group.skills.map((skill) => `${skill.level}%`).join(' / ')}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div>
+        <p class="eyebrow mono">02 / Timeline</p>
+        <h2><B id="Riwayat" en="Background" /></h2>
+        <ol class="mini-timeline">
+          {experience.slice(0, 4).map((item) => (
+            <li><span class="mono">{item.year}</span><strong>{item.title}</strong></li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <p class="eyebrow mono">03 / Selected work</p>
+      <h2><B id="Proyek pilihan" en="Selected projects" /></h2>
+      {projects.slice(0, 3).map((project, index) => <ProjectCard project={project} index={index} />)}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .pro-hero { padding-block: var(--space-9) var(--space-8); border-block-end: 1px solid var(--line); }
+  .pro-hero-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: var(--space-8); align-items: center; }
+  .pro-hero h1 { font-size: var(--step-4); line-height: 0.9; }
+  .pro-hero .dot { color: var(--accent); }
+  .summary { max-width: 52ch; margin-block: var(--space-5); }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .stats { display: flex; gap: var(--space-7); margin-block-start: var(--space-7); }
+  .stats dt { font-family: var(--font-mono); font-size: 0.68rem; text-transform: uppercase; color: var(--muted); }
+  .stats dd { margin: 0; font-family: var(--font-display); font-size: var(--step-2); }
+  figure { margin: 0; }
+  figure img { inline-size: 100%; aspect-ratio: 4 / 5; object-fit: cover; border: 1px solid var(--line); }
+  figcaption { padding-block-start: var(--space-3); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--space-8); }
+  .skill-table, .mini-timeline { margin-block-start: var(--space-5); }
+  .skill-row { display: flex; justify-content: space-between; gap: var(--space-4); padding-block: var(--space-4); border-block-start: 1px solid var(--line); }
+  .skill-row .mono { color: var(--accent); }
+  .mini-timeline { list-style: none; padding: 0; display: grid; gap: var(--space-4); }
+  .mini-timeline li { display: grid; gap: var(--space-1); border-block-start: 1px solid var(--line); padding-block-start: var(--space-3); }
+  .mini-timeline .mono { color: var(--accent); font-size: 0.68rem; }
+  @media (max-width: 60rem) { .pro-hero-grid { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,73 @@
+---
+import BaseLayout from '~/components/BaseLayout.astro';
+import B from '~/components/B.astro';
+import Icon from '~/components/Icon.astro';
+import Reveal from '~/components/Reveal.astro';
+import SkillRadar from '~/components/SkillRadar.astro';
+import { skillGroups, tools } from '~/data/skills';
+---
+
+<BaseLayout lang="en" title="Skills | Your Name" description="Skills and tools used by Your Name.">
+  <header class="page-header">
+    <div class="container">
+      <p class="eyebrow"><B id="Kemampuan" en="Capabilities" /></p>
+      <h1><B id="Keterampilan" en="Skills" /></h1>
+      <p class="lede"><B id="Kombinasi keahlian dari pendidikan, organisasi, dan minat pribadi." en="A mix of skills from education, organizations, and personal interests." /></p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container grid grid--3">
+      {skillGroups.map((group, index) => (
+        <Reveal as="article" class="card skill-card" delay={index * 70}>
+          <div class="skill-icon"><Icon name={group.icon} size={26} /></div>
+          <h2><B id={group.title.id} en={group.title.en} /></h2>
+          <p class="text-muted"><B id={group.description.id} en={group.description.en} /></p>
+          <div class="bars">
+            {group.skills.map((skill) => (
+              <div class="bar-row">
+                <div class="bar-label"><span>{skill.name}</span><span>{skill.level}%</span></div>
+                <div class="bar-track"><div class="bar-fill" style={`--level: ${skill.level}%`}></div></div>
+              </div>
+            ))}
+          </div>
+          <ul class="tag-list">{group.tags.map((tag) => <li class="chip">{tag}</li>)}</ul>
+        </Reveal>
+      ))}
+    </div>
+  </section>
+
+  <section class="section radar-section">
+    <div class="container radar-grid">
+      <Reveal>
+        <h2><B id="Peta keahlian" en="Skill map" /></h2>
+        <p class="text-muted"><B id="Enam sumbu dari tiga kelompok keahlian." en="Six axes across three skill groups." /></p>
+      </Reveal>
+      <Reveal delay={80}><SkillRadar /></Reveal>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <Reveal><h2><B id="Alat yang dipakai" en="Tools I use" /></h2></Reveal>
+      <ul class="tool-list">
+        {tools.map((tool, index) => <Reveal as="li" delay={index * 30} class="chip chip--big">{tool}</Reveal>)}
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .skill-card { display: grid; gap: var(--space-3); align-content: start; }
+  .skill-icon { display: grid; place-items: center; inline-size: 3rem; block-size: 3rem; border-radius: 14px; background: var(--accent-soft); color: var(--accent-strong); }
+  .skill-card h2 { font-size: var(--step-1); }
+  .bars { display: grid; gap: var(--space-3); }
+  .bar-label { display: flex; justify-content: space-between; font-size: var(--step--1); font-weight: 600; margin-block-end: var(--space-1); }
+  .bar-track { block-size: 0.5rem; border-radius: var(--pill); background: var(--surface-2); overflow: hidden; }
+  .bar-fill { block-size: 100%; inline-size: var(--level); border-radius: var(--pill); background: var(--accent); transform-origin: left; animation: grow 900ms var(--ease) both; }
+  @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .tag-list { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .radar-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--space-8); align-items: center; }
+  .tool-list { list-style: none; padding: 0; margin: var(--space-5) 0 0; display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .chip--big { min-block-size: 40px; padding-inline: var(--space-4); }
+</style>

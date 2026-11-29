@@ -1,0 +1,43 @@
+---
+import BaseLayout from '~/components/BaseLayout.astro';
+import B from '~/components/B.astro';
+import Icon from '~/components/Icon.astro';
+import Reveal from '~/components/Reveal.astro';
+import { notes } from '~/data/notes';
+import { ui } from '~/i18n/ui';
+---
+
+<BaseLayout lang="en" title="Notes | Your Name" description="Articles and notes by Your Name.">
+  <header class="page-header">
+    <div class="container">
+      <p class="eyebrow"><B id="Tulisan" en="Writing" /></p>
+      <h1><B id="Catatan" en="Notes" /></h1>
+      <p class="lede"><B id="Catatan pendek tentang fotografi, proses, dan hal yang saya pelajari." en="Short notes on photography, process, and things I learn." /></p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container stack-list">
+      {notes.map((note, index) => (
+        <Reveal as="article" delay={index * 70}>
+          <a class="note-card card" href={`${import.meta.env.BASE_URL}notes/${note.slug}/`}>
+            <div>
+              <p class="eyebrow">{note.date} / {note.minutes} {ui.id.minRead}</p>
+              <h2>{note.title}</h2>
+              <p class="text-muted">{note.description}</p>
+            </div>
+            <span class="note-arrow"><Icon name="arrow" /></span>
+          </a>
+        </Reveal>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .stack-list { display: grid; gap: var(--space-4); }
+  .note-card { display: flex; align-items: center; justify-content: space-between; gap: var(--space-5); color: var(--text); text-decoration: none; }
+  .note-card:hover { border-color: var(--accent); }
+  .note-card h2 { font-size: var(--step-2); }
+  .note-arrow { display: grid; place-items: center; inline-size: 3rem; block-size: 3rem; border-radius: 50%; background: var(--accent-soft); color: var(--accent-strong); flex: none; }
+</style>

@@ -1,0 +1,48 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<button type="button" class:list={['speech-button', className]} data-speech aria-label="Read aloud">
+  <span aria-hidden="true">&#9654;</span>
+  <span data-lang="id">Dengarkan</span><span data-lang="en">Listen</span>
+</button>
+
+<script>
+  (() => {
+    const buttons = document.querySelectorAll<HTMLButtonElement>('[data-speech]');
+    buttons.forEach((button) => {
+      if (button.dataset.speechBound === 'bound') return;
+      button.dataset.speechBound = 'bound';
+      button.addEventListener('click', () => {
+        if (!('speechSynthesis' in window)) return;
+        if (speechSynthesis.speaking) {
+          speechSynthesis.cancel();
+          button.setAttribute('aria-pressed', 'false');
+          return;
+        }
+        const article = (document.querySelector('[data-article]') || document.body) as HTMLElement;
+        const text = (article.innerText || '').slice(0, 4000);
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = document.documentElement.lang || 'id';
+        utterance.rate = 1;
+        speechSynthesis.speak(utterance);
+        button.setAttribute('aria-pressed', 'true');
+        utterance.onend = () => button.setAttribute('aria-pressed', 'false');
+      });
+    });
+  })();
+</script>
+
+<style>
+  .speech-button {
+    display: inline-flex; align-items: center; gap: var(--space-2);
+    min-block-size: 40px; padding: 0 var(--space-4);
+    border: 1px solid var(--line); border-radius: var(--radius);
+    background: transparent; color: var(--muted); font: inherit; font-size: var(--step--1); cursor: pointer;
+  }
+  .speech-button:hover, .speech-button[aria-pressed='true'] { border-color: var(--accent); color: var(--accent); }
+</style>

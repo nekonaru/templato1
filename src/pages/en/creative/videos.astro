@@ -1,0 +1,38 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '~/components/BaseLayout.astro';
+import B from '~/components/B.astro';
+import Reveal from '~/components/Reveal.astro';
+
+const videos = await getCollection('videos');
+---
+
+<BaseLayout lang="en" title="Videos | Your Name" description="Video work and music moments.">
+  <header class="page-header">
+    <div class="container">
+      <p class="eyebrow mono">Studio / Video</p>
+      <h1><B id="Video" en="Videos" /></h1>
+      <p class="lede"><B id="Potongan video dan momen musik dari platform sosial." en="Video clips and music moments from social platforms." /></p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container video-grid">
+      {videos.map((video, index) => (
+        <Reveal as="article" delay={index * 60}>
+          <span class="chip">{video.data.platform}</span>
+          <h2 id={video.id}><B id={video.data.titleId} en={video.data.titleEn} /></h2>
+          <p class="text-muted"><B id={video.data.descriptionId} en={video.data.descriptionEn} /></p>
+          <a class="button" href={video.data.href} target="_blank" rel="noopener noreferrer">
+            <B id="Tonton" en="Watch" /> &#8599;
+          </a>
+        </Reveal>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .video-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--space-5); }
+  .video-grid article { padding: var(--space-6); border: 1px solid var(--line); background: var(--surface); display: grid; gap: var(--space-4); align-content: start; }
+</style>

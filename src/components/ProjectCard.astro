@@ -1,0 +1,53 @@
+---
+import { Image } from 'astro:assets';
+import Reveal from './Reveal.astro';
+import B from './B.astro';
+import FavoriteButton from './FavoriteButton.astro';
+import type { Project } from '~/types';
+import { ui } from '~/i18n/ui';
+
+interface Props {
+  project: Project;
+  index?: number;
+}
+
+const { project, index = 0 } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+
+<Reveal as="article" delay={index * 60} class="work-row">
+  <a class="work-link" href={`${base}projects/${project.slug}/`}>
+    <span class="work-no mono">{String(index + 1).padStart(2, '0')}</span>
+    <span class="work-main">
+      <span class="work-meta mono"><B id={ui.id[project.category]} en={ui.en[project.category]} /> / {project.year}</span>
+      <span class="work-title serif">{project.title}</span>
+      <span class="work-summary text-muted"><B id={project.summary.id} en={project.summary.en} /></span>
+      <FavoriteButton id={`project-${project.slug}`} class="work-favorite" />
+    </span>
+    <span class="work-image">
+      <Image src={project.cover} width={720} height={500} alt={project.title} loading="lazy" />
+    </span>
+    <span class="work-arrow" aria-hidden="true">&#8594;</span>
+  </a>
+</Reveal>
+
+<style>
+  .work-row { border-block-start: 1px solid var(--line); }
+  .work-row:last-child { border-block-end: 1px solid var(--line); }
+  .work-link { display: grid; grid-template-columns: 3rem 1fr 16rem 2rem; gap: var(--space-5); align-items: center; padding-block: var(--space-6); text-decoration: none; color: var(--text); }
+  .work-no { color: var(--accent); font-size: var(--step--1); }
+  .work-main { display: grid; gap: var(--space-2); }
+  .work-meta { font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .work-title { font-size: clamp(1.8rem, 3vw, 3rem); line-height: 1; }
+  .work-summary { font-size: var(--step--1); max-width: 50ch; }
+  .work-image { overflow: hidden; aspect-ratio: 4 / 3; background: var(--surface-2); }
+  .work-image img { inline-size: 100%; block-size: 100%; object-fit: cover; filter: grayscale(1); transition: filter var(--dur) var(--ease), transform var(--dur-slow) var(--ease); }
+  .work-link:hover .work-image img { filter: grayscale(0); transform: scale(1.04); }
+  .work-arrow { font-size: var(--step-1); color: var(--accent); justify-self: end; }
+  .work-favorite { justify-self: start; }
+
+  @media (max-width: 60rem) {
+    .work-link { grid-template-columns: 2rem 1fr 1.5rem; }
+    .work-image { display: none; }
+  }
+</style>

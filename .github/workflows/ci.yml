@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run check
+
+      - name: Test with coverage
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: Punctuation check
+        run: npm run lint:dash
+
+      - name: Internal link check
+        run: npm run links
+
+      - name: Secret scan
+        run: npm run lint:secrets
+
+      - name: Dependency audit
+        run: npm audit --audit-level=high
+
+      - name: Install Playwright
+        run: |
+          python -m pip install playwright
+          python -m playwright install chromium
+
+      - name: Visual regression check
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4327 &
+          sleep 5
+          PORT=4327 python scripts/visual-check.py
+          PORT=4327 python scripts/e2e-check.py

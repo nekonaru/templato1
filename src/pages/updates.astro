@@ -1,0 +1,37 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '~/components/BaseLayout.astro';
+import B from '~/components/B.astro';
+import Reveal from '~/components/Reveal.astro';
+
+const updates = await getCollection('updates');
+---
+
+<BaseLayout title="Updates | Your Name" description="A public changelog for the Porto site.">
+  <header class="page-header">
+    <div class="container">
+      <p class="eyebrow mono">Studio / Updates</p>
+      <h1><B id="Pembaruan" en="Updates" /></h1>
+      <p class="lede"><B id="Catatan publik tentang perubahan di situs ini." en="A public log of changes to this site." /></p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container update-list">
+      {updates.map((update, index) => (
+        <Reveal as="article" delay={index * 60}>
+          <span class="mono">{update.data.date} / {update.data.tag}</span>
+          <h2 id={update.id}><B id={update.data.titleId} en={update.data.titleEn} /></h2>
+          <p><B id={update.data.bodyId} en={update.data.bodyEn} /></p>
+        </Reveal>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .update-list { display: grid; gap: 0; }
+  .update-list article { padding-block: var(--space-6); border-block-start: 1px solid var(--line); }
+  .update-list .mono { font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+  .update-list h2 { font-size: var(--step-2); margin-block: var(--space-3); }
+</style>

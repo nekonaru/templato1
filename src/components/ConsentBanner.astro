@@ -1,0 +1,64 @@
+---
+const analyticsDomain = import.meta.env.PUBLIC_PLAUSIBLE_DOMAIN || '';
+---
+
+<aside id="consent-banner" class="consent" hidden>
+  <p>
+    <span data-lang="id">Situs ini bisa memakai analitik privat jika tersedia. Pilih sendiri apakah kamu ingin mengaktifkannya.</span>
+    <span data-lang="en">This site can use privacy friendly analytics when available. Choose whether to enable it.</span>
+  </p>
+  <div class="consent-actions">
+    <button id="consent-accept" class="button button--accent" type="button">
+      <span data-lang="id">Aktifkan</span><span data-lang="en">Enable</span>
+    </button>
+    <button id="consent-decline" class="button" type="button">
+      <span data-lang="id">Lewati</span><span data-lang="en">Skip</span>
+    </button>
+  </div>
+</aside>
+
+<script define:vars={{ analyticsDomain }}>
+  (() => {
+    if (!analyticsDomain) return;
+    const persona = document.documentElement.dataset.persona || 'professional';
+    const key = `porto7:${persona}:analytics`;
+    const banner = document.getElementById('consent-banner');
+    const choice = localStorage.getItem(key);
+    if (choice === 'accepted') {
+      loadAnalytics();
+    } else if (!choice && banner) {
+      banner.hidden = false;
+    }
+
+    function loadAnalytics() {
+      if (document.getElementById('plausible-script')) return;
+      const script = document.createElement('script');
+      script.id = 'plausible-script';
+      script.defer = true;
+      script.src = 'https://plausible.io/js/script.js';
+      script.dataset.domain = analyticsDomain;
+      document.head.append(script);
+    }
+
+    document.getElementById('consent-accept')?.addEventListener('click', () => {
+      localStorage.setItem(key, 'accepted');
+      if (banner) banner.hidden = true;
+      loadAnalytics();
+    });
+    document.getElementById('consent-decline')?.addEventListener('click', () => {
+      localStorage.setItem(key, 'declined');
+      if (banner) banner.hidden = true;
+    });
+  })();
+</script>
+
+<style>
+  .consent {
+    position: fixed; inset-block-end: var(--space-5); inset-inline: var(--space-5); z-index: 80;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4);
+    max-width: 60rem; margin-inline: auto; padding: var(--space-5);
+    border: 1px solid var(--ink); background: var(--surface); box-shadow: none;
+  }
+  .consent p { margin: 0; font-size: var(--step--1); }
+  .consent-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+</style>

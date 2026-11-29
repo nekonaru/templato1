@@ -1,0 +1,41 @@
+---
+import BaseLayout from '~/components/BaseLayout.astro';
+import B from '~/components/B.astro';
+
+const base = import.meta.env.BASE_URL;
+const options = [
+  { id: 'professional', label: 'Professional', href: `${base}`, note: 'Structured CV, skills, case studies, and a printable resume.' },
+  { id: 'creative', label: 'Creator', href: `${base}creative/`, note: 'A collage zine of photos, works, audio, video, and manifesto.' },
+  { id: 'studio', label: 'Studio', href: `${base}studio/`, note: 'A monochrome console for services, metrics, and the work log.' },
+];
+---
+
+<BaseLayout title="Personas | Your Name" description="Compare the three isolated personas.">
+  <header class="page-header">
+    <div class="container">
+      <p class="eyebrow mono">Identity / 2026</p>
+      <h1><B id="Tiga identitas, satu sistem" en="Three identities, one system" /></h1>
+      <p class="lede"><B id="Tiap persona punya state, koleksi, dan rutenya sendiri." en="Each persona has its own state, collection, and routes." /></p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container compare-grid">
+      {options.map((option, index) => (
+        <a class="compare-card" href={option.href} data-allow-persona>
+          <span class="mono">0{index + 1} / {option.id}</span>
+          <h2>{option.label}</h2>
+          <p>{option.note}</p>
+          <span class="mono">Open persona &#8594;</span>
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--space-5); }
+  .compare-card { display: grid; gap: var(--space-4); align-content: start; padding: var(--space-6); border: 1px solid var(--line); background: var(--surface); text-decoration: none; color: var(--text); }
+  .compare-card:hover { border-color: var(--accent); }
+  .compare-card .mono { font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+</style>

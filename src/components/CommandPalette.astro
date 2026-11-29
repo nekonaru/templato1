@@ -1,0 +1,138 @@
+---
+import Icon from './Icon.astro';
+import { ui } from '~/i18n/ui';
+---
+
+<dialog id="command-palette" class="dialog command-dialog" aria-label={ui.id.searchHint} data-label-id={ui.id.searchHint} data-label-en={ui.en.searchHint}>
+  <div class="command-head">
+    <Icon name="search" />
+    <input id="command-input" type="search" autocomplete="off" placeholder={ui.id.searchHint} aria-label={ui.id.searchHint} data-label-id={ui.id.searchHint} data-label-en={ui.en.searchHint} data-placeholder-id={ui.id.searchHint} data-placeholder-en={ui.en.searchHint} />
+    <button id="command-close" type="button" class="icon-button" aria-label="× Tutup" data-label-id="× Tutup" data-label-en="× Close">
+      <Icon name="close" />
+    </button>
+  </div>
+  <div id="command-results" class="command-results" role="listbox" aria-label={ui.id.searchHint} data-label-id={ui.id.searchHint} data-label-en={ui.en.searchHint}></div>
+</dialog>
+
+<style>
+  .command-dialog { inline-size: min(92vw, 42rem); }
+  .command-head { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-5); border-block-end: 1px solid var(--border); }
+  .command-head input { flex: 1; min-inline-size: 0; border: 0; background: transparent; color: var(--text); font: inherit; font-size: var(--step-1); outline: none; }
+  .command-results { max-block-size: 55vh; overflow-y: auto; padding: var(--space-3); }
+  .command-item { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); inline-size: 100%; padding: var(--space-3) var(--space-4); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text); font: inherit; text-align: start; cursor: pointer; }
+  .command-item:hover, .command-item:focus-visible { background: var(--surface-2); }
+  .command-item small { color: var(--text-muted); }
+  .command-empty { padding: var(--space-4); color: var(--text-muted); }
+</style>
+
+<script>
+  import { navItems } from '~/data/nav';
+  import { searchIndex } from '~/data/searchIndex';
+  import { t } from '~/i18n/ui';
+  import { bindDocument, bindOnce, currentLang } from '../lib/locale.mjs';
+
+  const base = import.meta.env.BASE_URL;
+  const items = [
+    ...navItems.map((item) => ({ label: t(currentLang(), item.key), href: item.href, kind: 'page' })),
+    ...searchIndex.filter((entry) => entry.persona === (document.documentElement.dataset.persona || 'professional')).map((entry) => ({
+      label: `${entry.title}${entry.description ? ` - ${entry.description}` : ''}`,
+      href: `${base}${entry.href}`,
+      kind: entry.kind,
+    })),
+    { label: 'Preferences / Setelan', href: '#preferences', kind: 'action' },
+  ];
+
+  const dialog = document.getElementById('command-palette') as HTMLDialogElement | null;
+  const input = document.getElementById('command-input') as HTMLInputElement | null;
+  const results = document.getElementById('command-results');
+  const close = document.getElementById('command-close');
+
+  function score(label: string, query: string) {
+    const text = label.toLowerCase();
+    const needle = query.toLowerCase().trim();
+    if (!needle) return 1;
+    if (text.includes(needle)) return 100 - text.indexOf(needle);
+    let cursor = 0;
+    let hits = 0;
+    for (const char of needle) {
+      const index = text.indexOf(char, cursor);
+      if (index < 0) return 0;
+      hits += 1;
+      cursor = index + 1;
+    }
+    return hits;
+  }
+
+  function render(query = '') {
+    if (!results) return;
+    const lang = currentLang();
+    const normalized = query.trim().toLowerCase();
+    const matches = items
+      .map((item) => ({ item, rank: score(item.label, normalized) }))
+      .filter((entry) => entry.rank > 0)
+      .sort((a, b) => b.rank - a.rank)
+      .map((entry) => entry.item)
+      .slice(0, 12);
+    results.replaceChildren();
+    if (!matches.length) {
+      const empty = document.createElement('p');
+      empty.className = 'command-empty';
+      empty.textContent = normalized
+        ? `${t(lang, 'noResultsFor')} ${query}`
+        : t(lang, 'startTyping');
+      results.append(empty);
+      return;
+    }
+    for (const match of matches) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'command-item';
+      button.setAttribute('role', 'option');
+      const label = document.createElement('span');
+      label.textContent = match.label;
+      const kind = document.createElement('small');
+      kind.textContent = match.kind;
+      button.append(label, kind);
+      button.addEventListener('click', () => {
+        dialog?.close();
+        if (match.kind === 'action') {
+          (document.getElementById('preferences') as HTMLDialogElement | null)?.showModal();
+          return;
+        }
+        window.location.assign(match.href);
+      });
+      results.append(button);
+    }
+  }
+
+  function open() {
+    if (!dialog || dialog.open) return;
+    render();
+    dialog.showModal();
+    input?.focus();
+  }
+
+  function init() {
+    bindOnce(document.getElementById('search-open'), 'click', open, 'commandOpenBound');
+    bindOnce(close, 'click', () => dialog?.close(), 'commandCloseBound');
+    bindOnce(input, 'input', () => render(input?.value || ''), 'commandInputBound');
+  }
+
+  document.addEventListener('astro:page-load', init);
+  init();
+
+  bindDocument('keydown', (event: Event) => {
+    const keyEvent = event as KeyboardEvent;
+    const target = keyEvent.target as HTMLElement;
+    const typing = target?.tagName === 'INPUT' || target?.tagName === 'TEXTAREA';
+    if ((keyEvent.ctrlKey || keyEvent.metaKey) && keyEvent.key.toLowerCase() === 'k') {
+      keyEvent.preventDefault();
+      open();
+      return;
+    }
+    if (keyEvent.key === '/' && !typing) {
+      keyEvent.preventDefault();
+      open();
+    }
+  }, 'commandKeyBound');
+</script>

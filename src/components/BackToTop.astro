@@ -1,0 +1,25 @@
+---
+import Icon from './Icon.astro';
+---
+
+<button id="back-to-top" class="button back-to-top" type="button" aria-labelledby="back-to-top-label" hidden>
+  <Icon name="arrow" class="rotate" />
+  <span id="back-to-top-label" class="visually-hidden">
+    <span data-lang="id">Kembali ke atas</span>
+    <span data-lang="en">Back to top</span>
+  </span>
+</button>
+
+<style>
+  .back-to-top {
+    position: fixed;
+    inset-block-end: var(--space-5);
+    inset-inline-start: var(--space-5);
+    z-index: 40;
+    inline-size: 48px;
+    block-size: 48px;
+    padding: 0;
+    box-shadow: var(--shadow);
+  }
+  .rotate { transform: rotate(-90deg); }
+</style>

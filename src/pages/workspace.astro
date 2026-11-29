@@ -1,0 +1,97 @@
+---
+import BaseLayout from '~/components/BaseLayout.astro';
+import B from '~/components/B.astro';
+import { catalog } from '~/data/catalog';
+---
+
+<BaseLayout title="Workspace | Your Name" description="The current persona's saved items, preferences, and local stats.">
+  <header class="page-header">
+    <div class="container">
+      <p class="eyebrow mono">Workspace / Local</p>
+      <h1><B id="Ruang kerja" en="Workspace" /></h1>
+      <p class="lede"><B id="Hanya data milik persona saat ini yang ditampilkan di sini." en="Only data belonging to the current persona is shown here." /></p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container workspace-grid">
+      <div>
+        <h2><B id="Favorit" en="Favorites" /></h2>
+        <ul id="workspace-favorites" class="item-list"></ul>
+      </div>
+      <div>
+        <h2><B id="Daftar baca" en="Reading list" /></h2>
+        <ul id="workspace-reading" class="item-list"></ul>
+      </div>
+      <div>
+        <h2><B id="Preferensi" en="Preferences" /></h2>
+        <dl id="workspace-preferences" class="preference-list"></dl>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script define:vars={{ CATALOG: catalog, BASE: import.meta.env.BASE_URL }}>
+  (() => {
+    const persona = document.documentElement.dataset.persona || 'professional';
+    const prefix = `porto7:${persona}:`;
+    const read = (name, fallback) => {
+      try {
+        const raw = localStorage.getItem(prefix + name);
+        return raw === null ? fallback : JSON.parse(raw);
+      } catch { return fallback; }
+    };
+
+    function renderList(target, ids) {
+      if (!target) return;
+      target.replaceChildren();
+      (ids || []).forEach((id) => {
+        const item = CATALOG.find((entry) => entry.id === id);
+        if (!item) return;
+        const li = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = `${BASE}${item.href}`;
+        link.textContent = item.title;
+        li.append(link);
+        target.append(li);
+      });
+      if (!target.children.length) {
+        const empty = document.createElement('li');
+        empty.textContent = 'Empty';
+        target.append(empty);
+      }
+    }
+
+    renderList(document.getElementById('workspace-favorites'), read('favorites', []));
+    renderList(document.getElementById('workspace-reading'), read('reading', []));
+
+    const preferences = document.getElementById('workspace-preferences');
+    if (preferences) {
+      const values = {
+        Persona: persona,
+        Theme: read('theme', 'light'),
+        Language: read('lang', 'id'),
+        Density: read('density', 'normal'),
+        Contrast: read('contrast', 'normal'),
+        Motion: read('motion', 'full'),
+        Sound: read('sound', false) ? 'on' : 'off',
+      };
+      Object.entries(values).forEach(([key, value]) => {
+        const dt = document.createElement('dt');
+        dt.textContent = key;
+        const dd = document.createElement('dd');
+        dd.textContent = String(value);
+        preferences.append(dt, dd);
+      });
+    }
+  })();
+</script>
+
+<style>
+  .workspace-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--space-6); }
+  .item-list { list-style: none; padding: 0; margin: var(--space-4) 0 0; }
+  .item-list li { padding-block: var(--space-3); border-block-start: 1px solid var(--line); }
+  .preference-list { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); margin: var(--space-4) 0 0; }
+  .preference-list dt { color: var(--muted); }
+  .preference-list dd { margin: 0; font-weight: 600; }
+</style>

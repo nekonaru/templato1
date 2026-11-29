@@ -1,0 +1,114 @@
+import { gallery } from '~/data/gallery';
+import { bindDocument, bindOnce, currentLang, pick } from '../lib/locale.mjs';
+import { albumOf } from '~/data/albums';
+
+const dialog = document.getElementById('lightbox') as HTMLDialogElement | null;
+const image = document.getElementById('lightbox-image') as HTMLImageElement | null;
+const caption = document.getElementById('lightbox-caption');
+const counter = document.getElementById('lightbox-counter');
+let current = 0;
+let visible = gallery.map((_, index) => index);
+
+function render(): void {
+  if (!image || !dialog || !dialog.open) return;
+  const item = gallery[current];
+  const lang = currentLang();
+  const position = visible.indexOf(current);
+  const trigger = document.querySelector<HTMLElement>(`[data-gallery-index="${current}"]`);
+  image.src = trigger?.dataset.full || item.src.src;
+  image.sizes = '90vw';
+  image.alt = pick(lang, item.alt.id, item.alt.en);
+  if (caption) caption.textContent = `${item.title}. ${pick(lang, item.caption.id, item.caption.en)}`;
+  const exif = document.getElementById('lightbox-exif');
+  if (exif) {
+    const width = trigger?.dataset.width || item.src.width;
+    const height = trigger?.dataset.height || item.src.height;
+    const format = (trigger?.dataset.format || item.src.format).toUpperCase();
+    exif.textContent = `${width} × ${height} / ${format}`;
+  }
+  if (counter) counter.textContent = `${position + 1} / ${visible.length}`;
+}
+
+function open(index: number): void {
+  if (!dialog || dialog.open) return;
+  current = index;
+  dialog.showModal();
+  render();
+}
+
+function step(direction: number): void {
+  const position = visible.indexOf(current);
+  const next = (position + direction + visible.length) % visible.length;
+  current = visible[next];
+  render();
+}
+
+function syncAlt(): void {
+  const lang = currentLang();
+  document.querySelectorAll<HTMLImageElement>('[data-alt-en]').forEach((img) => {
+    const id = img.dataset.altId || img.getAttribute('alt') || '';
+    img.alt = pick(lang, id, img.dataset.altEn || id);
+  });
+  render();
+}
+
+function init(): void {
+  if (!dialog) return;
+
+  document.querySelectorAll<HTMLButtonElement>('[data-gallery-index]').forEach((button) => {
+    bindOnce(button, 'click', () => open(Number(button.dataset.galleryIndex)), 'lightboxBound');
+  });
+
+  bindOnce(document.getElementById('lightbox-close'), 'click', () => dialog.close(), 'lightboxCloseBound');
+  bindOnce(document.getElementById('lightbox-prev'), 'click', () => step(-1), 'lightboxPrevBound');
+  bindOnce(document.getElementById('lightbox-next'), 'click', () => step(1), 'lightboxNextBound');
+  bindOnce(dialog, 'click', (event: Event) => {
+    if (event.target === dialog) dialog.close();
+  }, 'lightboxBackdropBound');
+
+  bindDocument('keydown', (event: Event) => {
+    if (!dialog.open) return;
+    const keyEvent = event as KeyboardEvent;
+    if (keyEvent.key === 'ArrowLeft') step(-1);
+    if (keyEvent.key === 'ArrowRight') step(1);
+  }, 'lightboxKeyBound');
+
+  let touchX = 0;
+  bindOnce(dialog, 'touchstart', (event: Event) => {
+    touchX = (event as TouchEvent).changedTouches[0].screenX;
+  }, 'lightboxTouchStartBound');
+  bindOnce(dialog, 'touchend', (event: Event) => {
+    const delta = (event as TouchEvent).changedTouches[0].screenX - touchX;
+    if (Math.abs(delta) > 50) step(delta < 0 ? 1 : -1);
+  }, 'lightboxTouchEndBound');
+
+  document.querySelectorAll<HTMLButtonElement>('[data-gallery-filter]').forEach((button) => {
+    bindOnce(button, 'click', () => {
+      const filter = button.dataset.galleryFilter || 'all';
+      document.querySelectorAll<HTMLButtonElement>('[data-gallery-filter]').forEach((other) => {
+        other.setAttribute('aria-pressed', String(other === button));
+      });
+      const matches = (src: string, category: string) => {
+        if (filter === 'all') return true;
+        if (filter.startsWith('album-')) return albumOf(src) === filter.slice(6);
+        return category === filter;
+      };
+      visible = gallery
+        .map((item, index) => ({ item, index }))
+        .filter(({ item }) => matches(item.src.src, item.category))
+        .map(({ index }) => index);
+      const shown = new Set(visible);
+      document.querySelectorAll<HTMLElement>('.gallery-item').forEach((node, index) => {
+        node.hidden = !shown.has(index);
+      });
+      const empty = document.getElementById('gallery-empty');
+      if (empty) empty.hidden = visible.length !== 0;
+    }, 'galleryFilterBound');
+  });
+
+  syncAlt();
+}
+
+document.addEventListener('astro:page-load', init);
+document.addEventListener('porto:langchange', syncAlt);
+init();

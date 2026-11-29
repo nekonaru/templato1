@@ -1,0 +1,47 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '~/components/BaseLayout.astro';
+import B from '~/components/B.astro';
+import { profile } from '~/data/profile';
+
+const base = import.meta.env.BASE_URL;
+---
+
+<BaseLayout title="Link in bio | Your Name" description="One page with every important link.">
+  <section class="bio-page">
+    <div class="bio-card">
+      <Image src={profile.portraitProfessional} width={240} height={240} alt={profile.name} loading="eager" class="bio-portrait" />
+      <p class="eyebrow mono">Nico / Creator</p>
+      <h1>{profile.name}</h1>
+      <p class="text-muted"><B id={profile.role.id} en={profile.role.en} /> / {profile.location}</p>
+      <p><B id={profile.tagline.id} en={profile.tagline.en} /></p>
+      <a class="button button--accent" href={`mailto:${profile.email}`}>{profile.email}</a>
+      <div class="bio-links">
+        <a class="bio-link" href={`${base}projects/`}>Proyek / Projects <span>&#8594;</span></a>
+        <a class="bio-link" href={`${base}karya/`}>Karya / Works <span>&#8594;</span></a>
+        <a class="bio-link" href={`${base}gallery/`}>Galeri / Gallery <span>&#8594;</span></a>
+        <a class="bio-link" href={`${base}cv/`}>CV <span>&#8594;</span></a>
+        <a class="bio-link" href={`${base}contact/`}>Kontak / Contact <span>&#8594;</span></a>
+      </div>
+      <div class="bio-socials mono">
+        {profile.socials.map((social) => (
+          <a href={social.href} target="_blank" rel="noopener noreferrer">{social.label}</a>
+        ))}
+      </div>
+      <div class="bio-tools mono">
+        <a href={`${base}share/`}>Share card</a>
+        <a href={`${base}qr/`}>QR</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .bio-page { min-block-size: 100vh; display: grid; place-items: center; padding-block: var(--space-8); }
+  .bio-card { inline-size: min(100%, 32rem); max-inline-size: 100%; box-sizing: border-box; overflow-wrap: anywhere; display: grid; justify-items: center; gap: var(--space-4); text-align: center; padding: var(--space-6); border: 1px solid var(--line); background: var(--surface); }
+  .bio-portrait { inline-size: 7rem; block-size: 7rem; object-fit: cover; border-radius: 50%; }
+  .bio-links { inline-size: 100%; display: grid; gap: var(--space-2); margin-block-start: var(--space-5); }
+  .bio-link { display: flex; justify-content: space-between; align-items: center; padding: var(--space-3) var(--space-5); border: 1px solid var(--line); text-decoration: none; color: var(--text); font-weight: 600; }
+  .bio-link:hover { border-color: var(--accent); color: var(--accent); }
+  .bio-socials, .bio-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-4); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; }
+</style>

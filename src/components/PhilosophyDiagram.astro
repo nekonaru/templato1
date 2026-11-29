@@ -1,0 +1,85 @@
+---
+import Icon from './Icon.astro';
+import B from './B.astro';
+
+const nodes = [
+  { key: 'music', icon: 'music', id: 'Musik', en: 'Music' },
+  { key: 'game', icon: 'game', id: 'Game', en: 'Games' },
+  { key: 'photo', icon: 'camera', id: 'Foto', en: 'Photo' },
+  { key: 'write', icon: 'write', id: 'Tulisan', en: 'Writing' },
+];
+---
+
+<div class="philosophy" role="group" aria-label="Generalis diagram with four creative fields">
+  <span class="line line--vertical" aria-hidden="true"></span>
+  <span class="line line--horizontal" aria-hidden="true"></span>
+
+  {nodes.map((node, index) => (
+    <div class:list={['node', `node--${node.key}`]} style={`animation-delay: ${index * -0.8}s`}>
+      <Icon name={node.icon} size={24} />
+      <span class="visually-hidden"><B id={node.id} en={node.en} /></span>
+    </div>
+  ))}
+
+  <div class="hub"><B id="Generalis" en="Generalist" /></div>
+</div>
+
+<style>
+  .philosophy {
+    position: relative;
+    inline-size: min(100%, 24rem);
+    aspect-ratio: 1;
+    margin-inline: auto;
+    display: grid;
+    place-items: center;
+  }
+
+  .line { position: absolute; background: var(--accent); opacity: 0.35; }
+  .line--vertical { inline-size: 2px; block-size: 58%; }
+  .line--horizontal { inline-size: 58%; block-size: 2px; }
+
+  .hub {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    inline-size: 8.5rem;
+    block-size: 8.5rem;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 600;
+    box-shadow: var(--shadow);
+  }
+
+  .node {
+    position: absolute;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    inline-size: 4.5rem;
+    block-size: 4.5rem;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--accent-strong);
+    box-shadow: var(--shadow-sm);
+    animation: float-node 6s ease-in-out infinite;
+  }
+
+  .node--music { inset-block-start: 0; }
+  .node--game { inset-inline-end: 0; }
+  .node--photo { inset-block-end: 0; }
+  .node--write { inset-inline-start: 0; }
+
+  @keyframes float-node {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .node { animation: none; }
+  }
+</style>

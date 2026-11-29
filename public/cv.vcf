@@ -1,0 +1,12 @@
+BEGIN:VCARD
+VERSION:3.0
+FN:Your Name
+N:Name;Your;;;
+ORG:Your Organization
+TITLE:Your Role
+EMAIL;TYPE=INTERNET:hello@example.com
+TEL;TYPE=VOICE:+00 000 0000 0000
+ADR;TYPE=WORK:;;Your City;Your Region;;;Your Country
+URL:https://your-username.github.io/templato1/
+NOTE:Replace this vCard with your own details.
+END:VCARD

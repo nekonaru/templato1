@@ -1,0 +1,81 @@
+---
+import BaseLayout from '~/components/BaseLayout.astro';
+import B from '~/components/B.astro';
+import FavoriteButton from '~/components/FavoriteButton.astro';
+import ShareButton from '~/components/ShareButton.astro';
+import PhilosophyDiagram from '~/components/PhilosophyDiagram.astro';
+---
+
+<BaseLayout title="Component lab | Your Name" description="A catalog of interface components used across the site.">
+  <header class="page-header">
+    <div class="container">
+      <p class="eyebrow mono">Lab / 2026</p>
+      <h1><B id="Laboratorium komponen" en="Component lab" /></h1>
+      <p class="lede"><B id="Semua keadaan komponen antarmuka dalam satu halaman." en="Every interface component state on one page." /></p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container lab-grid">
+      <div>
+        <h2><B id="Tombol" en="Buttons" /></h2>
+        <div class="row">
+          <button class="button" type="button">Default</button>
+          <button class="button button--accent" type="button">Accent</button>
+          <button class="button" type="button" disabled>Disabled</button>
+          <FavoriteButton id="lab-favorite" />
+          <ShareButton />
+        </div>
+      </div>
+      <div>
+        <h2><B id="Label" en="Chips" /></h2>
+        <div class="row"><span class="chip">Default</span><span class="chip chip--accent">Accent</span></div>
+      </div>
+      <div>
+        <h2><B id="Tipografi" en="Typography" /></h2>
+        <h1>Heading one</h1>
+        <h2>Heading two</h2>
+        <h3>Heading three</h3>
+        <p class="lede">A short lede paragraph for introductory copy.</p>
+        <p class="mono">MONOSPACE / LABEL / 2026</p>
+      </div>
+      <div>
+        <h2><B id="Diagram" en="Diagram" /></h2>
+        <PhilosophyDiagram />
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2><B id="Token desain" en="Design tokens" /></h2>
+      <div class="token-grid">
+        <div class="swatch" style="background: var(--accent)"><span class="mono">accent</span></div>
+        <div class="swatch" style="background: var(--accent-soft)"><span class="mono">accent-soft</span></div>
+        <div class="swatch" style="background: var(--surface); border: 1px solid var(--line)"><span class="mono">surface</span></div>
+        <div class="swatch" style="background: var(--paper); border: 1px solid var(--line)"><span class="mono">paper</span></div>
+      </div>
+      <div class="token-scale">
+        <p style="font-size: var(--step-0)">Body / step 0</p>
+        <p style="font-size: var(--step-1)">Step 1</p>
+        <p style="font-size: var(--step-2)">Step 2</p>
+        <p style="font-size: var(--step-3)">Step 3</p>
+      </div>
+      <div class="row">
+        <span class="chip">radius sm</span>
+        <span class="chip" style="border-radius: var(--radius)">radius</span>
+        <span class="chip" style="border-radius: var(--radius-lg)">radius lg</span>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .token-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: var(--space-3); margin-block: var(--space-5); }
+  .swatch { min-block-size: 7rem; display: grid; place-items: end start; padding: var(--space-3); }
+  .swatch .mono { font-size: 0.68rem; }
+  .token-scale { display: grid; gap: var(--space-2); margin-block-end: var(--space-5); font-family: var(--font-display); }
+  .lab-grid { display: grid; gap: var(--space-8); }
+  .row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+  h1, h2, h3 { margin-block-end: var(--space-3); }
+</style>

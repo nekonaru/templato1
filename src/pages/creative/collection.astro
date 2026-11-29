@@ -1,0 +1,54 @@
+---
+import BaseLayout from '~/components/BaseLayout.astro';
+import B from '~/components/B.astro';
+import Reveal from '~/components/Reveal.astro';
+---
+
+<BaseLayout title="Koleksi Saya | Your Name" description="Your saved projects, photos, and reading list stored in this browser.">
+  <header class="page-header">
+    <div class="container">
+      <p class="eyebrow mono">Personal / 2026</p>
+      <h1><B id="Koleksi saya" en="My collection" /></h1>
+      <p class="lede"><B id="Proyek, foto, dan artikel yang kamu simpan di browser ini." en="Projects, photos, and articles saved in this browser." /></p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container" id="collection-root">
+      <Reveal>
+        <h2><B id="Favorit" en="Favorites" /></h2>
+        <ul class="collection-list" data-collection="favorites"></ul>
+      </Reveal>
+      <Reveal>
+        <h2><B id="Daftar baca" en="Reading list" /></h2>
+        <ul class="collection-list" data-collection="reading"></ul>
+      </Reveal>
+      <Reveal>
+        <h2><B id="Terakhir dilihat" en="Recently viewed" /></h2>
+        <ul class="collection-list" data-collection="recents"></ul>
+      </Reveal>
+
+      <Reveal class="export-block">
+        <h3><B id="Ekspor koleksi" en="Export collection" /></h3>
+        <p class="text-muted"><B id="Simpan preferensi kamu sebagai berkas JSON lalu pindahkan ke perangkat lain." en="Save your preferences as a JSON file and move them to another device." /></p>
+        <pre id="collection-data" class="mono"></pre>
+        <div class="export-actions">
+          <label class="button" for="collection-file"><B id="Pilih berkas" en="Choose file" /></label>
+          <input id="collection-file" type="file" accept="application/json" class="visually-hidden" />
+          <button id="collection-import" class="button button--accent" type="button"><B id="Impor" en="Import" /></button>
+        </div>
+      </Reveal>
+    </div>
+  </section>
+</BaseLayout>
+
+<style is:global>
+  .collection-list { list-style: none; padding: 0; margin: 0 0 var(--space-8); border-block-start: 1px solid var(--line); }
+  .collection-list li { display: flex; justify-content: space-between; gap: var(--space-4); align-items: baseline; padding-block: var(--space-4); border-block-end: 1px solid var(--line); }
+  .collection-list a { text-decoration: none; }
+  .collection-list a:hover { color: var(--accent); }
+  .collection-list .mono { font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .export-block { padding-block-start: var(--space-7); border-block-start: 1px solid var(--line); }
+  .export-block pre { max-inline-size: 100%; max-block-size: 12rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; padding: var(--space-4); background: var(--surface-2); font-size: 0.72rem; }
+  .export-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+</style>

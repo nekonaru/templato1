@@ -1,0 +1,139 @@
+---
+import BaseLayout from '~/components/BaseLayout.astro';
+import B from '~/components/B.astro';
+import Icon from '~/components/Icon.astro';
+import Reveal from '~/components/Reveal.astro';
+import { profile } from '~/data/profile';
+import { ui } from '~/i18n/ui';
+
+const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT || '';
+const newsletterEndpoint = import.meta.env.PUBLIC_NEWSLETTER_ENDPOINT || '';
+---
+
+<BaseLayout title="Contact | Your Name" description="Contact Your Name for collaboration and projects.">
+  <header class="page-header">
+    <div class="container">
+      <p class="eyebrow"><B id="Terhubung" en="Get in touch" /></p>
+      <h1><B id="Kontak" en="Contact" /></h1>
+      <p class="lede"><B id="Saya terbuka untuk diskusi, kolaborasi, dan proyek baru." en="I am open to discussions, collaborations, and new projects." /></p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container contact-grid">
+      <Reveal>
+        <h2><B id="Informasi kontak" en="Contact information" /></h2>
+        <ul class="contact-list">
+          <li><Icon name="mail" /><div><strong>Email</strong><a href={`mailto:${profile.email}`}>{profile.email}</a></div></li>
+          <li><Icon name="phone" /><div><strong><B id="Telepon" en="Phone" /></strong><a href={`tel:${profile.phone.replace(/\s/g, '')}`}>{profile.phone}</a></div></li>
+          <li><Icon name="pin" /><div><strong><B id="Lokasi" en="Location" /></strong><span>{profile.location}</span></div></li>
+          <li><Icon name="comments" /><div><strong><B id="Waktu respons" en="Response time" /></strong><B id={profile.hours.id} en={profile.hours.en} /></div></li>
+        </ul>
+        <h3><B id="Salin email" en="Copy email" /></h3>
+        <button class="button" type="button" data-copy={profile.email} data-copy-message={ui.id.copied}>
+          <Icon name="copy" /> {profile.email}
+        </button>
+        <h3><B id="Media sosial" en="Social media" /></h3>
+        <ul class="social-list">
+          {profile.socials.map((social) => (
+            <li><a href={social.href} target="_blank" rel="noopener noreferrer" aria-label={social.label}><span class="social-mark" aria-hidden="true">{social.mark}</span> {social.label}</a></li>
+          ))}
+        </ul>
+      </Reveal>
+
+      <Reveal delay={80}>
+        <h2><B id="Kirim pesan" en="Send a message" /></h2>
+        <form class="contact-form" data-contact-form data-endpoint={endpoint}
+          data-note-message={ui.id.formNote} data-note-message-en={ui.en.formNote}
+          data-error-message={ui.id.formError} data-error-message-en={ui.en.formError}>
+          <div class="field">
+            <label for="name"><B id={ui.id.name} en={ui.en.name} /></label>
+            <input id="name" name="name" type="text" autocomplete="name" required minlength="2" />
+          </div>
+          <div class="field">
+            <label for="email"><B id={ui.id.email} en={ui.en.email} /></label>
+            <input id="email" name="email" type="email" autocomplete="email" required />
+          </div>
+          <div class="field">
+            <label for="subject"><B id={ui.id.subject} en={ui.en.subject} /></label>
+            <input id="subject" name="subject" type="text" required minlength="3" />
+          </div>
+          <div class="field">
+            <label for="projectType"><B id="Jenis proyek" en="Project type" /></label>
+            <select id="projectType" name="projectType">
+              <option value="web">Web</option>
+              <option value="brand">Brand</option>
+              <option value="content">Content</option>
+              <option value="other"><B id="Lainnya" en="Other" /></option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="budget"><B id="Rentang anggaran" en="Budget range" /></label>
+            <select id="budget" name="budget">
+              <option value=""><B id="Pilih opsional" en="Choose optionally" /></option>
+              <option value="small">&lt; 5 juta</option>
+              <option value="medium">5 - 20 juta</option>
+              <option value="large">&gt; 20 juta</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="timeline"><B id="Target waktu" en="Timeline" /></label>
+            <input id="timeline" name="timeline" type="text" placeholder="Misalnya 2 minggu / e.g. 2 weeks" />
+          </div>
+          <div class="field">
+            <label for="message"><B id={ui.id.message} en={ui.en.message} /></label>
+            <textarea id="message" name="message" rows="5" required minlength="10"></textarea>
+          </div>
+          <div class="visually-hidden"><label for="company">Company</label><input id="company" name="company" type="text" tabindex="-1" autocomplete="off" /></div>
+          <button class="button button--accent" type="submit"><B id={ui.id.send} en={ui.en.send} /> <Icon name="arrow" size={16} /></button>
+        </form>
+        {!endpoint && <p class="form-note text-muted"><B id={ui.id.formNote} en={ui.en.formNote} /></p>}
+
+        <div class="newsletter">
+          <h3><B id="Catatan bulanan" en="Monthly notes" /></h3>
+          <p class="text-muted"><B id="Satu email singkat tentang karya, fotografi, dan hal yang saya pelajari." en="One short email about work, photography, and what I learn." /></p>
+          <form class="newsletter-form" data-contact-form data-newsletter="true" data-endpoint={newsletterEndpoint}>
+            <label class="visually-hidden" for="newsletter-email">Email</label>
+            <input id="newsletter-email" name="email" type="email" placeholder="nama@email.com" required autocomplete="email" />
+            <div class="visually-hidden"><label for="newsletter-company">Company</label><input id="newsletter-company" name="company" type="text" tabindex="-1" autocomplete="off" /></div>
+            <button class="button button--accent" type="submit"><B id="Langganan" en="Subscribe" /></button>
+          </form>
+        </div>
+      </Reveal>
+    </div>
+
+    <div class="map-block">
+      <h2><B id="Lokasi saya" en="My location" /></h2>
+      <iframe
+        title="Map of Your City, West Sumatera"
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d255318.99849301046!2d100.20338699453123!3d-0.9345722359410156!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2fd4b942e2b117bb%3A0x15637653d9e38592!2sYour City%2C%20Kota%20Your City%2C%20Sumatera%20Barat!5e0!3m2!1sid!2sid!4v1696180000000!5m2!1sid!2sid"
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        allowfullscreen
+      ></iframe>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .contact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--space-7); }
+  .contact-list { list-style: none; padding: 0; margin: 0 0 var(--space-6); display: grid; gap: var(--space-4); }
+  .contact-list li { display: flex; gap: var(--space-3); align-items: flex-start; }
+  .contact-list div { display: grid; gap: var(--space-1); }
+  .contact-form { display: grid; gap: var(--space-4); margin-block-start: var(--space-5); }
+  .field { display: grid; gap: var(--space-2); }
+  label { font-weight: 600; font-size: var(--step--1); }
+  input, textarea, select { inline-size: 100%; padding: var(--space-3) var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: inherit; }
+  input:focus-visible, textarea:focus-visible { border-color: var(--accent); outline-offset: 1px; }
+  .social-list { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .social-list a { display: inline-flex; align-items: center; gap: var(--space-2); }
+  .social-mark { display: grid; place-items: center; inline-size: 1.9rem; block-size: 1.9rem; border-radius: 50%; background: var(--accent-soft); color: var(--accent-strong); font-size: 0.72rem; font-weight: 700; }
+  .form-note { margin-block-start: var(--space-4); font-size: var(--step--1); }
+  .newsletter { margin-block-start: var(--space-8); padding-block-start: var(--space-6); border-block-start: 1px solid var(--line); }
+  .newsletter h3 { font-size: var(--step-1); }
+  .newsletter-form { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-block-start: var(--space-4); }
+  .newsletter-form input { flex: 1 1 14rem; }
+  .map-block { margin-block-start: var(--space-8); }
+  .map-block h2 { font-size: var(--step-2); }
+  .map-block iframe { inline-size: 100%; block-size: 22rem; border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm); }
+</style>

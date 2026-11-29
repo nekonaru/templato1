@@ -1,0 +1,14 @@
+---
+interface Props {
+  id: string;
+  en: string;
+  as?: 'span' | 'p' | 'div' | 'li' | 'strong' | 'em';
+  class?: string;
+}
+
+const { id, en, as = 'span', class: className } = Astro.props;
+const Tag = as;
+---
+
+<Tag data-lang="id" class={className}>{id}</Tag>
+<Tag data-lang="en" class={className}>{en}</Tag>

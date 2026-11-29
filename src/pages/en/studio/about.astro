@@ -1,0 +1,83 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '~/components/BaseLayout.astro';
+import B from '~/components/B.astro';
+import Reveal from '~/components/Reveal.astro';
+import { profile } from '~/data/profile';
+import { experience } from '~/data/timeline';
+---
+
+<BaseLayout lang="en" title="About | Your Name" description="About Your Name, his background, interests, and experience.">
+  <header class="page-header">
+    <div class="container">
+      <p class="eyebrow"><B id="Profil" en="Profile" /></p>
+      <h1><B id="Tentang saya" en="About me" /></h1>
+      <p class="lede"><B id={profile.tagline.id} en={profile.tagline.en} /></p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container about-grid">
+      <Reveal>
+        <Image src={profile.portraitProfessional} width={520} height={520} alt="Portrait of Your Name" loading="lazy" class="about-portrait" />
+      </Reveal>
+      <div>
+        <Reveal>
+          <h2><B id="Data diri" en="Personal data" /></h2>
+          <p><B id={profile.summary.id} en={profile.summary.en} /></p>
+          <dl class="fact-list">
+            <div><dt><B id="Nama panggilan" en="Nickname" /></dt><dd>{profile.nickname}</dd></div>
+            <div><dt><B id="Tempat lahir" en="Birth place" /></dt><dd>{profile.birthPlace}</dd></div>
+            <div><dt><B id="Tanggal lahir" en="Birth date" /></dt><dd>{profile.birthDate}</dd></div>
+            <div><dt><B id="Lokasi" en="Location" /></dt><dd>{profile.location}</dd></div>
+            <div><dt><B id="Hobi" en="Hobbies" /></dt><dd>{profile.hobbies.id.join(', ')} / {profile.hobbies.en.join(', ')}</dd></div>
+          </dl>
+        </Reveal>
+        <Reveal delay={80}>
+          <h2><B id="Ketertarikan" en="Interests" /></h2>
+          <ul class="interest-list">
+            {profile.interests.id.map((interest, index) => (
+              <li><span class="tick" aria-hidden="true">+</span><span data-lang="id">{interest}</span><span data-lang="en">{profile.interests.en[index]}</span></li>
+            ))}
+          </ul>
+        </Reveal>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <Reveal><h2><B id="Pengalaman dan pencapaian" en="Experience and achievements" /></h2></Reveal>
+      <ol class="timeline">
+        {experience.map((item, index) => (
+          <Reveal as="li" delay={index * 60}>
+            <span class="year">{item.year}</span>
+            <div>
+              <h3>{item.title}</h3>
+              <p class="text-muted">{item.place}</p>
+              <p><B id={item.detail.id} en={item.detail.en} /></p>
+            </div>
+          </Reveal>
+        ))}
+      </ol>
+      <a class="button button--accent" href={`${import.meta.env.BASE_URL}projects/`}><B id="Lihat proyek" en="View projects" /> &rarr;</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .about-grid { display: grid; gap: var(--space-7); grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); align-items: start; }
+  .about-portrait { border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow); inline-size: 100%; }
+  .fact-list { display: grid; gap: var(--space-3); margin-block: var(--space-5); }
+  .fact-list div { display: grid; grid-template-columns: 10rem 1fr; gap: var(--space-3); border-block-end: 1px solid var(--border); padding-block-end: var(--space-2); }
+  .fact-list dt { color: var(--text-muted); }
+  .fact-list dd { margin: 0; font-weight: 600; }
+  .interest-list { list-style: none; padding: 0; display: grid; gap: var(--space-2); }
+  .interest-list li { display: flex; gap: var(--space-3); align-items: baseline; }
+  .tick { color: var(--accent); font-weight: 700; }
+  .timeline { list-style: none; padding: 0; margin: var(--space-6) 0; display: grid; gap: var(--space-4); }
+  .timeline li { display: grid; grid-template-columns: 9rem 1fr; gap: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: var(--space-5); box-shadow: var(--shadow-sm); }
+  .year { font-family: var(--font-display); font-weight: 700; color: var(--accent-strong); }
+  .timeline h3 { margin: 0 0 var(--space-2); font-size: var(--step-1); }
+  @media (max-width: 50rem) { .about-grid { grid-template-columns: 1fr; } .fact-list div, .timeline li { grid-template-columns: 1fr; } }
+</style>

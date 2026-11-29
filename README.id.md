@@ -1,0 +1,325 @@
+<div align="center">
+  <h1>Templato1: Starter Portofolio Multi Persona</h1>
+  <p><b>Sajikan portofolio profesional dan kreatif dengan halaman dwibahasa,<br/>
+  gambar yang dioptimalkan, dan navigasi ramah keyboard. Tidak perlu akun.</b></p>
+
+  <a href="https://github.com/your-username/templato1/releases"><img src="https://img.shields.io/github/v/release/your-username/templato1?style=flat-square&color=blue" alt="Rilis" /></a>
+  <a href="https://github.com/your-username/templato1/actions/workflows/ci.yml"><img src="https://github.com/your-username/templato1/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <img src="https://img.shields.io/badge/Astro-7.4-7C3AED?style=flat-square&logo=astro&logoColor=white" alt="Astro" />
+  <img src="https://img.shields.io/badge/Platform-Web-0052CC?style=flat-square" alt="Platform" />
+  <img src="https://img.shields.io/badge/Lisensi-Semua%20hak%20dilindungi-lightgrey?style=flat-square" alt="Lisensi" />
+  <img src="https://img.shields.io/badge/Status-Aktif-brightgreen?style=flat-square" alt="Status" />
+</div>
+
+<br />
+
+[English](README.md) | **Bahasa Indonesia**
+
+> [!NOTE]
+> Ini adalah starter kosong. Tambahkan identitas, proyek, foto, dan catatan Anda sendiri sebelum dipublikasikan.
+
+---
+
+## Daftar Isi
+
+- [Tentang](#tentang)
+- [Fitur](#fitur)
+- [Persyaratan](#persyaratan)
+- [Instalasi](#instalasi)
+- [Penggunaan](#penggunaan)
+- [Bahasa Tampilan](#bahasa-tampilan)
+- [Struktur Proyek](#struktur-proyek)
+- [Pengembangan](#pengembangan)
+- [Pengujian](#pengujian)
+- [Keamanan](#keamanan)
+- [Integrasi Berkelanjutan](#integrasi-berkelanjutan)
+- [FAQ](#faq)
+- [Penulis](#penulis)
+- [Lisensi](#lisensi)
+
+---
+
+## Tentang
+
+**Templato1** adalah starter portofolio dwibahasa berbasis Astro. Tersedia tiga persona yang terisolasi dalam satu basis kode: beranda profesional, zine kreatif, dan konsol studio. Semua konten kosong dan setiap nilai identitas adalah placeholder.
+
+Konten disimpan dalam file data bertipe dan koleksi JSON. Gambar dioptimalkan saat build, dan antarmuka mendukung Bahasa Indonesia serta English di setiap halaman.
+
+> _"Tiga identitas, satu sistem, tanpa kode ganda."_
+
+---
+
+## Fitur
+
+### Halaman
+
+| Fitur | Deskripsi |
+|-------|-----------|
+| **Beranda** | Hero, potret dua persona, penghitung animasi, proyek pilihan, dan pratinjau galeri |
+| **Tentang dan Pendidikan** | Data diri, minat, pengalaman, dan linimasa pendidikan empat jenjang |
+| **Keterampilan** | Tiga kelompok skill dengan progress bar animasi dan daftar alat |
+| **Proyek** | Tujuh proyek dengan filter kategori dan halaman detail tersendiri |
+| **Galeri** | 28 foto dengan filter kategori dan lightbox yang bisa dipakai dengan keyboard |
+| **Catatan** | Halaman artikel panjang yang dibuat dari konten hasil migrasi |
+| **Manifesto** | Empat pilar kreatif di balik identitas kreatif |
+| **Kontak** | Form tervalidasi dengan honeypot, fallback email, tombol salin, dan tautan sosial |
+
+### Antarmuka
+
+| Fitur | Deskripsi |
+|-------|-----------|
+| **Dua persona** | Mode profesional dan kreatif memakai tata letak yang sama dan mengubah aksen serta potret |
+| **Kontrol tema** | Tema terang dan gelap mengikuti preferensi sistem dan menyimpan pilihan |
+| **UI dwibahasa** | Teks Indonesia dan English berganti tanpa memuat ulang halaman |
+| **Palette perintah** | Ctrl atau Cmd ditambah K membuka pencarian halaman, proyek, catatan, dan foto |
+| **Gerakan berkurang** | Animasi kembali ke keadaan akhir saat sistem meminta lebih sedikit gerakan |
+
+### Teknis
+
+| Fitur | Deskripsi |
+|-------|-----------|
+| **Gambar saat build** | Output WebP untuk ukuran thumbnail dan lightbox, dengan lazy loading dan dimensi tersimpan |
+| **Token desain** | Satu file token mengatur warna, spasi, skala tipografi, radius, dan gerakan |
+| **Data tunggal** | Profil, proyek, galeri, catatan, linimasa, dan skill disimpan dalam modul bertipe |
+| **SEO dan feed** | URL kanonik, tag Open Graph, skema Person, sitemap, robots, dan RSS |
+| **Gerbang otomatis** | Pemeriksaan tipe, tes dengan cakupan, build, pemindaian tanda baca dan rahasia, serta pengecekan tautan |
+
+---
+
+## Persyaratan
+
+| Dependensi | Versi Minimum | Catatan |
+|------------|---------------|---------|
+| **Node.js** | 24 | Diperlukan untuk build dan pratinjau lokal |
+| **npm** | 11 | Terbundel bersama Node.js 24 |
+
+> [!TIP]
+> Kamu tidak perlu memasang Node lokal hanya untuk membaca situs. Buka versi yang sudah di-hosting.
+
+### Belum pernah memakai terminal? Mulai di sini
+
+<details>
+<summary><b>Cara membuka terminal di Windows</b></summary>
+
+1. Tekan tombol **Windows**, ketik `PowerShell`, lalu tekan **Enter**
+2. Jendela biru akan terbuka. Di situlah kamu mengetik perintah
+3. Setiap perintah `npm ...` atau `git ...` dalam panduan ini diketik di jendela itu, lalu diakhiri **Enter**
+
+</details>
+
+---
+
+## Instalasi
+
+### Opsi A: Buka situs yang sudah di-hosting
+
+1. Buka `https://your-username.github.io/templato1/`
+2. Pakai kontrol di header untuk mengganti persona, tema, dan bahasa
+
+### Opsi B: Build dari sumber untuk pengembangan
+
+#### 1. Ambil kode proyek
+
+<details>
+<summary><b>Saya sudah punya Git</b></summary>
+
+```bash
+git clone https://github.com/your-username/templato1.git
+cd templato1
+```
+
+</details>
+
+<details>
+<summary><b>Saya tidak punya Git</b></summary>
+
+1. Buka halaman repositori di GitHub
+2. Klik tombol hijau **`Code`**, pilih **`Download ZIP`**
+3. Ekstrak ZIP ke folder pilihanmu
+4. Di terminal, masuk ke folder hasil ekstraksi
+
+```bash
+cd Downloads/templato1-main
+```
+
+</details>
+
+#### 2. Pasang dependensi dan verifikasi
+
+```bash
+npm ci
+npm run verify
+```
+
+> [!IMPORTANT]
+> `npm run verify` harus selesai tanpa error dan semua tes lulus.
+
+#### 3. Jalankan situs
+
+```bash
+npm run dev
+```
+
+Buka URL lokal yang ditampilkan Astro. Pakai `npm run build` dan `npm run preview` untuk memeriksa hasil produksi.
+
+---
+
+## Penggunaan
+
+### Pertama kali
+
+1. Buka halaman beranda dan pilih persona lewat tombol di header
+2. Ganti tema atau bahasa lewat tombol di sebelahnya
+3. Tekan Ctrl atau Cmd ditambah K untuk membuka palette perintah
+
+> [!NOTE]
+> Preferensi disimpan di browser. Tidak perlu akun.
+
+### Penggunaan sehari-hari
+
+- Filter **Proyek** menurut kategori dan buka halaman detail
+- Filter **Galeri** dan jelajahi foto dengan tombol panah atau geseran
+- Baca **Catatan** dan bagikan feed RSS
+- Salin alamat email atau unduh CV dari header dan footer
+
+---
+
+## Bahasa Tampilan
+
+Antarmuka tersedia dalam **Bahasa Indonesia** dan **English**.
+
+1. Klik tombol **ID** di header
+2. Label berubah menjadi **EN** dan semua teks dwibahasa berganti bahasa
+3. Pilihan disimpan antarsesi
+
+---
+
+## Struktur Proyek
+
+```
+templato1/
+├── .github/
+│   └── workflows/
+│       ├── ci.yml                 # tipe, tes, build, pemindaian
+│       └── deploy.yml             # deployment GitHub Pages
+├── public/                        # favicon, CV, gambar OG, robots
+├── scripts/                       # skrip migrasi dan verifikasi
+├── src/
+│   ├── assets/                    # gambar sumber, dioptimalkan saat build
+│   ├── components/                # layout, header, footer, kartu, dialog
+│   ├── data/                      # profil, proyek, galeri, catatan, skill
+│   ├── i18n/                      # kamus UI
+│   ├── pages/                     # rute dan endpoint RSS
+│   ├── scripts/                   # interaksi sisi klien
+│   ├── styles/                    # token desain dan CSS global
+│   └── types.ts                   # tipe konten bersama
+├── test/                          # tes konten dan struktur
+├── astro.config.mjs               # URL situs dan path dasar
+├── README.md                      # dokumentasi utama (English)
+└── README.id.md                   # dokumentasi (Bahasa Indonesia)
+```
+
+---
+
+## Pengembangan
+
+### Mengubah konten
+
+1. Edit berkas yang sesuai di `src/data/`
+2. Jalankan `npm run verify`
+3. Commit perubahan dengan pesan `docs:` atau `feat:`
+
+### Mengubah gaya visual
+
+1. Edit `src/styles/tokens.css` untuk warna, spasi, tipografi, dan gerakan
+2. Edit `src/styles/global.css` untuk gaya komponen bersama
+3. Jalankan `npm run dev` dan periksa kedua tema serta kedua persona
+
+> [!WARNING]
+> Berkas `src/data/gallery.ts` dan `src/data/notes.ts` dibuat oleh `npm run migrate`. Ubah skrip migrasi atau situs sumber, jangan mengeditnya langsung.
+
+---
+
+## Pengujian
+
+Verifikasi sebelum setiap push, semua perintah harus bersih:
+
+```bash
+npm run verify
+npm run build && npm run links
+```
+
+| Pemeriksaan | Persyaratan |
+|-------------|-------------|
+| `npm run check` | Nol diagnostik TypeScript dan Astro |
+| `npm test` | Semua tes lulus dengan cakupan minimal sesuai konfigurasi |
+| `npm run build` | Output statis build tanpa error |
+| `npm run lint:dash` | Tidak ada em dash atau en dash dalam berkas sumber |
+| `npm run links` | Tidak ada tautan internal rusak pada hasil build |
+| `npm run lint:secrets` | Tidak ada pola kredensial di repositori |
+
+Aturan lint dijalankan lewat skrip di `package.json` dan hook pre-commit yang dipasang dengan `node scripts/install-hooks.mjs`.
+
+---
+
+## Keamanan
+
+Situs ini tidak memiliki akun atau penyimpanan di sisi server. Input form divalidasi di browser, honeypot membuang kiriman otomatis, rahasia dipindai sebelum setiap commit, dependensi diaudit di CI, dan situs yang dipublikasikan disajikan lewat HTTPS.
+
+> [!NOTE]
+> Untuk melaporkan kerentanan, pakai jalur privat yang dijelaskan di [`SECURITY.md`](SECURITY.md).
+
+---
+
+## Integrasi Berkelanjutan
+
+| Workflow | Tujuan |
+|----------|--------|
+| `ci.yml` | Tipe, tes, build, tanda baca, tautan, rahasia, dan dependensi |
+| `deploy.yml` | Build dan publikasikan situs ke GitHub Pages dari `main` |
+
+GitHub Pages sudah aktif dengan GitHub Actions sebagai sumber. `netlify.toml` disertakan sebagai target deployment alternatif.
+
+---
+
+## FAQ
+
+<details>
+<summary><b>Mengapa ada dua persona?</b></summary>
+
+Situs lama memiliki dua portofolio terpisah. Sekarang keduanya memakai satu basis kode, dan tombol persona mengubah aksen serta potret tanpa situs kedua.
+
+</details>
+
+<details>
+<summary><b>Apakah form kontak menyimpan pesan?</b></summary>
+
+Tidak ada backend yang dikonfigurasi secara default. Form membuka email dengan isi yang sudah terisi. Setel `PUBLIC_FORM_ENDPOINT` ke layanan form tepercaya untuk mengirim pesan lewat HTTP.
+
+</details>
+
+<details>
+<summary><b>Dari mana asal foto-foto itu?</b></summary>
+
+Foto tersebut dimigrasikan dari portofolio lama dan disimpan di `src/assets/galeri`. Astro mengubahnya menjadi WebP saat build.
+
+</details>
+
+---
+
+## Penulis
+
+<div align="center">
+
+| Placeholder |
+|:---:|
+| **Your Name** |
+| Ganti bagian ini dengan data Anda |
+
+</div>
+
+---
+
+## Lisensi
+
+Semua hak dilindungi. Tidak ada berkas lisensi yang dipublikasikan untuk repositori ini.

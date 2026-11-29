@@ -1,0 +1,41 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '~/components/BaseLayout.astro';
+import B from '~/components/B.astro';
+import Reveal from '~/components/Reveal.astro';
+
+const series = await getCollection('series');
+---
+
+<BaseLayout lang="en" title="Series | Your Name" description="Article series with a reading order.">
+  <header class="page-header">
+    <div class="container">
+      <p class="eyebrow mono">Studio / Series</p>
+      <h1><B id="Seri" en="Series" /></h1>
+      <p class="lede"><B id="Artikel yang dirangkai menjadi satu perjalanan." en="Articles arranged into one journey." /></p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container series-list">
+      {series.map((item, index) => (
+        <Reveal as="article" delay={index * 60}>
+          <span class="mono series-no">{String(index + 1).padStart(2, '0')}</span>
+          <h2 id={item.id}><B id={item.data.titleId} en={item.data.titleEn} /></h2>
+          <p class="text-muted"><B id={item.data.descriptionId} en={item.data.descriptionEn} /></p>
+          <ol class="parts">
+            {item.data.parts.map((part) => <li>{part}</li>)}
+          </ol>
+        </Reveal>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .series-list { display: grid; gap: var(--space-7); }
+  .series-list article { border-block-start: 1px solid var(--line); padding-block-start: var(--space-5); }
+  .series-no { color: var(--accent); }
+  .parts { list-style: none; padding: 0; margin: var(--space-4) 0 0; display: grid; gap: var(--space-2); font-size: var(--step--1); }
+  .parts li { padding-block: var(--space-2); border-block-end: 1px solid var(--line); }
+</style>

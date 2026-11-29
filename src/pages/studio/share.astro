@@ -1,0 +1,85 @@
+---
+import BaseLayout from '~/components/BaseLayout.astro';
+import B from '~/components/B.astro';
+import { profile } from '~/data/profile';
+---
+
+<BaseLayout title="Share card | Your Name" description="Create a shareable card image from a title and palette.">
+  <header class="page-header">
+    <div class="container">
+      <p class="eyebrow mono">Studio / Share</p>
+      <h1><B id="Kartu bagikan" en="Share card" /></h1>
+      <p class="lede"><B id="Buat gambar kartu untuk proyek atau artikel, lalu unduh." en="Create a card image for a project or article, then download it." /></p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container share-grid">
+      <div class="share-controls">
+        <label for="card-title"><B id="Judul" en="Title" /></label>
+        <input id="card-title" type="text" value={profile.name} maxlength="60" />
+        <label for="card-subtitle"><B id="Subjudul" en="Subtitle" /></label>
+        <input id="card-subtitle" type="text" value={profile.role.en} maxlength="80" />
+        <button id="card-download" class="button button--accent" type="button"><B id="Unduh PNG" en="Download PNG" /></button>
+      </div>
+      <canvas id="share-canvas" width="1200" height="630"></canvas>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  (() => {
+    const canvas = document.getElementById('share-canvas') as HTMLCanvasElement | null;
+    const title = document.getElementById('card-title') as HTMLInputElement | null;
+    const subtitle = document.getElementById('card-subtitle') as HTMLInputElement | null;
+    if (!canvas || !title || !subtitle) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    function draw() {
+      const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#b4472a';
+      const ink = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#17150f';
+      ctx!.fillStyle = ink;
+      ctx!.fillRect(0, 0, canvas!.width, canvas!.height);
+      ctx!.strokeStyle = accent;
+      ctx!.lineWidth = 6;
+      ctx!.strokeRect(48, 48, canvas!.width - 96, canvas!.height - 96);
+      ctx!.fillStyle = accent;
+      ctx!.font = '28px monospace';
+      ctx!.fillText('PORTO / 2026', 96, 120);
+      ctx!.fillStyle = ink === '#f3efe8' ? '#f2efe9' : '#f2efe9';
+      ctx!.font = '700 76px Georgia, serif';
+      ctx!.fillText(title!.value.slice(0, 24), 96, 320);
+      ctx!.fillStyle = '#a9a296';
+      ctx!.font = '32px sans-serif';
+      ctx!.fillText(subtitle!.value.slice(0, 48), 96, 400);
+      ctx!.fillStyle = accent;
+      ctx!.fillRect(96, 470, 280, 6);
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const sharedTitle = params.get('title') || params.get('text');
+    const sharedUrl = params.get('url');
+    if (sharedTitle) title.value = sharedTitle.slice(0, 60);
+    if (sharedUrl) subtitle.value = sharedUrl.slice(0, 80);
+
+    title.addEventListener('input', draw);
+    subtitle.addEventListener('input', draw);
+    document.getElementById('card-download')?.addEventListener('click', () => {
+      const link = document.createElement('a');
+      link.download = 'porto-share-card.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    });
+    draw();
+  })();
+</script>
+
+<style>
+  .share-grid { display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); gap: var(--space-7); align-items: start; }
+  .share-controls { display: grid; gap: var(--space-3); }
+  label { font-size: var(--step--1); font-weight: 600; }
+  input { inline-size: 100%; padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--text); font: inherit; }
+  canvas { inline-size: 100%; height: auto; border: 1px solid var(--line); }
+  @media (max-width: 60rem) { .share-grid { grid-template-columns: 1fr; } }
+</style>

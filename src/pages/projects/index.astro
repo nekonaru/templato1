@@ -1,0 +1,56 @@
+---
+import BaseLayout from '~/components/BaseLayout.astro';
+import B from '~/components/B.astro';
+import Reveal from '~/components/Reveal.astro';
+import ProjectCard from '~/components/ProjectCard.astro';
+import { projects } from '~/data/projects';
+import { ui } from '~/i18n/ui';
+import type { Project } from '~/types';
+
+const categories: Array<Project['category'] | 'all'> = ['all', 'work', 'web', 'creative', 'research'];
+---
+
+<BaseLayout title="Projects | Your Name" description="Selected projects by Your Name.">
+  <header class="page-header">
+    <div class="container">
+      <p class="eyebrow"><B id="Portofolio" en="Portfolio" /></p>
+      <h1><B id="Proyek" en="Projects" /></h1>
+      <p class="lede"><B id="Tujuh proyek dari kerja organisasi, web, riset, dan karya kreatif." en="Seven projects across organizational work, web, research, and creative output." /></p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <Reveal>
+        <div class="filters" role="group" aria-label={ui.id.filterBy}>
+          {categories.map((category) => (
+            <button class="filter-button" type="button" data-filter={category} aria-pressed={category === 'all'}>
+              <B id={ui.id[category]} en={ui.en[category]} />
+              <span class="count">{category === 'all' ? projects.length : projects.filter((item) => item.category === category).length}</span>
+            </button>
+          ))}
+        </div>
+      </Reveal>
+      <div class="work-list">
+        {projects.map((project, index) => (
+          <div class="project-wrapper" data-category={project.category}>
+            <ProjectCard project={project} index={index} />
+          </div>
+        ))}
+      </div>
+      <p id="filter-empty" class="text-muted" hidden><B id="Tidak ada hasil untuk filter ini." en="No results for this filter." /></p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .filters { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-end: var(--space-6); }
+  .filter-button { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 44px; padding: var(--space-2) var(--space-5); border: 1px solid var(--border); border-radius: var(--pill); background: var(--surface); color: var(--text-muted); font: inherit; font-weight: 600; cursor: pointer; }
+  .filter-button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .count { font-size: var(--step--1); color: var(--text-muted); }
+  .work-list { display: grid; }
+</style>
+
+<script>
+  import '~/scripts/filters.ts';
+</script>

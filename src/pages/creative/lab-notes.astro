@@ -1,0 +1,37 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '~/components/BaseLayout.astro';
+import B from '~/components/B.astro';
+import Reveal from '~/components/Reveal.astro';
+
+const notes = await getCollection('labNotes');
+---
+
+<BaseLayout title="Lab notes | Your Name" description="Short process notes from the studio.">
+  <header class="page-header">
+    <div class="container">
+      <p class="eyebrow mono">Studio / Notes</p>
+      <h1><B id="Catatan lab" en="Lab notes" /></h1>
+      <p class="lede"><B id="Catatan proses yang lebih pendek dari artikel." en="Process notes shorter than a full article." /></p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container note-list">
+      {notes.map((note, index) => (
+        <Reveal as="article" delay={index * 60}>
+          <div class="note-meta mono"><span>{note.data.date}</span><span>{note.data.tags.join(' / ')}</span></div>
+          <h2><B id={note.data.titleId} en={note.data.titleEn} /></h2>
+          <p><B id={note.data.bodyId} en={note.data.bodyEn} /></p>
+        </Reveal>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .note-list { display: grid; gap: 0; }
+  .note-list article { padding-block: var(--space-6); border-block-start: 1px solid var(--line); }
+  .note-meta { display: flex; justify-content: space-between; gap: var(--space-4); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .note-list h2 { font-size: var(--step-2); margin-block: var(--space-3); }
+</style>

@@ -1,0 +1,92 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '~/components/BaseLayout.astro';
+import B from '~/components/B.astro';
+import Icon from '~/components/Icon.astro';
+import Reveal from '~/components/Reveal.astro';
+import { creativeWorks } from '~/data/creative';
+import { ui } from '~/i18n/ui';
+import type { CreativeWork } from '~/types';
+
+const categories: Array<CreativeWork['category'] | 'all'> = ['all', 'musik', 'digital', 'tulisan'];
+const audioUrl = import.meta.env.PUBLIC_AUDIO_URL || '';
+const musicWorks = creativeWorks.filter((work) => work.category === 'musik');
+---
+
+<BaseLayout lang="en" title="Creative Works | Your Name" description="Music, digital projects, and writing by Creator.">
+  <header class="page-header">
+    <div class="container">
+      <p class="eyebrow">Creator</p>
+      <h1><B id="Koleksi karya" en="Creative works" /></h1>
+      <p class="lede"><B id="Enam karya dari musik, proyek digital, dan tulisan." en="Six works across music, digital projects, and writing." /></p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <Reveal class="music-shelf">
+        <h2><B id="Rak musik" en="Music shelf" /></h2>
+        {audioUrl && <audio controls preload="none" src={audioUrl} aria-label="Guitar cover"></audio>}
+        <ul>
+          {musicWorks.map((work) => (
+            <li><a href={work.href} target="_blank" rel="noopener noreferrer">{work.title} &#8599;</a></li>
+          ))}
+        </ul>
+      </Reveal>
+
+      <Reveal>
+        <div class="filters" role="group" aria-label={ui.id.filterBy}>
+          {categories.map((category) => (
+            <button class="filter-button" type="button" data-filter={category} aria-pressed={category === 'all'}>
+              <B id={ui.id[category]} en={ui.en[category]} />
+              <span class="count">{category === 'all' ? creativeWorks.length : creativeWorks.filter((item) => item.category === category).length}</span>
+            </button>
+          ))}
+        </div>
+      </Reveal>
+
+      <div class="work-grid">
+        {creativeWorks.map((work, index) => (
+          <div class="project-wrapper" id={work.slug} data-category={work.category}>
+            <Reveal as="article" delay={index * 60}>
+              <a class="work-card" href={work.href} target={work.external ? '_blank' : undefined} rel={work.external ? 'noopener noreferrer' : undefined}>
+                <Image src={work.cover} width={640} height={460} alt={work.title} loading="lazy" />
+                <div class="work-body">
+                  <span class="chip chip--accent"><B id={ui.id[work.category]} en={ui.en[work.category]} /></span>
+                  <h2>{work.title}</h2>
+                  <p class="text-muted"><B id={work.description.id} en={work.description.en} /></p>
+                  <span class="work-link">
+                    <B id="Buka karya" en="Open work" />
+                    <Icon name="external" size={15} />
+                  </span>
+                </div>
+              </a>
+            </Reveal>
+          </div>
+        ))}
+      </div>
+      <p id="filter-empty" class="text-muted" hidden><B id="Tidak ada hasil untuk filter ini." en="No results for this filter." /></p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .music-shelf { margin-block-end: var(--space-8); padding: var(--space-5); border: 1px solid var(--line); }
+  .music-shelf ul { list-style: none; padding: 0; margin: var(--space-4) 0 0; display: flex; flex-wrap: wrap; gap: var(--space-5); }
+  .music-shelf audio { inline-size: 100%; max-inline-size: 32rem; margin-block-start: var(--space-4); }
+  .filters { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-end: var(--space-7); }
+  .filter-button { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 44px; padding: var(--space-2) var(--space-5); border: 1px solid var(--border); border-radius: var(--pill); background: var(--surface); color: var(--text-muted); font: inherit; font-weight: 600; cursor: pointer; }
+  .filter-button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .count { opacity: 0.7; font-size: var(--step--1); }
+  .work-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: var(--space-5); }
+  .work-card { display: block; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-sm); color: var(--text); text-decoration: none; transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease); scroll-margin-block-start: 7rem; }
+  .work-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+  .work-card img { inline-size: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+  .work-body { display: grid; gap: var(--space-3); padding: var(--space-5); }
+  .work-body h2 { font-size: var(--step-1); margin: 0; }
+  .work-link { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--accent-strong); font-weight: 600; }
+</style>
+
+<script>
+  import '~/scripts/filters.ts';
+</script>

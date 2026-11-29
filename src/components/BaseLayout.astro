@@ -1,0 +1,132 @@
+---
+import '~/styles/global.css';
+import Header from './Header.astro';
+import Footer from './Footer.astro';
+import CommandPalette from './CommandPalette.astro';
+import ScrollProgress from './ScrollProgress.astro';
+import BackToTop from './BackToTop.astro';
+import Toast from './Toast.astro';
+import ShortcutHelp from './ShortcutHelp.astro';
+import ConsentBanner from './ConsentBanner.astro';
+import Preferences from './Preferences.astro';
+import PersonaSwitch from './PersonaSwitch.astro';
+import { profile } from '~/data/profile';
+import { t } from '~/i18n/ui';
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  schemaType?: string;
+  lang?: 'id' | 'en';
+  persona?: 'professional' | 'creative' | 'studio';
+}
+
+const { title, description, image, schemaType = 'Person', lang = 'id' } = Astro.props;
+const pathname = Astro.url.pathname;
+const persona = Astro.props.persona || (pathname.includes('/creative/') ? 'creative' : pathname.includes('/studio/') ? 'studio' : 'professional');
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogFile = image || `og-${persona}.jpg`;
+const ogImage = new URL(`${import.meta.env.BASE_URL}${ogFile}`, Astro.site).href;
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': schemaType,
+  name: profile.name,
+  alternateName: profile.creativeAlias,
+  email: `mailto:${profile.email}`,
+  url: canonical,
+  jobTitle: profile.role.en,
+  address: { '@type': 'PostalAddress', addressLocality: 'Your City', addressRegion: 'Your Region', addressCountry: 'ID' },
+  sameAs: profile.socials.map((social) => social.href),
+};
+---
+
+<!doctype html>
+<html lang={lang} data-locale={lang} data-theme={persona === 'creative' ? 'dark' : 'light'} data-persona={persona} data-lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#fafafa" />
+    <meta name="site-base" content={import.meta.env.BASE_URL} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={`${import.meta.env.BASE_URL}favicon.ico`} sizes="any" />
+    <link rel="manifest" href={`${import.meta.env.BASE_URL}manifest.webmanifest`} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(schema)} />
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        try {
+          const persona = root.dataset.persona || 'professional';
+          const prefix = `porto7:${persona}:`;
+          const read = (name, fallback) => {
+            const raw = localStorage.getItem(prefix + name);
+            if (raw === null) return fallback;
+            try { return JSON.parse(raw); } catch { return fallback; }
+          };
+          root.dataset.theme = root.dataset.theme || read('theme', 'light');
+          root.dataset.lang = root.dataset.locale || read('lang', 'id');
+          root.lang = root.dataset.lang;
+          root.dataset.season = read('season', 'auto');
+          root.dataset.fontScale = read('fontScale', 'normal');
+          root.dataset.motion = read('motion', 'full');
+          root.dataset.focus = read('focus', false) ? 'true' : 'false';
+          root.dataset.sound = read('sound', false) ? 'true' : 'false';
+          root.dataset.density = read('density', 'normal');
+          root.dataset.contrast = read('contrast', 'normal');
+          root.dataset.data = read('data', 'full');
+        } catch {
+          root.dataset.theme = 'light';
+          root.dataset.persona = 'professional';
+          root.dataset.lang = root.dataset.locale || 'id';
+          root.lang = root.dataset.lang;
+          root.dataset.season = 'auto';
+          root.dataset.fontScale = 'normal';
+          root.dataset.motion = 'full';
+          root.dataset.focus = 'false';
+          root.dataset.sound = 'false';
+          root.dataset.density = 'normal';
+          root.dataset.contrast = 'normal';
+          root.dataset.data = 'full';
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">
+      <span data-lang="id">{t('id', 'skip')}</span>
+      <span data-lang="en">{t('en', 'skip')}</span>
+    </a>
+    <ScrollProgress />
+    <Header persona={persona} />
+    <main id="content" tabindex="-1">
+      <slot />
+    </main>
+    <Footer persona={persona} />
+    <CommandPalette />
+    <BackToTop />
+    <Toast />
+    <ShortcutHelp />
+    <ConsentBanner />
+    <Preferences />
+    <PersonaSwitch />
+    <script>
+      import '~/scripts/main.ts';
+      if ('serviceWorker' in navigator && location.protocol === 'https:') {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {});
+        });
+      }
+    </script>
+  </body>
+</html>

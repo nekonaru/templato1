@@ -1,0 +1,95 @@
+---
+import { getImage } from 'astro:assets';
+import BaseLayout from '~/components/BaseLayout.astro';
+import B from '~/components/B.astro';
+import { gallery } from '~/data/gallery';
+
+const photos = await Promise.all(
+  gallery.map(async (item) => ({
+    title: item.title,
+    src: (await getImage({ src: item.src, width: 1600, format: 'webp', quality: 75 })).src,
+  })),
+);
+---
+
+<BaseLayout title="Wallpaper studio | Your Name" description="Crop a photo into a desktop or phone wallpaper.">
+  <header class="page-header">
+    <div class="container">
+      <p class="eyebrow mono">Studio / 2026</p>
+      <h1><B id="Pembuat wallpaper" en="Wallpaper studio" /></h1>
+      <p class="lede"><B id="Pilih foto, tentukan ukuran, lalu unduh hasilnya." en="Choose a photo, pick a size, and download the result." /></p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container studio-grid">
+      <div>
+        <label for="photo-select"><B id="Foto" en="Photo" /></label>
+        <select id="photo-select">
+          {photos.map((photo) => <option value={photo.src}>{photo.title}</option>)}
+        </select>
+        <label for="size-select"><B id="Ukuran" en="Size" /></label>
+        <select id="size-select">
+          <option value="1920x1080">Desktop 1920 x 1080</option>
+          <option value="1440x900">Desktop 1440 x 900</option>
+          <option value="1170x2532">Phone 1170 x 2532</option>
+          <option value="1080x1920">Phone 1080 x 1920</option>
+        </select>
+        <button id="make-wallpaper" class="button button--accent" type="button"><B id="Buat dan unduh" en="Create and download" /></button>
+        <p id="wallpaper-status" class="text-muted mono"></p>
+      </div>
+      <canvas id="wallpaper-canvas" width="1920" height="1080"></canvas>
+    </div>
+  </section>
+</BaseLayout>
+
+<script define:vars={{ photos }}>
+  (() => {
+    const select = document.getElementById('photo-select');
+    const size = document.getElementById('size-select');
+    const canvas = document.getElementById('wallpaper-canvas');
+    const status = document.getElementById('wallpaper-status');
+    const button = document.getElementById('make-wallpaper');
+    if (!select || !size || !canvas || !button) return;
+
+    function draw() {
+      const [w, h] = size.value.split('x').map(Number);
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      const image = new Image();
+      image.crossOrigin = 'anonymous';
+      image.onload = () => {
+        const scale = Math.max(w / image.width, h / image.height);
+        const dw = image.width * scale;
+        const dh = image.height * scale;
+        ctx.drawImage(image, (w - dw) / 2, (h - dh) / 2, dw, dh);
+        if (status) status.textContent = `${w} x ${h}`;
+      };
+      image.onerror = () => {
+        if (status) status.textContent = 'Image failed to load';
+      };
+      image.src = select.value;
+    }
+
+    select.addEventListener('change', draw);
+    size.addEventListener('change', draw);
+    button.addEventListener('click', () => {
+      draw();
+      const link = document.createElement('a');
+      link.download = 'porto-wallpaper.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    });
+    draw();
+  })();
+</script>
+
+<style>
+  .studio-grid { display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); gap: var(--space-8); align-items: start; }
+  .studio-grid > div { display: grid; gap: var(--space-4); }
+  label { font-size: var(--step--1); font-weight: 600; }
+  select { inline-size: 100%; padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--text); font: inherit; }
+  canvas { inline-size: 100%; height: auto; border: 1px solid var(--line); background: var(--surface-2); }
+  @media (max-width: 60rem) { .studio-grid { grid-template-columns: 1fr; } }
+</style>

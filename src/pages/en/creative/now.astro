@@ -1,0 +1,45 @@
+---
+import { getEntry } from 'astro:content';
+import BaseLayout from '~/components/BaseLayout.astro';
+import B from '~/components/B.astro';
+import Reveal from '~/components/Reveal.astro';
+
+const entry = await getEntry('now', 'now');
+const now = entry?.data;
+---
+
+<BaseLayout lang="en" title="Now | Your Name" description="What Your is focused on, learning, and planning next.">
+  <header class="page-header">
+    <div class="container">
+      <p class="eyebrow mono">Now / {now?.updated}</p>
+      <h1><B id="Sekarang" en="Right now" /></h1>
+      <p class="lede"><B id="Ringkasan singkat yang diperbarui seiring waktu." en="A short snapshot that changes over time." /></p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container now-grid">
+      <Reveal class="now-card">
+        <span class="mono now-no">01</span>
+        <h2><B id="Fokus" en="Focus" /></h2>
+        <p><B id={now?.focusId || ''} en={now?.focusEn || ''} /></p>
+      </Reveal>
+      <Reveal class="now-card" delay={60}>
+        <span class="mono now-no">02</span>
+        <h2><B id="Sedang dipelajari" en="Learning" /></h2>
+        <p><B id={now?.learningId || ''} en={now?.learningEn || ''} /></p>
+      </Reveal>
+      <Reveal class="now-card" delay={120}>
+        <span class="mono now-no">03</span>
+        <h2><B id="Berikutnya" en="Next" /></h2>
+        <p><B id={now?.nextId || ''} en={now?.nextEn || ''} /></p>
+      </Reveal>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .now-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--space-5); }
+  .now-card { padding: var(--space-6); border: 1px solid var(--line); background: var(--surface); }
+  .now-no { color: var(--accent); font-size: var(--step--1); }
+</style>

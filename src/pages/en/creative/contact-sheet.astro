@@ -1,0 +1,50 @@
+---
+import { getImage } from 'astro:assets';
+import BaseLayout from '~/components/BaseLayout.astro';
+import B from '~/components/B.astro';
+import { gallery } from '~/data/gallery';
+
+const photos = await Promise.all(
+  gallery.map(async (item) => ({
+    title: item.title,
+    src: (await getImage({ src: item.src, width: 420, format: 'webp', quality: 70 })).src,
+  })),
+);
+---
+
+<BaseLayout lang="en" title="Contact sheet | Your Name" description="A printable contact sheet of the full photo archive.">
+  <header class="page-header print-hide">
+    <div class="container">
+      <p class="eyebrow mono">Archive / 2026</p>
+      <h1><B id="Lembar kontak" en="Contact sheet" /></h1>
+      <p class="lede"><B id="28 foto dalam satu halaman yang siap dicetak." en="28 photos on one printable page." /></p>
+      <button class="button button--accent" type="button" onclick="window.print()"><B id="Cetak lembar" en="Print sheet" /></button>
+    </div>
+  </header>
+
+  <section class="section sheet-section">
+    <div class="container sheet-grid">
+      {photos.map((photo, index) => (
+        <figure>
+          <img src={photo.src} alt={photo.title} loading="lazy" />
+          <figcaption><span class="mono">{String(index + 1).padStart(2, '0')}</span> {photo.title}</figcaption>
+        </figure>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .sheet-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--space-3); }
+  .sheet-grid figure { margin: 0; break-inside: avoid; }
+  .sheet-grid img { inline-size: 100%; aspect-ratio: 1; object-fit: cover; filter: grayscale(1); }
+  .sheet-grid figcaption { padding-block-start: var(--space-2); font-size: 0.65rem; }
+  .sheet-grid figcaption .mono { color: var(--accent); margin-inline-end: var(--space-2); }
+  @media (max-width: 60rem) { .sheet-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media print {
+    .print-hide { display: none; }
+    .section { padding: 0; border: 0; }
+    .sheet-grid { grid-template-columns: repeat(6, 1fr); }
+    .sheet-grid img { filter: none; }
+  }
+</style>

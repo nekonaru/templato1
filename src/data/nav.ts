@@ -1,0 +1,37 @@
+import type { UiKey } from '~/i18n/ui';
+
+const base = import.meta.env.BASE_URL;
+
+export const navItems: Array<{ key: UiKey; href: string }> = [
+  { key: 'home', href: `${base}` },
+  { key: 'about', href: `${base}about/` },
+  { key: 'education', href: `${base}education/` },
+  { key: 'skills', href: `${base}skills/` },
+  { key: 'projects', href: `${base}projects/` },
+  { key: 'gallery', href: `${base}gallery/` },
+  { key: 'karya', href: `${base}karya/` },
+  { key: 'notes', href: `${base}notes/` },
+  { key: 'manifesto', href: `${base}manifesto/` },
+  { key: 'contact', href: `${base}contact/` },
+  { key: 'collection', href: `${base}collection/` },
+  { key: 'guestbook', href: `${base}guestbook/` },
+  { key: 'cv', href: `${base}cv/` },
+  { key: 'wallpaper', href: `${base}wallpaper/` },
+  { key: 'sheet', href: `${base}contact-sheet/` },
+  { key: 'studio', href: `${base}studio/` },
+  { key: 'now', href: `${base}now/` },
+  { key: 'services', href: `${base}services/` },
+  { key: 'stories', href: `${base}stories/` },
+  { key: 'wall', href: `${base}wall/` },
+  { key: 'share', href: `${base}share/` },
+  { key: 'qr', href: `${base}qr/` },
+  { key: 'embed', href: `${base}embed/` },
+  { key: 'analytics', href: `${base}analytics/` },
+  { key: 'labnotes', href: `${base}lab-notes/` },
+  { key: 'search', href: `${base}search/` },
+  { key: 'episodes', href: `${base}episodes/` },
+  { key: 'videos', href: `${base}videos/` },
+  { key: 'series', href: `${base}series/` },
+  { key: 'updates', href: `${base}updates/` },
+  { key: 'bio', href: `${base}bio/` },
+];

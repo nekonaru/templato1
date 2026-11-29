@@ -1,0 +1,37 @@
+{
+  "name": "templato1",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A bilingual multi persona portfolio starter built with Astro.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "node --test --experimental-test-coverage --test-coverage-lines=70 --test-coverage-functions=70 --test-coverage-branches=60 test/*.test.mjs",
+    "verify": "npm run check && npm run test && npm run build && npm run lint:dash",
+    "verify:fast": "npm run check && npm run test && npm run lint:dash",
+    "lint:dash": "node scripts/check-dashes.mjs",
+    "lint:secrets": "node scripts/check-secrets.mjs",
+    "links": "node scripts/check-links.mjs",
+    "og": "node scripts/make-og.mjs && node scripts/make-icons.mjs && node scripts/make-page-og.mjs && node scripts/make-catalog.mjs && node scripts/make-search-index.mjs && node scripts/make-persona-pages.mjs && node scripts/make-en-pages.mjs && node scripts/make-persona-og.mjs && node scripts/design-lint.mjs",
+    "visual:check": "python scripts/visual-check.py"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.19",
+    "@astrojs/sitemap": "^3.7.6",
+    "@fontsource-variable/archivo": "^5.3.0",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
+    "@fontsource/instrument-serif": "^5.3.0",
+    "@lucide/astro": "^1.82.0",
+    "astro": "^7.4.13",
+    "qrcode": "^1.5.4",
+    "sharp": "^0.35.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/qrcode": "^1.5.6",
+    "typescript": "^6.0.3"
+  }
+}

@@ -1,0 +1,44 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '~/components/BaseLayout.astro';
+import B from '~/components/B.astro';
+import Reveal from '~/components/Reveal.astro';
+
+const episodes = await getCollection('episodes');
+---
+
+<BaseLayout title="Episodes | Your Name" description="Short audio notes about photography, games, and making things.">
+  <header class="page-header">
+    <div class="container">
+      <p class="eyebrow mono">Studio / Audio</p>
+      <h1><B id="Episode" en="Episodes" /></h1>
+      <p class="lede"><B id="Catatan audio singkat tentang proses dan ide." en="Short audio notes about process and ideas." /></p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container episode-list">
+      {episodes.map((episode, index) => (
+        <Reveal as="article" delay={index * 60}>
+          <div class="episode-meta mono"><span>{episode.data.date}</span><span>{episode.data.duration}</span></div>
+          <h2 id={episode.id}><B id={episode.data.titleId} en={episode.data.titleEn} /></h2>
+          <p><B id={episode.data.descriptionId} en={episode.data.descriptionEn} /></p>
+          {episode.data.audioUrl && <audio controls preload="none" src={episode.data.audioUrl}></audio>}
+          <details>
+            <summary><B id="Transkrip" en="Transcript" /></summary>
+            <p><B id={episode.data.transcriptId} en={episode.data.transcriptEn} /></p>
+          </details>
+        </Reveal>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .episode-list { display: grid; gap: 0; }
+  .episode-list article { padding-block: var(--space-6); border-block-start: 1px solid var(--line); }
+  .episode-meta { display: flex; gap: var(--space-5); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+  .episode-list h2 { font-size: var(--step-2); margin-block: var(--space-3); }
+  audio { inline-size: 100%; max-inline-size: 30rem; margin-block: var(--space-4); }
+  summary { cursor: pointer; font-weight: 600; }
+</style>

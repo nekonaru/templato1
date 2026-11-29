@@ -1,0 +1,122 @@
+---
+import { personaNav, personaLabel } from '~/data/personaNav';
+import { ui } from '~/i18n/ui';
+import { profile } from '~/data/profile';
+
+interface Props { persona?: 'professional' | 'creative' | 'studio' }
+const { persona = 'professional' } = Astro.props;
+const items = personaNav[persona];
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isActive = (href: string) => {
+  const clean = href.replace(/\/$/, '') || '/';
+  if (clean === '/') return path === '/';
+  return path === clean || path.startsWith(`${clean}/`);
+};
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href={`${import.meta.env.BASE_URL}${persona === 'professional' ? '' : `${persona}/`}`}>
+      <span class="brand-name">{persona === 'creative' ? 'Creator' : persona === 'studio' ? 'Studio' : 'Nico'}<span class="brand-dot">.</span></span>
+      <span class="brand-sub mono">{personaLabel[persona].en}</span>
+    </a>
+
+    <nav class="desktop-nav" aria-label="Primary">
+      {items.slice(0, 6).map((item) => (
+        <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+          <span data-lang="id">{ui.id[item.key]}</span><span data-lang="en">{ui.en[item.key]}</span>
+        </a>
+      ))}
+    </nav>
+
+    <div class="header-actions">
+      <button class="text-button" id="search-open" type="button" aria-label="Cari" data-label-id="Cari" data-label-en="Search" title="Cari">
+        <span data-lang="id">Cari</span><span data-lang="en">Search</span>
+      </button>
+      <button class="text-button" id="theme-toggle" type="button" aria-label="Tema" data-label-id="Tema" data-label-en="Theme" title="Tema">
+        <span data-lang="id">Tema</span><span data-lang="en">Theme</span>
+      </button>
+      <button class="text-button" id="persona-toggle" type="button" aria-label="Persona" data-label-id="Persona" data-label-en="Persona" title="Persona">
+        <span data-lang="id">Persona</span><span data-lang="en">Persona</span>
+      </button>
+      <button class="text-button lang-button" id="lang-toggle" type="button" aria-label="ID" data-label-id="ID" data-label-en="ID" title="ID">
+        <span aria-hidden="true">ID</span>
+      </button>
+      <button class="text-button" id="preferences-open" type="button" aria-label="Setelan" data-label-id="Setelan" data-label-en="Settings" title="Setelan">
+        <span data-lang="id">Setelan</span><span data-lang="en">Settings</span>
+      </button>
+      <button class="text-button index-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Indeks +" data-label-id="Indeks +" data-label-en="Index +">
+        <span data-lang="id">Indeks</span><span data-lang="en">Index</span>
+        <span class="index-mark" aria-hidden="true">+</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<dialog id="mobile-nav" class="index-dialog">
+  <div class="index-top">
+    <p class="mono">Index / 2026</p>
+    <button id="index-close" class="text-button" type="button" aria-label={ui.id.closeMenu}>
+      <span data-lang="id">Tutup</span><span data-lang="en">Close</span>
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <nav aria-label="Full site index">
+    <ol>
+      {items.map((item, index) => (
+        <li>
+          <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+            <span class="mono index-no">{String(index + 1).padStart(2, '0')}</span>
+            <span class="index-label"><span data-lang="id">{ui.id[item.key]}</span><span data-lang="en">{ui.en[item.key]}</span></span>
+            <span class="index-arrow" aria-hidden="true">&#8594;</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </nav>
+  <div class="index-bottom">
+    <a href={`mailto:${profile.email}`}>{profile.email}</a>
+    <div class="index-socials">
+      {profile.socials.map((social) => (
+        <a href={social.href} target="_blank" rel="noopener noreferrer" aria-label={social.label}>
+          <span class="social-mark" aria-hidden="true">{social.mark}</span>
+        </a>
+      ))}
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .site-header { position: sticky; inset-block-start: 0; z-index: 50; background: var(--bg); border-block-end: 1px solid var(--line); }
+  .header-inner { display: flex; align-items: center; justify-content: space-between; gap: var(--space-5); min-block-size: 4.5rem; }
+  .brand { display: inline-flex; align-items: baseline; gap: var(--space-3); text-decoration: none; color: var(--text); }
+  .brand-name { font-family: var(--font-display); font-size: var(--step-1); }
+  .brand-dot { color: var(--accent); }
+  .brand-sub { font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+
+  .desktop-nav { display: flex; gap: var(--space-5); }
+  .desktop-nav a { font-size: var(--step--1); font-weight: 600; text-decoration: none; color: var(--muted); padding-block: var(--space-2); border-block-end: 1px solid transparent; }
+  .desktop-nav a:hover, .desktop-nav a[aria-current='page'] { color: var(--text); border-color: var(--accent); }
+
+  .header-actions { display: flex; align-items: center; gap: var(--space-4); }
+  .text-button { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 40px; padding: 0; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: var(--step--1); font-weight: 600; cursor: pointer; }
+  .text-button:hover { color: var(--accent); }
+  .index-mark { color: var(--accent); font-size: 1rem; }
+  .social-mark { display: grid; place-items: center; inline-size: 1.8rem; block-size: 1.8rem; border: 1px solid var(--line); border-radius: 50%; font-size: 0.65rem; font-weight: 700; }
+
+  .index-dialog { inline-size: 100vw; max-inline-size: 100vw; block-size: 100vh; max-block-size: 100vh; background: var(--surface); border: 0; padding: var(--space-6); overflow-y: auto; }
+  .index-top { display: flex; align-items: center; justify-content: space-between; border-block-end: 1px solid var(--line); padding-block-end: var(--space-4); }
+  .index-top p { margin: 0; font-size: var(--step--1); color: var(--muted); letter-spacing: 0.14em; }
+  .index-dialog ol { list-style: none; padding: 0; margin: var(--space-6) 0; }
+  .index-dialog li { margin: 0; border-block-end: 1px solid var(--line); }
+  .index-dialog li a { display: grid; grid-template-columns: 3rem 1fr auto; align-items: baseline; gap: var(--space-4); padding-block: var(--space-4); text-decoration: none; color: var(--text); }
+  .index-dialog li a:hover, .index-dialog li a[aria-current='page'] { color: var(--accent); }
+  .index-no { font-size: var(--step--1); color: var(--accent); }
+  .index-label { font-family: var(--font-display); font-size: clamp(2rem, 5vw, 4rem); line-height: 1; }
+  .index-arrow { font-size: var(--step-1); }
+  .index-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-4); border-block-start: 1px solid var(--line); padding-block-start: var(--space-5); font-size: var(--step--1); }
+  .index-socials { display: flex; gap: var(--space-2); }
+
+  @media (max-width: 60rem) { .desktop-nav, .header-actions .text-button:not(.index-toggle) { display: none; } }
+</style>

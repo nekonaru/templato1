@@ -1,0 +1,106 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '~/components/BaseLayout.astro';
+import B from '~/components/B.astro';
+import Reveal from '~/components/Reveal.astro';
+import { gallery } from '~/data/gallery';
+import { creativeArenas, pillars } from '~/data/creative';
+
+const base = import.meta.env.BASE_URL;
+const heroPhotos = [gallery[12], gallery[2], gallery[25], gallery[17]].filter(Boolean);
+---
+
+<BaseLayout lang="en" title="Creator | Creative" description="A creative zine of photos, sounds, games, and words.">
+  <section class="zine-hero">
+    <div class="container zine-grid">
+      <div class="zine-copy">
+        <p class="eyebrow mono">Creative / Creator</p>
+        <h1>Imajinasi<br /><em>tanpa batas.</em></h1>
+        <p class="lede"><B id="Di dunia digital, saya dikenal sebagai Creator. Ini cara saya menerjemahkan dunia." en="In the digital world, I am known as Creator. This is how I translate the world." /></p>
+        <div class="zine-actions">
+          <a class="button button--accent" href={`${base}creative/karya/`}>Karya / Works &#8594;</a>
+          <a class="button" href={`${base}creative/gallery/`}>Galeri / Gallery</a>
+        </div>
+      </div>
+      <div class="collage">
+        {heroPhotos.map((photo, index) => (
+          <div class:list={['collage-item', `collage-${index}`]}>
+            <Image src={photo.src} width={520} height={520} alt={photo.alt.id} loading={index === 0 ? 'eager' : 'lazy'} />
+            <span class="mono">{String(index + 1).padStart(2, '0')}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+    <div class="marquee" aria-hidden="true">
+      <span>MUSIK / GAME / FOTOGRAFI / TULISAN / MUSIK / GAME / FOTOGRAFI / TULISAN /</span>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <p class="eyebrow mono">01 / Arenas</p>
+      <h2><B id="Pilih arena eksplorasi" en="Choose an arena" /></h2>
+      <div class="arena-grid">
+        {creativeArenas.map((arena, index) => (
+          <Reveal as="div" delay={index * 60}>
+            <a href={arena.href} class="arena">
+              <Image src={arena.image} width={520} height={680} alt={arena.title.id} loading="lazy" />
+              <div class="arena-copy">
+                <span class="mono">{String(index + 1).padStart(2, '0')}</span>
+                <strong>{arena.title.id} / {arena.title.en}</strong>
+                <p><B id={arena.description.id} en={arena.description.en} /></p>
+              </div>
+            </a>
+          </Reveal>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <p class="eyebrow mono">02 / Pillars</p>
+      <h2><B id="Empat pilar kreasi" en="Four creative pillars" /></h2>
+      <div class="pillar-grid">
+        {pillars.map((pillar, index) => (
+          <Reveal as="article" delay={index * 60}>
+            <span class="mono">0{index + 1}</span>
+            <h3><B id={pillar.title.id} en={pillar.title.en} /></h3>
+            <p>{pillar.quote}</p>
+          </Reveal>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .zine-hero { padding-block: var(--space-8) 0; overflow: hidden; }
+  .zine-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-8); align-items: center; }
+  .zine-copy h1 { font-size: var(--step-4); line-height: 0.85; }
+  .zine-copy h1 em { color: var(--accent); font-style: italic; }
+  .zine-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-block-start: var(--space-6); }
+  .collage { position: relative; min-block-size: 34rem; }
+  .collage-item { position: absolute; inline-size: 46%; border: 1px solid var(--line); background: var(--surface); padding: var(--space-2); box-shadow: 8px 8px 0 var(--accent); }
+  .collage-item img { inline-size: 100%; aspect-ratio: 1; object-fit: cover; filter: contrast(1.1) saturate(1.1); }
+  .collage-item .mono { display: block; padding-block-start: var(--space-2); font-size: 0.68rem; color: var(--accent); }
+  .collage-0 { inset-block-start: 0; inset-inline-start: 0; transform: rotate(-4deg); }
+  .collage-1 { inset-block-start: 18%; inset-inline-end: 0; transform: rotate(3deg); }
+  .collage-2 { inset-block-end: 0; inset-inline-start: 8%; transform: rotate(2deg); }
+  .collage-3 { inset-block-end: 8%; inset-inline-end: 4%; transform: rotate(-3deg); }
+  .marquee { margin-block-start: var(--space-8); padding-block: var(--space-3); border-block: 1px solid var(--line); overflow: hidden; white-space: nowrap; font-family: var(--font-mono); font-size: var(--step--1); letter-spacing: 0.2em; color: var(--accent); }
+  .marquee span { display: inline-block; animation: slide 22s linear infinite; }
+  @keyframes slide { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  .arena-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--space-5); margin-block-start: var(--space-6); }
+  .arena { display: block; color: var(--text); text-decoration: none; }
+  .arena img { inline-size: 100%; aspect-ratio: 3 / 4; object-fit: cover; filter: grayscale(0.4) contrast(1.1); transition: filter var(--dur) var(--ease), transform var(--dur) var(--ease); }
+  .arena:hover img { filter: none; transform: rotate(1deg); }
+  .arena-copy { padding-block-start: var(--space-3); }
+  .arena-copy .mono { color: var(--accent); font-size: 0.68rem; }
+  .arena-copy p { font-size: var(--step--1); color: var(--muted); }
+  .pillar-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--space-5); margin-block-start: var(--space-6); }
+  .pillar-grid article { padding: var(--space-5); border: 1px solid var(--line); background: var(--surface); }
+  .pillar-grid .mono { color: var(--accent); }
+  .pillar-grid p { font-family: var(--font-display); font-style: italic; }
+  @media (max-width: 60rem) { .zine-grid { grid-template-columns: 1fr; } .collage { min-block-size: 26rem; } }
+</style>

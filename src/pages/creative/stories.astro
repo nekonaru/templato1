@@ -1,0 +1,75 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '~/components/BaseLayout.astro';
+import B from '~/components/B.astro';
+import Reveal from '~/components/Reveal.astro';
+import { gallery } from '~/data/gallery';
+
+const stories = [
+  {
+    id: 'gema-langit-malam',
+    titleId: 'Gema langit malam',
+    titleEn: 'Echoes of the night sky',
+    textId: 'Seri astrofotografi yang menangkap galaksi Bima Sakti dari sudut pandang bumi.',
+    textEn: 'An astrophotography series capturing the Milky Way from Earth.',
+    photo: 'photo-13',
+  },
+  {
+    id: 'senja-di-teluk',
+    titleId: 'Senja di teluk',
+    titleEn: 'Sunset at the bay',
+    textId: 'Rangkaian foto senja di pelabuhan dan pesisir Your City.',
+    textEn: 'A series of sunset frames at the harbor and coast of Your City.',
+    photo: 'photo-03',
+  },
+  {
+    id: 'detail-hujan',
+    titleId: 'Detail setelah hujan',
+    titleEn: 'Details after rain',
+    textId: 'Daun, embun, dan tekstur kecil yang biasanya terlewat.',
+    textEn: 'Leaves, dew, and small textures usually overlooked.',
+    photo: 'photo-27',
+  },
+];
+
+const photos = new Map(gallery.map((item) => [item.id, item]));
+---
+
+<BaseLayout title="Photo stories | Your Name" description="Short visual stories from the photo archive.">
+  <header class="page-header">
+    <div class="container">
+      <p class="eyebrow mono">Archive / Stories</p>
+      <h1><B id="Cerita foto" en="Photo stories" /></h1>
+      <p class="lede"><B id="Foto dikelompokkan menjadi narasi pendek, bukan sekadar grid." en="Photos grouped into short narratives, not just a grid." /></p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container story-list">
+      {stories.map((story, index) => {
+        const photo = photos.get(story.photo);
+        if (!photo) return null;
+        return (
+          <Reveal as="article" delay={index * 70}>
+            <Image src={photo.src} width={900} height={600} alt={photo.alt.id} loading="lazy" />
+            <div>
+              <span class="mono">Story {String(index + 1).padStart(2, '0')}</span>
+              <h2><B id={story.titleId} en={story.titleEn} /></h2>
+              <p><B id={story.textId} en={story.textEn} /></p>
+              <a class="more-link mono" href={`${import.meta.env.BASE_URL}gallery/#${photo.id}`}><B id="Lihat seri" en="See the series" /> &#8594;</a>
+            </div>
+          </Reveal>
+        );
+      })}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .story-list { display: grid; gap: var(--space-8); }
+  .story-list article { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: var(--space-7); align-items: center; }
+  .story-list img { inline-size: 100%; aspect-ratio: 3 / 2; object-fit: cover; border: 1px solid var(--line); }
+  .story-list h2 { font-size: var(--step-2); margin-block: var(--space-3); }
+  .more-link { display: inline-flex; gap: var(--space-2); color: var(--accent); border-block-end: 1px solid var(--accent); text-decoration: none; font-size: var(--step--1); }
+  @media (max-width: 60rem) { .story-list article { grid-template-columns: 1fr; } }
+</style>

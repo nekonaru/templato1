@@ -1,0 +1,93 @@
+---
+interface Props {
+  items: Array<{ src: string; title: string; width: number; height: number }>;
+}
+
+const { items } = Astro.props;
+---
+
+<button class="button slideshow-open" id="slideshow-open" type="button">Slideshow &#8594;</button>
+
+<dialog id="slideshow" class="dialog slideshow-dialog" aria-label="Photo slideshow">
+  <div class="slide-bar">
+    <span id="slide-counter" class="mono"></span>
+    <div class="slide-controls">
+      <button id="slide-prev" type="button" aria-label="Previous">&#8592;</button>
+      <button id="slide-play" type="button" aria-label="Play or pause">II</button>
+      <button id="slide-next" type="button" aria-label="Next">&#8594;</button>
+      <button id="slide-close" type="button" aria-label="Close">&times;</button>
+    </div>
+  </div>
+  <div class="slide-stage">
+    <img id="slide-image" alt="" />
+  </div>
+  <p id="slide-title" class="slide-title"></p>
+</dialog>
+
+<script define:vars={{ items }}>
+  (() => {
+    const dialog = document.getElementById('slideshow');
+    const image = document.getElementById('slide-image');
+    const counter = document.getElementById('slide-counter');
+    const title = document.getElementById('slide-title');
+    const play = document.getElementById('slide-play');
+    if (!dialog || !image || !counter || !title || !play) return;
+
+    let index = 0;
+    let timer = null;
+
+    function render() {
+      const item = items[index];
+      image.src = item.src;
+      image.alt = item.title;
+      counter.textContent = `${String(index + 1).padStart(2, '0')} / ${String(items.length).padStart(2, '0')}`;
+      title.textContent = item.title;
+    }
+
+    function step(direction) {
+      index = (index + direction + items.length) % items.length;
+      render();
+    }
+
+    function start() {
+      if (timer) return;
+      timer = setInterval(() => step(1), 4000);
+      play.textContent = 'II';
+    }
+
+    function stop() {
+      if (timer) clearInterval(timer);
+      timer = null;
+      play.textContent = '&#9654;';
+    }
+
+    document.getElementById('slideshow-open')?.addEventListener('click', () => {
+      render();
+      dialog.showModal();
+      start();
+    });
+    document.getElementById('slide-close')?.addEventListener('click', () => {
+      stop();
+      dialog.close();
+    });
+    document.getElementById('slide-prev')?.addEventListener('click', () => step(-1));
+    document.getElementById('slide-next')?.addEventListener('click', () => step(1));
+    play.addEventListener('click', () => (timer ? stop() : start()));
+    dialog.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') step(-1);
+      if (event.key === 'ArrowRight') step(1);
+    });
+    dialog.addEventListener('close', stop);
+  })();
+</script>
+
+<style>
+  .slideshow-dialog { inline-size: min(94vw, 84rem); }
+  .slide-bar { display: flex; align-items: center; justify-content: space-between; padding: var(--space-3) var(--space-5); border-block-end: 1px solid var(--line); }
+  .slide-bar .mono { font-size: var(--step--1); color: var(--muted); }
+  .slide-controls { display: flex; gap: var(--space-2); }
+  .slide-controls button { min-inline-size: 40px; min-block-size: 40px; border: 1px solid var(--line); background: transparent; color: var(--text); cursor: pointer; }
+  .slide-stage { background: var(--surface-2); display: grid; place-items: center; min-block-size: 50vh; }
+  .slide-stage img { max-block-size: 72vh; inline-size: auto; object-fit: contain; }
+  .slide-title { margin: 0; padding: var(--space-4) var(--space-5); font-family: var(--font-display); font-size: var(--step-1); }
+</style>

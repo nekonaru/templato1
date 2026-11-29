@@ -1,0 +1,19 @@
+# Templato1
+
+> A bilingual multi persona portfolio starter built with Astro.
+
+This starter ships three isolated personas in one codebase: a professional home, a creative zine, and a studio console. All sample content is empty and every identity value is a placeholder.
+
+## Key pages
+
+- Home: /templato1/
+- Projects: /templato1/projects/
+- Creative works: /templato1/karya/
+- Gallery: /templato1/gallery/
+- Notes: /templato1/notes/
+- Manifesto: /templato1/manifesto/
+- Contact: /templato1/contact/
+
+## Configure
+
+Set your identity in `src/data/profile.ts`. Add projects, photos, notes, and collection entries in `src/data/` and `src/content/`. Change `base` in `astro.config.mjs` when deploying to a different path.

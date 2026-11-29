@@ -1,0 +1,50 @@
+---
+import { getImage } from 'astro:assets';
+import BaseLayout from '~/components/BaseLayout.astro';
+import B from '~/components/B.astro';
+import Icon from '~/components/Icon.astro';
+import Reveal from '~/components/Reveal.astro';
+import GalleryGrid from '~/components/GalleryGrid.astro';
+import Lightbox from '~/components/Lightbox.astro';
+import Slideshow from '~/components/Slideshow.astro';
+import { gallery } from '~/data/gallery';
+
+const slides = await Promise.all(
+  gallery.map(async (item) => {
+    const image = await getImage({ src: item.src, width: 1600, format: 'webp', quality: 70 });
+    return { src: image.src, title: item.title, width: item.src.width, height: item.src.height };
+  }),
+);
+---
+
+<BaseLayout lang="en" title="Gallery | Your Name" description="A photo gallery of nature, city, and portraits by Creator.">
+  <header class="page-header">
+    <div class="container">
+      <p class="eyebrow">Creator</p>
+      <h1><B id="Galeri" en="Gallery" /></h1>
+      <p class="lede"><B id="Kumpulan foto tentang alam, kota, dan potret yang diambil di sekitar Your City. Setiap bingkai menyimpan cerita kecil tentang cahaya, waktu, dan tempat." en="A collection of photos about nature, city, and portraits taken around Your City. Every frame keeps a small story about light, time, and place." /></p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <Reveal><GalleryGrid /></Reveal>
+      <div class="gallery-cta">
+        <Slideshow items={slides} />
+        <p class="text-muted"><B id="Suka dengan sudut pandang ini? Ikuti karya terbaru di Instagram." en="Like this point of view? Follow the latest work on Instagram." /></p>
+        <a class="button button--accent" href="https://www.instagram.com/your-handle/" target="_blank" rel="noopener noreferrer">
+          <B id="Lihat lebih banyak di Instagram" en="See more on Instagram" />
+          <Icon name="arrow" size={16} />
+        </a>
+      </div>
+    </div>
+  </section>
+  <Lightbox />
+  <script>
+    import '~/scripts/gallery.ts';
+  </script>
+<style>
+  .gallery-cta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-4); margin-block-start: var(--space-8); padding: var(--space-6); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+  .gallery-cta p { margin: 0; }
+</style>
+</BaseLayout>

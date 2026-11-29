@@ -1,0 +1,30 @@
+---
+import Icon from './Icon.astro';
+---
+
+<dialog id="lightbox" class="dialog lightbox" aria-label="Gallery image viewer">
+  <div class="lightbox-bar">
+    <span id="lightbox-counter"></span>
+    <button id="lightbox-close" type="button" class="icon-button" aria-label="Close image viewer"><Icon name="close" /></button>
+  </div>
+  <div class="lightbox-stage">
+    <button id="lightbox-prev" type="button" class="lightbox-nav" aria-label="Previous image"><Icon name="chevron" class="flip" /></button>
+    <img id="lightbox-image" alt="" />
+    <button id="lightbox-next" type="button" class="lightbox-nav" aria-label="Next image"><Icon name="chevron" /></button>
+  </div>
+  <p id="lightbox-caption" class="lightbox-caption"></p>
+  <p id="lightbox-exif" class="lightbox-exif mono" data-label-id="Info berkas" data-label-en="File info"></p>
+</dialog>
+
+<style>
+  .lightbox { inline-size: min(94vw, 78rem); }
+  .lightbox-bar { display: flex; align-items: center; justify-content: space-between; padding: var(--space-4) var(--space-5); border-block-end: 1px solid var(--border); }
+  .lightbox-stage { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; gap: var(--space-3); padding: var(--space-4); }
+  .lightbox-stage img { inline-size: 100%; max-block-size: 68vh; object-fit: contain; border-radius: var(--radius); background: var(--surface-2); }
+  .lightbox-nav { display: grid; place-items: center; inline-size: 48px; block-size: 48px; border: 1px solid var(--border); border-radius: 50%; background: var(--surface); color: var(--text); cursor: pointer; }
+  .lightbox-nav:hover { border-color: var(--accent); color: var(--accent-strong); }
+  .flip { transform: rotate(180deg); }
+  .lightbox-caption { margin: 0; padding: 0 var(--space-4) var(--space-2); color: var(--text-muted); text-align: center; }
+  .lightbox-exif { margin: 0; padding: 0 var(--space-4) var(--space-4); text-align: center; font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  @media (max-width: 40rem) { .lightbox-stage { grid-template-columns: 1fr 1fr; } .lightbox-stage img { grid-column: 1 / -1; grid-row: 1; } }
+</style>

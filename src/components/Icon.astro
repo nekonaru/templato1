@@ -1,0 +1,62 @@
+---
+import { icons } from '@lucide/astro';
+
+interface Props {
+  name: string;
+  size?: number;
+  class?: string;
+}
+
+const { name, size = 20, class: className } = Astro.props;
+
+const library: Record<string, any> = {
+  arrow: icons.ArrowRight,
+  'arrow-left': icons.ArrowLeft,
+  'arrow-up': icons.ArrowUp,
+  search: icons.Search,
+  sun: icons.Sun,
+  moon: icons.Moon,
+  close: icons.X,
+  menu: icons.Menu,
+  mail: icons.Mail,
+  phone: icons.Phone,
+  pin: icons.MapPin,
+  external: icons.ExternalLink,
+  copy: icons.Copy,
+  check: icons.Check,
+  chevron: icons.ChevronRight,
+  comments: icons.MessagesSquare,
+  users: icons.Users,
+  brain: icons.Brain,
+  filter: icons.ListFilter,
+  download: icons.Download,
+  send: icons.Send,
+  sparkles: icons.Sparkles,
+  camera: icons.Camera,
+  music: icons.AudioLines,
+  game: icons.Gamepad2,
+  write: icons.PenLine,
+  graduation: icons.GraduationCap,
+  trophy: icons.Trophy,
+  award: icons.Award,
+  briefcase: icons.BriefcaseBusiness,
+  quote: icons.Quote,
+  leaf: icons.Leaf,
+  building: icons.Building,
+  landmark: icons.Landmark,
+  compass: icons.Compass,
+  feather: icons.Feather,
+  star: icons.Star,
+  heartbeat: icons.Heart,
+  zap: icons.Zap,
+  facebook: icons.Users,
+  instagram: icons.Camera,
+  whatsapp: icons.Phone,
+  tiktok: icons.AudioLines,
+  github: icons.Command,
+};
+
+const IconComponent = library[name] ?? icons.ArrowRight;
+---
+
+<IconComponent size={size} class={className} stroke-width="2" aria-hidden="true" focusable="false" />

@@ -1,0 +1,106 @@
+---
+import { Image } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import BaseLayout from '~/components/BaseLayout.astro';
+import B from '~/components/B.astro';
+import Icon from '~/components/Icon.astro';
+import Reveal from '~/components/Reveal.astro';
+import { projects } from '~/data/projects';
+import { ui } from '~/i18n/ui';
+
+export function getStaticPaths() {
+  return projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
+}
+
+const { project } = Astro.props;
+const study = await getEntry('caseStudies', project.slug);
+const related = projects.filter((item) => item.slug !== project.slug).slice(0, 3);
+const base = import.meta.env.BASE_URL;
+---
+
+<BaseLayout title={`${project.title} | Projects`} description={project.summary.en} image={`og/project-${project.slug}.jpg`} schemaType="CreativeWork">
+  <header class="page-header">
+    <div class="container">
+      <a class="back-link" href={`${base}projects/`}><Icon name="arrow" size={16} class="back-arrow" /> {ui.id.projects} / {ui.en.projects}</a>
+      <p class="eyebrow">{project.year} / <B id={ui.id[project.category]} en={ui.en[project.category]} /></p>
+      <h1>{project.title}</h1>
+      <p class="lede"><B id={project.summary.id} en={project.summary.en} /></p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container detail-grid">
+      <Reveal class="card">
+        <h2><B id="Peran" en="Role" /></h2>
+        <p><B id={project.role.id} en={project.role.en} /></p>
+        <h2><B id="Hasil" en="Outcome" /></h2>
+        <p><B id={project.outcome.id} en={project.outcome.en} /></p>
+        <ul class="tag-list">{project.tags.map((tag) => <li class="chip">{tag}</li>)}</ul>
+      </Reveal>
+      <Reveal class="card detail-accent" delay={80}>
+        <Image src={project.cover} width={800} height={520} alt={project.title} loading="lazy" class="detail-cover" />
+        <p class="eyebrow"><B id="Ringkasan" en="At a glance" /></p>
+        <p class="big-text"><B id={project.summary.id} en={project.summary.en} /></p>
+        {project.link && <a class="button button--accent" href={project.link} target="_blank" rel="noopener noreferrer"><B id="Buka proyek" en="Open project" /> <Icon name="external" size={16} /></a>}
+      </Reveal>
+    </div>
+  </section>
+
+  {study && (
+    <section class="section case-study chapter-reveal">
+      <div class="container">
+        <p class="eyebrow mono">Case study</p>
+        <h2><B id="Tantangan" en="Challenge" /></h2>
+        <p class="lede"><B id={study.data.challengeId} en={study.data.challengeEn} /></p>
+        <h3><B id="Proses" en="Process" /></h3>
+        <ol class="process-list">
+          {study.data.processId.map((step, index) => (
+            <li><span class="mono">{String(index + 1).padStart(2, '0')}</span><B id={step} en={study.data.processEn[index] || step} /></li>
+          ))}
+        </ol>
+        <h3><B id="Keputusan" en="Decision" /></h3>
+        <p><B id={study.data.decisionId} en={study.data.decisionEn} /></p>
+        <h3><B id="Pembelajaran" en="Learnings" /></h3>
+        <ul class="learnings">
+          {study.data.learningsId.map((item, index) => (
+            <li><B id={item} en={study.data.learningsEn[index] || item} /></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="container">
+      <h2><B id="Proyek lain" en="Other projects" /></h2>
+      <div class="grid grid--3">
+        {related.map((item) => (
+          <a class="card related-card" href={`${base}projects/${item.slug}/`}>
+            <span class="chip">{item.year}</span>
+            <h3>{item.title}</h3>
+            <p class="text-muted"><B id={item.summary.id} en={item.summary.en} /></p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .back-link { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--step--1); font-weight: 700; margin-block-end: var(--space-4); }
+  .back-arrow { transform: rotate(180deg); }
+  .detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--space-5); }
+  .detail-grid h2 { font-size: var(--step-1); margin-block-start: var(--space-4); }
+  .detail-cover { inline-size: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--radius); margin-block-end: var(--space-4); }
+  .big-text { font-family: var(--font-display); font-size: var(--step-2); }
+  .detail-accent { border-color: var(--accent); background: var(--accent-soft); }
+  .tag-list { list-style: none; padding: 0; margin: var(--space-5) 0 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .case-study h3 { margin-block-start: var(--space-6); }
+  .process-list { list-style: none; padding: 0; margin: var(--space-5) 0; display: grid; gap: 0; }
+  .process-list li { display: grid; grid-template-columns: 3rem 1fr; gap: var(--space-4); padding-block: var(--space-4); border-block-start: 1px solid var(--line); }
+  .process-list .mono { color: var(--accent); }
+  .learnings { list-style: none; padding: 0; margin: var(--space-5) 0 0; }
+  .learnings li { padding-block: var(--space-3); border-block-start: 1px solid var(--line); }
+  .related-card { color: var(--text); text-decoration: none; display: grid; gap: var(--space-3); align-content: start; }
+  .related-card h3 { font-size: var(--step-1); }
+</style>

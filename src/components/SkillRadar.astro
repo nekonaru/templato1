@@ -1,0 +1,41 @@
+---
+import { skillGroups } from '~/data/skills';
+
+const axes = skillGroups.flatMap((group) => group.skills.map((skill) => ({ label: skill.name, level: skill.level })));
+const size = 240;
+const center = size / 2;
+const radius = 86;
+
+function point(index: number, value: number) {
+  const angle = (Math.PI * 2 * index) / axes.length - Math.PI / 2;
+  const r = (value / 100) * radius;
+  return `${(center + Math.cos(angle) * r).toFixed(1)},${(center + Math.sin(angle) * r).toFixed(1)}`;
+}
+
+const grid = [25, 50, 75, 100].map((value) =>
+  axes.map((_, index) => point(index, value)).join(' '),
+);
+const shape = axes.map((axis, index) => point(index, axis.level)).join(' ');
+---
+
+<figure class="radar">
+  <svg viewBox={`0 0 ${size} ${size}`} role="img" aria-label="Skill radar chart">
+    {grid.map((points) => <polygon points={points} fill="none" stroke="var(--line)" stroke-width="1" />)}
+    {axes.map((_, index) => {
+      const [x, y] = point(index, 100).split(',');
+      return <line x1={center} y1={center} x2={x} y2={y} stroke="var(--line)" stroke-width="1" />;
+    })}
+    <polygon points={shape} fill="var(--accent)" fill-opacity="0.18" stroke="var(--accent)" stroke-width="2" />
+    {axes.map((axis, index) => {
+      const [x, y] = point(index, 100).split(',');
+      return <text x={Number(x) * 1.12 - center * 0.12} y={Number(y) * 1.12 - center * 0.12} text-anchor="middle" font-size="8" fill="var(--muted)">{axis.level}</text>;
+    })}
+  </svg>
+  <figcaption class="mono">Skill radar / 6 axes</figcaption>
+</figure>
+
+<style>
+  .radar { margin: 0; display: grid; gap: var(--space-3); justify-items: center; }
+  svg { inline-size: min(100%, 22rem); }
+  figcaption { font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+</style>

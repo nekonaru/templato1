@@ -1,0 +1,51 @@
+---
+import BaseLayout from '~/components/BaseLayout.astro';
+import B from '~/components/B.astro';
+import Reveal from '~/components/Reveal.astro';
+---
+
+<BaseLayout title="Guestbook | Your Name" description="Leave a short note in this browser guestbook.">
+  <header class="page-header">
+    <div class="container">
+      <p class="eyebrow mono">Guestbook / 2026</p>
+      <h1><B id="Buku tamu" en="Guestbook" /></h1>
+      <p class="lede"><B id="Tinggalkan catatan singkat. Pesan disimpan di browser kamu, bukan di server." en="Leave a short note. Messages are stored in your browser, not on a server." /></p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container guestbook-grid">
+      <Reveal>
+        <form id="guestbook-form" class="contact-form">
+          <div class="field">
+            <label for="gb-name"><B id="Nama" en="Name" /></label>
+            <input id="gb-name" name="name" type="text" maxlength="60" autocomplete="name" />
+          </div>
+          <div class="field">
+            <label for="gb-message"><B id="Pesan" en="Message" /></label>
+            <textarea id="gb-message" name="message" rows="5" maxlength="500" required></textarea>
+          </div>
+          <button class="button button--accent" type="submit"><B id="Tinggalkan pesan" en="Leave a note" /></button>
+        </form>
+        <button id="guestbook-clear" class="button clear-button" type="button"><B id="Hapus semua" en="Clear all" /></button>
+      </Reveal>
+      <Reveal delay={80}>
+        <ul id="guestbook-list" class="guestbook-list"></ul>
+      </Reveal>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .guestbook-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--space-8); }
+  .contact-form { display: grid; gap: var(--space-5); }
+  .field { display: grid; gap: var(--space-2); }
+  label { font-size: var(--step--1); font-weight: 600; }
+  input, textarea { inline-size: 100%; padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--text); font: inherit; }
+  .clear-button { margin-block-start: var(--space-5); }
+  .guestbook-list { list-style: none; padding: 0; margin: 0; border-block-start: 1px solid var(--line); }
+  .guestbook-list li { display: grid; gap: var(--space-2); padding-block: var(--space-5); border-block-end: 1px solid var(--line); }
+  .guestbook-list p { margin: 0; font-family: var(--font-display); font-size: var(--step-1); }
+  .guestbook-list .mono { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+  .guestbook-list .text-button { justify-self: start; border: 0; background: transparent; color: var(--accent); font: inherit; font-size: var(--step--1); cursor: pointer; }
+</style>

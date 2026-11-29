@@ -1,0 +1,31 @@
+---
+import BaseLayout from '~/components/BaseLayout.astro';
+import Icon from '~/components/Icon.astro';
+---
+
+<BaseLayout lang="en" title="Message sent | Your Name" description="Confirmation page for contact messages.">
+  <section class="success-page">
+    <div class="container success-card">
+      <span class="success-icon"><Icon name="check" size={40} /></span>
+      <h1><span data-lang="id">Pesan siap dikirim</span><span data-lang="en">Message ready</span></h1>
+      <p><span data-lang="id">Jika kamu memakai aplikasi email, pesan sudah terbuka dan siap dikirim. Jika endpoint form aktif, pesan sudah masuk.</span><span data-lang="en">If you used an email app, the message is open and ready to send. If a form endpoint is active, the message was delivered.</span></p>
+      <a class="button button--accent" href={`${import.meta.env.BASE_URL}`}>
+        <span data-lang="id">Kembali ke beranda</span>
+        <span data-lang="en">Back to home</span>
+        <Icon name="arrow" size={16} />
+      </a>
+      <div class="success-links">
+        <a href={`${import.meta.env.BASE_URL}karya/`}>Karya / Works</a>
+        <a href={`${import.meta.env.BASE_URL}gallery/`}>Galeri / Gallery</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .success-page { min-block-size: 70vh; display: grid; place-items: center; padding-block: var(--space-8); }
+  .success-card { max-inline-size: 40rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); padding: var(--space-7); box-shadow: var(--shadow); display: grid; gap: var(--space-4); justify-items: start; }
+  .success-icon { display: grid; place-items: center; inline-size: 4.5rem; block-size: 4.5rem; border-radius: 50%; background: var(--accent-soft); color: var(--success); }
+  h1 { font-size: var(--step-2); }
+  .success-links { display: flex; flex-wrap: wrap; gap: var(--space-4); font-size: var(--step--1); font-weight: 600; }
+</style>

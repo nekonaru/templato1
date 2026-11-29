@@ -1,0 +1,49 @@
+---
+import BaseLayout from '~/components/BaseLayout.astro';
+import B from '~/components/B.astro';
+import Reveal from '~/components/Reveal.astro';
+import { education } from '~/data/timeline';
+---
+
+<BaseLayout title="Education | Your Name" description="Education history of Your Name.">
+  <header class="page-header">
+    <div class="container">
+      <p class="eyebrow"><B id="Perjalanan" en="Journey" /></p>
+      <h1><B id="Pendidikan" en="Education" /></h1>
+      <p class="lede"><B id="Empat jenjang yang membentuk cara saya belajar dan bekerja." en="Four stages that shaped how I learn and work." /></p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <ol class="education-list">
+        {education.map((item, index) => (
+          <Reveal as="li" delay={index * 70}>
+            <span class="marker" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+            <div class="education-body">
+              <p class="year">{item.year}</p>
+              <h2>{item.title}</h2>
+              <p class="text-muted">{item.place}</p>
+              <p><B id={item.detail.id} en={item.detail.en} /></p>
+              {item.chips && (
+                <ul class="chip-row">
+                  {item.chips.map((chip) => <li class="chip">{chip}</li>)}
+                </ul>
+              )}
+            </div>
+          </Reveal>
+        ))}
+      </ol>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .education-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; border-block-start: 1px solid var(--border); }
+  .education-list li { display: grid; grid-template-columns: 5rem 1fr; gap: var(--space-5); padding-block: var(--space-6); border-block-end: 1px solid var(--border); }
+  .marker { font-family: var(--font-display); font-size: var(--step-2); font-weight: 700; color: var(--accent); }
+  .education-body h2 { font-size: var(--step-2); margin-block: var(--space-1); }
+  .year { font-size: var(--step--1); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin: 0; color: var(--accent-strong); }
+  .chip-row { list-style: none; padding: 0; margin: var(--space-4) 0 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  @media (max-width: 40rem) { .education-list li { grid-template-columns: 1fr; } }
+</style>

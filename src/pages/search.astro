@@ -1,0 +1,88 @@
+---
+import BaseLayout from '~/components/BaseLayout.astro';
+import B from '~/components/B.astro';
+import { searchIndex } from '~/data/searchIndex';
+
+const base = import.meta.env.BASE_URL;
+---
+
+<BaseLayout title="Search | Your Name" description="Search across projects, photos, notes, services, and studio content.">
+  <header class="page-header">
+    <div class="container">
+      <p class="eyebrow mono">Studio / Search</p>
+      <h1><B id="Pencarian" en="Search" /></h1>
+      <p class="lede"><B id="Cari di seluruh proyek, foto, artikel, dan konten studio." en="Search across projects, photos, articles, and studio content." /></p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <label class="visually-hidden" for="search-input">Search</label>
+      <input id="search-input" type="search" placeholder="Cari / Search" autocomplete="off" />
+      <p id="search-count" class="mono search-count"></p>
+      <ul id="search-results" class="search-results"></ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<script define:vars={{ base, SEARCH_INDEX: searchIndex }}>
+  (() => {
+    const input = document.getElementById('search-input');
+    const results = document.getElementById('search-results');
+    const count = document.getElementById('search-count');
+    if (!input || !results) return;
+
+    const persona = document.documentElement.dataset.persona || 'professional';
+    const entries = SEARCH_INDEX
+      .filter((entry) => entry.persona === persona)
+      .map((entry) => ({ ...entry, search: `${entry.title} ${entry.description} ${entry.kind}`.toLowerCase() }));
+
+    function score(entry, query) {
+      if (!query) return 1;
+      if (entry.search.includes(query)) return 100;
+      let cursor = 0;
+      let hits = 0;
+      for (const character of query) {
+        const index = entry.search.indexOf(character, cursor);
+        if (index < 0) return 0;
+        hits += 1;
+        cursor = index + 1;
+      }
+      return hits;
+    }
+
+    function render() {
+      const query = input.value.trim().toLowerCase();
+      const matches = entries
+        .map((entry) => ({ entry, rank: score(entry, query) }))
+        .filter((item) => item.rank > 0)
+        .sort((a, b) => b.rank - a.rank)
+        .slice(0, 60);
+      results.replaceChildren();
+      matches.forEach(({ entry }) => {
+        const li = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = `${base}${entry.href}`;
+        link.textContent = entry.title;
+        const meta = document.createElement('span');
+        meta.className = 'mono';
+        meta.textContent = entry.kind;
+        li.append(link, meta);
+        results.append(li);
+      });
+      if (count) count.textContent = `${matches.length} results`;
+    }
+
+    input.addEventListener('input', render);
+    render();
+  })();
+</script>
+
+<style>
+  input { inline-size: 100%; padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--text); font: inherit; font-size: var(--step-1); }
+  .search-count { margin-block: var(--space-5); font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .search-results { list-style: none; padding: 0; margin: 0; border-block-start: 1px solid var(--line); }
+  .search-results li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding-block: var(--space-4); border-block-end: 1px solid var(--line); }
+  .search-results a { text-decoration: none; }
+  .search-results .mono { font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+</style>

@@ -1,0 +1,53 @@
+---
+const groups = [
+  { key: 'season', label: 'Season', values: ['auto', 'morning', 'day', 'sunset', 'night'] },
+  { key: 'font', label: 'Text size', values: ['small', 'normal', 'large'] },
+  { key: 'motion', label: 'Motion', values: ['full', 'reduced'] },
+  { key: 'sound', label: 'Sound', values: ['false', 'true'] },
+  { key: 'density', label: 'Density', values: ['compact', 'normal', 'spacious'] },
+  { key: 'contrast', label: 'Contrast', values: ['normal', 'high'] },
+  { key: 'data', label: 'Data', values: ['full', 'saver'] },
+];
+---
+
+<dialog id="preferences" class="dialog preferences-dialog" aria-label="Preferences">
+  <div class="preferences-head">
+    <p class="mono">Preferences / 2026</p>
+    <button id="preferences-close" class="text-button" type="button" aria-label="× Close">&times;</button>
+  </div>
+  <div class="preferences-body">
+    {groups.map((group) => (
+      <fieldset data-preference-group>
+        <legend class="mono">{group.label}</legend>
+        <div class="preference-row">
+          {group.values.map((value) => (
+            <button class="chip" type="button" data-preference={group.key} data-value={value} aria-pressed="false">{value}</button>
+          ))}
+        </div>
+      </fieldset>
+    ))}
+    <fieldset data-preference-group>
+      <legend class="mono">Focus</legend>
+      <button class="chip" type="button" id="focus-toggle" aria-pressed="false">Toggle focus mode</button>
+    </fieldset>
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.getElementById('preferences') as HTMLDialogElement | null;
+  document.getElementById('preferences-open')?.addEventListener('click', () => dialog?.showModal());
+  document.getElementById('preferences-close')?.addEventListener('click', () => dialog?.close());
+</script>
+
+<style>
+  .preferences-dialog { inline-size: min(92vw, 36rem); }
+  .preferences-head { display: flex; align-items: center; justify-content: space-between; padding: var(--space-4) var(--space-5); border-block-end: 1px solid var(--line); }
+  .preferences-head p { margin: 0; }
+  .text-button { border: 0; background: transparent; color: var(--muted); font: inherit; cursor: pointer; }
+  .preferences-body { display: grid; gap: var(--space-5); padding: var(--space-5); }
+  fieldset { border: 0; padding: 0; margin: 0; }
+  legend { margin-block-end: var(--space-3); font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .preference-row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .preference-row .chip { cursor: pointer; }
+  .preference-row .chip[aria-pressed='true'] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+</style>

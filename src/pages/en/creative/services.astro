@@ -1,0 +1,121 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '~/components/BaseLayout.astro';
+import B from '~/components/B.astro';
+import Reveal from '~/components/Reveal.astro';
+import { profile } from '~/data/profile';
+
+const services = await getCollection('services');
+const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT || '';
+---
+
+<BaseLayout lang="en" title="Services | Your Name" description="Collaboration services and an inquiry wizard.">
+  <header class="page-header">
+    <div class="container">
+      <p class="eyebrow mono">Studio / Services</p>
+      <h1><B id="Layanan" en="Services" /></h1>
+      <p class="lede"><B id="Pilih bentuk kolaborasi, lalu ceritakan kebutuhanmu lewat wizard singkat." en="Choose a collaboration type, then tell your needs through a short wizard." /></p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container service-grid">
+      {services.map((service, index) => (
+        <Reveal as="article" delay={index * 60}>
+          <span class="mono service-no">{String(index + 1).padStart(2, '0')}</span>
+          <h2><B id={service.data.titleId} en={service.data.titleEn} /></h2>
+          <p class="text-muted"><B id={service.data.descriptionId} en={service.data.descriptionEn} /></p>
+          <ul>
+            {(service.data.deliverablesId || []).map((item, i) => (
+              <li><B id={item} en={service.data.deliverablesEn?.[i] || item} /></li>
+            ))}
+          </ul>
+          <p class="mono timeline"><B id={service.data.timelineId} en={service.data.timelineEn} /></p>
+        </Reveal>
+      ))}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container wizard" id="wizard">
+      <p class="eyebrow mono">Inquiry</p>
+      <h2><B id="Ceritakan proyekmu" en="Tell us about your project" /></h2>
+      <div class="steps" aria-label="Inquiry steps">
+        <button class="step-dot" type="button" data-step="0" aria-current="true">1</button>
+        <button class="step-dot" type="button" data-step="1">2</button>
+        <button class="step-dot" type="button" data-step="2">3</button>
+      </div>
+      <form class="contact-form" data-contact-form data-endpoint={endpoint}>
+        <fieldset data-step-panel="0">
+          <label for="inquiry-name"><B id="Nama" en="Name" /></label>
+          <input id="inquiry-name" name="name" type="text" required autocomplete="name" />
+          <label for="inquiry-email"><B id="Email" en="Email" /></label>
+          <input id="inquiry-email" name="email" type="email" required autocomplete="email" />
+        </fieldset>
+        <fieldset data-step-panel="1" hidden>
+          <label for="inquiry-type"><B id="Jenis layanan" en="Service type" /></label>
+          <select id="inquiry-type" name="subject">
+            {services.map((service) => <option value={service.data.titleEn}>{service.data.titleId} / {service.data.titleEn}</option>)}
+          </select>
+          <label for="inquiry-budget"><B id="Anggaran" en="Budget" /></label>
+          <input id="inquiry-budget" name="budget" type="text" />
+        </fieldset>
+        <fieldset data-step-panel="2" hidden>
+          <label for="inquiry-message"><B id="Ceritakan kebutuhan" en="Describe your needs" /></label>
+          <textarea id="inquiry-message" name="message" rows="5" required minlength="10"></textarea>
+          <div class="visually-hidden"><label for="inquiry-company">Company</label><input id="inquiry-company" name="company" type="text" tabindex="-1" autocomplete="off" /></div>
+        </fieldset>
+        <div class="wizard-actions">
+          <button class="button" id="wizard-back" type="button" hidden><B id="Kembali" en="Back" /></button>
+          <button class="button" id="wizard-next" type="button"><B id="Lanjut" en="Next" /></button>
+          <button class="button button--accent" id="wizard-submit" type="submit" hidden><B id="Kirim pertanyaan" en="Send inquiry" /></button>
+        </div>
+      </form>
+      <p class="text-muted wizard-note"><B id="Tanpa endpoint, pesan dibuka di aplikasi email." en="Without an endpoint, the message opens in your email app." /> {profile.email}</p>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  (() => {
+    const root = document.getElementById('wizard');
+    const panels = document.querySelectorAll<HTMLElement>('[data-step-panel]');
+    const dots = document.querySelectorAll<HTMLButtonElement>('.step-dot');
+    const back = document.getElementById('wizard-back') as HTMLButtonElement | null;
+    const next = document.getElementById('wizard-next') as HTMLButtonElement | null;
+    const submit = document.getElementById('wizard-submit') as HTMLButtonElement | null;
+    if (!root || !back || !next || !submit) return;
+    let step = 0;
+
+    function render() {
+      panels.forEach((panel, index) => { panel.hidden = index !== step; });
+      dots.forEach((dot, index) => dot.setAttribute('aria-current', index === step ? 'true' : 'false'));
+      back!.hidden = step === 0;
+      next!.hidden = step === panels.length - 1;
+      submit!.hidden = step !== panels.length - 1;
+    }
+
+    next.addEventListener('click', () => { if (step < panels.length - 1) { step += 1; render(); } });
+    back.addEventListener('click', () => { if (step > 0) { step -= 1; render(); } });
+    dots.forEach((dot) => dot.addEventListener('click', () => { step = Number(dot.dataset.step); render(); }));
+    render();
+  })();
+</script>
+
+<style>
+  .service-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: var(--space-5); }
+  .service-grid article { padding: var(--space-6); border: 1px solid var(--line); background: var(--surface); min-inline-size: 0; overflow-wrap: anywhere; }
+  .service-grid h2 { overflow-wrap: anywhere; }
+  .service-no { color: var(--accent); }
+  .service-grid ul { list-style: none; padding: 0; margin: var(--space-5) 0; }
+  .timeline { font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .wizard { max-width: 44rem; }
+  .steps { display: flex; gap: var(--space-2); margin-block: var(--space-6); }
+  .step-dot { inline-size: 2.5rem; block-size: 2.5rem; border: 1px solid var(--line); background: transparent; cursor: pointer; }
+  .step-dot[aria-current='true'] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+  .contact-form fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: var(--space-3); }
+  label { font-size: var(--step--1); font-weight: 600; }
+  input, textarea, select { inline-size: 100%; padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--text); font: inherit; }
+  .wizard-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-block-start: var(--space-5); }
+  .wizard-note { margin-block-start: var(--space-5); font-size: var(--step--1); }
+</style>
