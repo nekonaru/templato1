@@ -278,7 +278,7 @@ The site has no accounts or server side storage. Form input is validated in the 
 | `ci.yml` | Typecheck, tests, build, punctuation, link, secret, and dependency checks |
 | `deploy.yml` | Build and publish the site to GitHub Pages from `main` |
 
-GitHub Pages is enabled with GitHub Actions as the source. `netlify.toml` is included as an alternative deployment target.
+Enable GitHub Pages in the repository settings and choose GitHub Actions as the source before the first deploy. `netlify.toml` is included as an alternative deployment target.
 
 ---
 

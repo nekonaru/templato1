@@ -278,7 +278,7 @@ Situs ini tidak memiliki akun atau penyimpanan di sisi server. Input form divali
 | `ci.yml` | Tipe, tes, build, tanda baca, tautan, rahasia, dan dependensi |
 | `deploy.yml` | Build dan publikasikan situs ke GitHub Pages dari `main` |
 
-GitHub Pages sudah aktif dengan GitHub Actions sebagai sumber. `netlify.toml` disertakan sebagai target deployment alternatif.
+Aktifkan GitHub Pages di pengaturan repository dan pilih GitHub Actions sebagai sumber sebelum deploy pertama. `netlify.toml` disertakan sebagai target deployment alternatif.
 
 ---
 
