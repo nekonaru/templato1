@@ -35,6 +35,7 @@
 - [Continuous Integration](#continuous-integration)
 - [FAQ](#faq)
 - [Author](#author)
+- [Adding content](#adding-content)
 - [License](#license)
 
 ---
@@ -317,6 +318,34 @@ They are migrated from the older portfolio and stored in `src/assets/galeri`. As
 | Replace this section with your details |
 
 </div>
+
+---
+
+## Adding content
+
+Use the authoring scripts to add an entry without editing array syntax by hand.
+
+```bash
+npm run scaffold -- project my-project
+npm run validate:content
+```
+
+`npm run scaffold` appends a minimal entry to the matching file and refuses duplicate slugs or ids. Supported types: `project`, `note`, `photo`, `service`, `episode`, `video`, `lab-note`, `case-study`.
+
+| Type | File |
+|------|------|
+| `project` | `src/data/projects.ts` |
+| `note` | `src/data/notes.ts` |
+| `photo` | `src/data/gallery.ts` |
+| `service` | `src/content/services.json` |
+| `episode` | `src/content/episodes.json` |
+| `video` | `src/content/videos.json` |
+| `lab-note` | `src/content/labNotes.json` |
+| `case-study` | `src/content/caseStudies.json` |
+
+Replace the placeholder values in the new entry with your own content. Put images in `src/assets/` and update the import in the data file. Sample entries for every collection are in `examples/`. That folder is documentation only and is not imported by the build.
+
+`npm run validate:content` checks duplicate slugs and ids, image references under `src/assets/`, and the JSON collections in `src/content/`. Run it before every commit.
 
 ---
 

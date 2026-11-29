@@ -25,19 +25,20 @@ test('persona routes exist', () => {
 });
 
 test('persona navigation is distinct', () => {
-  const nav = read('src/data/personaNav.ts');
-  assert.match(nav, /professional:/);
-  assert.match(nav, /creative:/);
-  assert.match(nav, /studio:/);
+  const config = read('src/personas/config.mjs');
+  for (const id of ['professional', 'creative', 'studio']) {
+    assert.match(config, new RegExp(`${id}:`));
+  }
   const header = read('src/components/Header.astro');
   assert.match(header, /personaNav\[persona\]/);
 });
 
-test('persona design tokens are distinct', () => {
-  const tokens = read('src/styles/tokens.css');
+test('persona design tokens are generated from one config', () => {
+  const tokens = read('src/styles/persona-tokens.css');
   assert.match(tokens, /\[data-persona='creative'\]/);
   assert.match(tokens, /\[data-persona='studio'\]/);
   assert.match(tokens, /Instrument Serif/);
+  assert.match(read('scripts/make-persona-config.mjs'), /personas/);
 });
 
 test('search index starts empty in the template', () => {

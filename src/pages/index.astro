@@ -1,4 +1,5 @@
 ---
+import EmptyState from '~/components/EmptyState.astro';
 import { Image } from 'astro:assets';
 import BaseLayout from '~/components/BaseLayout.astro';
 import B from '~/components/B.astro';
@@ -66,6 +67,7 @@ const base = import.meta.env.BASE_URL;
     <div class="container">
       <p class="eyebrow mono">03 / Selected work</p>
       <h2><B id="Proyek pilihan" en="Selected projects" /></h2>
+      {projects.length === 0 && <EmptyState id="Belum ada proyek unggulan." en="No featured projects yet." file="src/data/projects.ts" />}
       {projects.slice(0, 3).map((project, index) => <ProjectCard project={project} index={index} />)}
     </div>
   </section>

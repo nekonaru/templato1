@@ -3,6 +3,7 @@ import { Image, getImage } from 'astro:assets';
 import { gallery } from '~/data/gallery';
 import { ui } from '~/i18n/ui';
 import FavoriteButton from './FavoriteButton.astro';
+import EmptyState from './EmptyState.astro';
 import { albumOf, albums } from '~/data/albums';
 
 const categories = [
@@ -31,12 +32,13 @@ const categories = [
   </div>
 </div>
 
-<div class="gallery-grid" id="gallery-grid">
+{gallery.length === 0 && <EmptyState id="Belum ada foto." en="No photos yet." file="src/data/gallery.ts" />}
+  <div class="gallery-grid" id="gallery-grid">
   {gallery.map(async (image, index) => {
     const full = (await getImage({ src: image.src, width: 1200, format: 'webp', quality: 65 })).src;
-    const anchor = image.src.src.includes('langitmalam') ? 'gema-langit-malam' : image.id;
+    const anchor = image.id;
     return (
-    <figure class="gallery-item" id={anchor} data-category={image.category} data-album={albumOf(image.src.src)}>
+    <figure class="gallery-item" id={anchor} data-category={image.category} data-album={albumOf(image.src.src, image.album)}>
       <button type="button" class="gallery-trigger" data-gallery-index={index} data-full={full} data-width={image.src.width} data-height={image.src.height} data-format={image.src.format} aria-label={`${image.title}. ${image.caption.id}`}>
         <Image src={image.src} width={420} height={420} alt={image.alt.id} data-alt-id={image.alt.id} data-alt-en={image.alt.en} loading="lazy" sizes="(max-width: 600px) 90vw, (max-width: 1000px) 45vw, 20vw" />
         <span class="gallery-overlay" aria-hidden="true">+</span>

@@ -1,0 +1,51 @@
+---
+interface Props {
+  id: string;
+  en: string;
+  file?: string;
+}
+
+const { id, en, file } = Astro.props;
+---
+
+<div class="empty-state">
+  <span class="empty-mark mono" aria-hidden="true">[ + ]</span>
+  <p class="empty-copy">
+    <span data-lang="id">{id}</span>
+    <span data-lang="en">{en}</span>
+  </p>
+  {file && <code class="empty-file mono">{file}</code>}
+</div>
+
+<style>
+  .empty-state {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: var(--space-3);
+    min-block-size: 14rem;
+    padding: var(--space-6);
+    border: 1px dashed var(--line);
+    background: var(--surface);
+    text-align: center;
+  }
+  .empty-mark {
+    font-size: var(--step-1);
+    color: var(--accent);
+    letter-spacing: 0.2em;
+  }
+  .empty-copy {
+    margin: 0;
+    max-inline-size: 32rem;
+    color: var(--muted);
+  }
+  .empty-file {
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--line);
+    font-size: var(--step--1);
+    color: var(--accent);
+    overflow-wrap: anywhere;
+  }
+  html[data-persona='creative'] .empty-state { border-style: solid; border-width: 2px; box-shadow: 6px 6px 0 var(--accent); }
+  html[data-persona='studio'] .empty-state { min-block-size: 10rem; border-radius: 0; }
+</style>

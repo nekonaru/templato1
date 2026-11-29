@@ -1,10 +1,7 @@
 ---
-const base = import.meta.env.BASE_URL;
-const options = [
-  { id: 'professional', label: 'Professional', href: `${base}`, note: 'CV, skills, case studies' },
-  { id: 'creative', label: 'Creator', href: `${base}creative/`, note: 'Gallery, works, audio, manifesto' },
-  { id: 'studio', label: 'Studio', href: `${base}studio/`, note: 'Services, metrics, work log' },
-];
+import { personaSwitchOptions } from '~/personas/config.mjs';
+
+const options = personaSwitchOptions();
 ---
 
 <dialog id="persona-switch" class="dialog switch-dialog" aria-label="Switch persona">

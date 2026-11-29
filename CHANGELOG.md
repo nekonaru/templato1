@@ -1,3 +1,29 @@
+## v2.0.0
+
+Existing features are completed and the starter is easier to author, inspect, and deploy.
+
+### New features
+
+- **Empty states.** Every content list now explains what to add and which file to edit, with a distinct look per persona.
+- **Persona config.** `src/personas/config.mjs` is the single source for labels, navigation, brand names, and visual tokens. CSS tokens are generated from it.
+- **Keyboard command palette.** Arrow keys, Enter, and Escape work in the command palette, with per persona search history.
+- **Workspace data tools.** Export and import scoped JSON, and reset local data with a confirmation.
+- **Authoring scripts.** `npm run scaffold` creates typed entries and `npm run validate:content` checks slugs and image references.
+- **Local chart.** The analytics page renders a simple bar chart from browser only data.
+- **Album metadata.** Gallery photos can declare an album explicitly instead of relying on filename rules.
+- **Persona badge.** The header shows which persona is active.
+
+### Improvements
+
+- **Structured generators.** Search index and catalog are built from typed data imports instead of text parsing.
+- **Per persona analytics.** View counts are stored under the active persona only.
+- **Gallery viewer.** The lightbox supports Escape and zoom keys.
+- **Generated English pages.** All new markup is mirrored into English and persona routes.
+
+### Bug fixes
+
+- **Header overflow.** The persona badge is hidden on narrow screens so no page scrolls sideways.
+
 ## v1.0.0
 
 Initial public template release with all personal content removed.

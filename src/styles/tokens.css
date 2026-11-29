@@ -74,27 +74,6 @@
     --success: #7fbd8c;
   }
 
-  html[data-persona='creative'] {
-    --accent: #38527d;
-    --accent-soft: #dce3ee;
-  }
-
-  html[data-persona='creative'][data-theme='dark'] {
-    --accent: #8aa6cf;
-    --accent-soft: #202b3b;
-  }
-
-  html[data-persona='studio'] {
-    --accent: #4b5563;
-    --accent-soft: #e8e9ec;
-    --radius: 1px;
-  }
-
-  html[data-persona='studio'][data-theme='dark'] {
-    --accent: #cbd5e1;
-    --accent-soft: #2a2f38;
-  }
-
   html[data-season='morning'] { --accent: #a8552f; }
   html[data-season='day'] { --accent: #0f766e; }
   html[data-season='sunset'] { --accent: #be3455; }
@@ -104,56 +83,6 @@
   html[data-theme='dark'][data-season='day'] { --accent: #7fddc9; }
   html[data-theme='dark'][data-season='sunset'] { --accent: #ffa3b2; }
   html[data-theme='dark'][data-season='night'] { --accent: #a9c2e8; }
-
-  html[data-persona='professional'] {
-    --font-display: 'Space Grotesk Variable', sans-serif;
-    --radius: 2px;
-    --space-9: 7rem;
-  }
-
-  html[data-persona='creative'] {
-    --font-display: 'Instrument Serif', Georgia, serif;
-    --radius: 0px;
-    --accent: #ff6b35;
-    --accent-soft: #3a1c16;
-    --paper: #14100f;
-    --surface: #1c1715;
-    --ink: #f6efe8;
-    --muted: #c7a99b;
-    --line: #3a2b25;
-  }
-
-  html[data-persona='creative'][data-theme='dark'] {
-    --accent: #ff8a5c;
-    --accent-soft: #3a1c16;
-    --paper: #14100f;
-    --surface: #1c1715;
-    --ink: #f6efe8;
-    --muted: #c7a99b;
-    --line: #3a2b25;
-  }
-
-  html[data-persona='studio'] {
-    --font-display: 'Space Grotesk Variable', sans-serif;
-    --radius: 0px;
-    --accent: #111111;
-    --accent-soft: #eeeeee;
-    --paper: #ffffff;
-    --surface: #ffffff;
-    --ink: #111111;
-    --muted: #666666;
-    --line: #111111;
-  }
-
-  html[data-theme='dark'][data-persona='studio'] {
-    --accent: #ffffff;
-    --accent-soft: #222222;
-    --paper: #000000;
-    --surface: #000000;
-    --ink: #ffffff;
-    --muted: #aaaaaa;
-    --line: #ffffff;
-  }
 
   html[data-font-scale='large'] { --step-0: clamp(1.125rem, 1.05rem + 0.35vw, 1.35rem); }
   html[data-font-scale='small'] { --step-0: clamp(0.95rem, 0.92rem + 0.2vw, 1.05rem); }

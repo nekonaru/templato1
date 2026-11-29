@@ -1,6 +1,6 @@
 {
   "name": "templato1",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "description": "A bilingual multi persona portfolio starter built with Astro.",
@@ -15,7 +15,9 @@
     "lint:dash": "node scripts/check-dashes.mjs",
     "lint:secrets": "node scripts/check-secrets.mjs",
     "links": "node scripts/check-links.mjs",
-    "og": "node scripts/make-og.mjs && node scripts/make-icons.mjs && node scripts/make-page-og.mjs && node scripts/make-catalog.mjs && node scripts/make-search-index.mjs && node scripts/make-persona-pages.mjs && node scripts/make-en-pages.mjs && node scripts/make-persona-og.mjs && node scripts/design-lint.mjs",
+    "scaffold": "node scripts/scaffold.mjs",
+    "validate:content": "node scripts/validate-content.mjs",
+    "og": "node scripts/make-persona-config.mjs && node scripts/make-og.mjs && node scripts/make-icons.mjs && node scripts/make-page-og.mjs && node scripts/make-catalog.mjs && node scripts/make-search-index.mjs && node scripts/make-persona-pages.mjs && node scripts/make-en-pages.mjs && node scripts/make-persona-og.mjs && node scripts/design-lint.mjs",
     "visual:check": "python scripts/visual-check.py"
   },
   "dependencies": {

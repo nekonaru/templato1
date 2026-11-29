@@ -2,46 +2,68 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
-const read = (relative) => fs.readFileSync(path.join(root, relative), 'utf8');
-const json = (relative) => JSON.parse(read(relative));
+const readJson = (file) => {
+  const full = path.join(root, 'src', 'content', file);
+  if (!fs.existsSync(full)) return [];
+  try {
+    const value = JSON.parse(fs.readFileSync(full, 'utf8'));
+    return Array.isArray(value) ? value : [];
+  } catch {
+    return [];
+  }
+};
 
-function pairs(text, slugPattern, titlePattern, descriptionPattern) {
-  const slugs = [...text.matchAll(slugPattern)].map((m) => m[1]);
-  const titles = [...text.matchAll(titlePattern)].map((m) => m[1] || m[2]);
-  const descriptions = [...text.matchAll(descriptionPattern)].map((m) => m[1] || m[2] || '');
-  return slugs.map((slug, index) => ({
-    id: slug,
-    title: titles[index] || slug,
-    description: descriptions[index] || '',
-  }));
+// Import typed data directly. Node 24 strips TypeScript types natively.
+const { projects } = await import('../src/data/projects.ts');
+const { notes } = await import('../src/data/notes.ts');
+const { gallery } = await import('../src/data/gallery.ts');
+
+const entries = [];
+entries.push(...projects.map((item) => ({
+  id: item.slug,
+  title: item.title,
+  description: String(item.summary?.id || ''),
+  kind: 'project',
+  href: `projects/${item.slug}/`,
+})));
+entries.push(...notes.map((item) => ({
+  id: item.slug,
+  title: item.title,
+  description: String(item.description?.id || ''),
+  kind: 'note',
+  href: `notes/${item.slug}/`,
+})));
+entries.push(...gallery.map((item) => ({
+  id: item.id,
+  title: item.title,
+  description: String(item.subtitle?.id || ''),
+  kind: 'photo',
+  href: `gallery/#${item.id}`,
+})));
+
+for (const [file, kind, hrefBase] of [
+  ['episodes.json', 'episode', 'episodes/'],
+  ['videos.json', 'video', 'videos/'],
+  ['series.json', 'series', 'series/'],
+  ['updates.json', 'update', 'updates/'],
+  ['labNotes.json', 'lab-note', 'lab-notes/'],
+]) {
+  entries.push(...readJson(file).map((item) => ({
+    id: item.id || item.slug || '',
+    title: String(item.titleId || item.title || item.id || ''),
+    description: String(item.descriptionId || ''),
+    kind,
+    href: hrefBase,
+  })));
 }
-
-const projectText = read('src/data/projects.ts');
-const noteText = read('src/data/notes.ts');
-const galleryText = read('src/data/gallery.ts');
-const creativeText = read('src/data/creative.ts');
 
 function personaFor(kind) {
   if (kind === 'project' || kind === 'note') return 'professional';
-  if (kind === 'service' || kind === 'update') return 'studio';
+  if (kind === 'service' || kind === 'update' || kind === 'lab-note') return 'studio';
   return 'creative';
 }
 
-const entries = [
-  ...pairs(projectText, /slug: '([^']+)'/g, /title: "([^"]+)"|title: '([^']+)'/g, /summary:\s*\{\s*id:\s*['"][^'"]*['"],\s*en:\s*['"]([^'"]+)['"]/g).map((item) => ({ ...item, kind: 'project', href: `projects/${item.id}/` })),
-  ...pairs(noteText, /slug: '([^']+)'/g, /title: "([^"]+)"|title: '([^']+)'/g, /description: "([^"]+)"/g).map((item) => ({ ...item, kind: 'note', href: `notes/${item.id}/` })),
-  ...[...galleryText.matchAll(/id: "(photo-\d+)"/g)].map((m, index) => {
-    const titles = [...galleryText.matchAll(/title: "([^"]+)"/g)].map((x) => x[1]);
-    return { id: m[1], title: titles[index] || m[1], description: '', kind: 'photo', href: `gallery/#${m[1]}` };
-  }),
-  ...[...creativeText.matchAll(/slug: '([^']+)'/g)].map((m) => ({ id: m[1], title: m[1], description: '', kind: 'work', href: `karya/#${m[1]}` })),
-  ...json('src/content/episodes.json').map((item) => ({ id: item.id, title: item.titleEn, description: item.descriptionEn, kind: 'episode', href: `episodes/#${item.id}` })),
-  ...json('src/content/videos.json').map((item) => ({ id: item.id, title: item.titleEn, description: item.descriptionEn, kind: 'video', href: `videos/#${item.id}` })),
-  ...json('src/content/series.json').map((item) => ({ id: item.id, title: item.titleEn, description: item.descriptionEn, kind: 'series', href: `series/#${item.id}` })),
-  ...json('src/content/updates.json').map((item) => ({ id: item.id, title: item.titleEn, description: item.bodyEn, kind: 'update', href: `updates/#${item.id}` })),
-];
-
-const withPersona = entries.map((entry) => ({ ...entry, persona: personaFor(entry.kind) }));
+const withPersona = entries.filter((entry) => entry.id).map((entry) => ({ ...entry, persona: personaFor(entry.kind) }));
 
 const lines = [
   'export interface SearchEntry { id: string; title: string; description: string; kind: string; href: string; persona: string; }',
@@ -50,7 +72,7 @@ const lines = [
   ...withPersona.map((entry) => `  { id: ${JSON.stringify(entry.id)}, title: ${JSON.stringify(entry.title)}, description: ${JSON.stringify(entry.description)}, kind: ${JSON.stringify(entry.kind)}, href: ${JSON.stringify(entry.href)}, persona: ${JSON.stringify(entry.persona)} },`),
   '];',
   '',
-].join('\n');
+];
 
-fs.writeFileSync(path.join(root, 'src', 'data', 'searchIndex.ts'), lines);
-console.log(`Generated search index with ${entries.length} entries.`);
+fs.writeFileSync(path.join(root, 'src', 'data', 'searchIndex.ts'), lines.join('\n'));
+console.log(`Generated search index with ${withPersona.length} entries.`);

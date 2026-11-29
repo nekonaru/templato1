@@ -71,6 +71,9 @@ function init(): void {
     const keyEvent = event as KeyboardEvent;
     if (keyEvent.key === 'ArrowLeft') step(-1);
     if (keyEvent.key === 'ArrowRight') step(1);
+    if (keyEvent.key === 'Escape') dialog.close();
+    if (keyEvent.key === '+' || keyEvent.key === '=') document.getElementById('lightbox-image')?.classList.toggle('is-zoomed');
+    if (keyEvent.key === '0') document.getElementById('lightbox-image')?.classList.remove('is-zoomed');
   }, 'lightboxKeyBound');
 
   let touchX = 0;
@@ -88,14 +91,14 @@ function init(): void {
       document.querySelectorAll<HTMLButtonElement>('[data-gallery-filter]').forEach((other) => {
         other.setAttribute('aria-pressed', String(other === button));
       });
-      const matches = (src: string, category: string) => {
+      const matches = (src: string, category: string, album?: 'astro' | 'street' | 'nature' | 'portrait') => {
         if (filter === 'all') return true;
-        if (filter.startsWith('album-')) return albumOf(src) === filter.slice(6);
+        if (filter.startsWith('album-')) return albumOf(src, album) === filter.slice(6);
         return category === filter;
       };
       visible = gallery
         .map((item, index) => ({ item, index }))
-        .filter(({ item }) => matches(item.src.src, item.category))
+        .filter(({ item }) => matches(item.src.src, item.category, item.album))
         .map(({ index }) => index);
       const shown = new Set(visible);
       document.querySelectorAll<HTMLElement>('.gallery-item').forEach((node, index) => {

@@ -35,6 +35,7 @@
 - [Integrasi Berkelanjutan](#integrasi-berkelanjutan)
 - [FAQ](#faq)
 - [Penulis](#penulis)
+- [Menambahkan Konten](#menambahkan-konten)
 - [Lisensi](#lisensi)
 
 ---
@@ -317,6 +318,34 @@ Foto tersebut dimigrasikan dari portofolio lama dan disimpan di `src/assets/gale
 | Ganti bagian ini dengan data Anda |
 
 </div>
+
+---
+
+## Menambahkan Konten
+
+Pakai skrip penulisan untuk menambah entri tanpa mengedit sintaks array secara manual.
+
+```bash
+npm run scaffold -- project nama-proyek
+npm run validate:content
+```
+
+`npm run scaffold` menambahkan entri minimal ke berkas yang sesuai dan menolak slug atau id yang duplikat. Jenis yang didukung: `project`, `note`, `photo`, `service`, `episode`, `video`, `lab-note`, `case-study`.
+
+| Jenis | Berkas |
+|-------|--------|
+| `project` | `src/data/projects.ts` |
+| `note` | `src/data/notes.ts` |
+| `photo` | `src/data/gallery.ts` |
+| `service` | `src/content/services.json` |
+| `episode` | `src/content/episodes.json` |
+| `video` | `src/content/videos.json` |
+| `lab-note` | `src/content/labNotes.json` |
+| `case-study` | `src/content/caseStudies.json` |
+
+Ganti nilai placeholder pada entri baru dengan konten Anda sendiri. Simpan gambar di `src/assets/` dan perbarui impor di berkas data. Contoh entri untuk setiap koleksi ada di `examples/`. Folder tersebut hanya dokumentasi dan tidak diimpor saat build.
+
+`npm run validate:content` memeriksa slug dan id duplikat, referensi gambar di `src/assets/`, dan koleksi JSON di `src/content/`. Jalankan sebelum setiap commit.
 
 ---
 

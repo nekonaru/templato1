@@ -19,6 +19,7 @@ import B from '~/components/B.astro';
       <div><span class="mono stat-label">Pages</span><strong id="stat-pages">0</strong></div>
     </div>
     <div class="container">
+      <div id="stat-chart" class="stat-chart" aria-label="Views by page"></div>
       <ul id="stat-list" class="stat-list"></ul>
     </div>
   </section>
@@ -36,21 +37,42 @@ import B from '~/components/B.astro';
     if (days) days.textContent = String(data.days);
     if (pages) pages.textContent = String(Object.keys(data.pages).length);
     const list = document.getElementById('stat-list');
+    const chart = document.getElementById('stat-chart');
+    const ranked = (Object.entries(data.pages) as Array<[string, number]>)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 12);
+    const max = ranked[0]?.[1] || 1;
     if (list) {
-      (Object.entries(data.pages) as Array<[string, number]>)
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 12)
-        .forEach(([path, count]) => {
-          const li = document.createElement('li');
-          const link = document.createElement('a');
-          link.href = path;
-          link.textContent = path;
-          const value = document.createElement('span');
-          value.className = 'mono';
-          value.textContent = String(count);
-          li.append(link, value);
-          list.append(li);
-        });
+      ranked.forEach(([path, count]) => {
+        const li = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = path;
+        link.textContent = path;
+        const value = document.createElement('span');
+        value.className = 'mono';
+        value.textContent = String(count);
+        li.append(link, value);
+        list.append(li);
+      });
+      if (!ranked.length) {
+        const empty = document.createElement('li');
+        empty.textContent = 'No visits recorded yet.';
+        list.append(empty);
+      }
+    }
+    if (chart) {
+      ranked.forEach(([path, count]) => {
+        const row = document.createElement('div');
+        row.className = 'stat-bar-row';
+        const label = document.createElement('span');
+        label.className = 'mono';
+        label.textContent = path;
+        const bar = document.createElement('span');
+        bar.className = 'stat-bar';
+        bar.style.setProperty('--value', `${Math.max(4, Math.round((count / max) * 100))}%`);
+        row.append(label, bar);
+        chart.append(row);
+      });
     }
   })();
 </script>
@@ -60,6 +82,10 @@ import B from '~/components/B.astro';
   .stats-grid > div { padding: var(--space-5); border: 1px solid var(--line); background: var(--surface); display: grid; gap: var(--space-2); }
   .stat-label { font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
   .stats-grid strong { font-family: var(--font-display); font-size: var(--step-3); font-weight: 400; }
+  .stat-chart { display: grid; gap: var(--space-2); margin-block-end: var(--space-6); }
+  .stat-bar-row { display: grid; grid-template-columns: minmax(6rem, 14rem) 1fr; gap: var(--space-4); align-items: center; }
+  .stat-bar-row .mono { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+  .stat-bar { block-size: 0.75rem; background: linear-gradient(to right, var(--accent) var(--value), var(--surface-2) var(--value)); border: 1px solid var(--line); }
   .stat-list { list-style: none; padding: 0; margin: 0; border-block-start: 1px solid var(--line); }
   .stat-list li { display: flex; justify-content: space-between; gap: var(--space-4); padding-block: var(--space-3); border-block-end: 1px solid var(--line); }
   .stat-list .mono { color: var(--accent); }

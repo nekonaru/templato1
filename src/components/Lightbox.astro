@@ -20,7 +20,8 @@ import Icon from './Icon.astro';
   .lightbox { inline-size: min(94vw, 78rem); }
   .lightbox-bar { display: flex; align-items: center; justify-content: space-between; padding: var(--space-4) var(--space-5); border-block-end: 1px solid var(--border); }
   .lightbox-stage { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; gap: var(--space-3); padding: var(--space-4); }
-  .lightbox-stage img { inline-size: 100%; max-block-size: 68vh; object-fit: contain; border-radius: var(--radius); background: var(--surface-2); }
+  .lightbox-stage img { inline-size: 100%; max-block-size: 68vh; object-fit: contain; border-radius: var(--radius); background: var(--surface-2); cursor: zoom-in; }
+  .lightbox-stage img.is-zoomed { inline-size: auto; max-inline-size: none; max-block-size: 86vh; cursor: zoom-out; }
   .lightbox-nav { display: grid; place-items: center; inline-size: 48px; block-size: 48px; border: 1px solid var(--border); border-radius: 50%; background: var(--surface); color: var(--text); cursor: pointer; }
   .lightbox-nav:hover { border-color: var(--accent); color: var(--accent-strong); }
   .flip { transform: rotate(180deg); }

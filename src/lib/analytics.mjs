@@ -1,13 +1,8 @@
-const KEY = 'porto4:views';
+import { createStorage } from './core/storage.mjs';
 
 function read() {
-  try {
-    const raw = globalThis.localStorage?.getItem(KEY);
-    const value = raw ? JSON.parse(raw) : {};
-    return value && typeof value === 'object' ? value : {};
-  } catch {
-    return {};
-  }
+  const value = createStorage().get('views', {});
+  return value && typeof value === 'object' ? value : {};
 }
 
 export function trackView(path) {
@@ -16,11 +11,7 @@ export function trackView(path) {
   const today = new Date().toISOString().slice(0, 10);
   views[today] = views[today] || {};
   views[today][path] = (views[today][path] || 0) + 1;
-  try {
-    globalThis.localStorage?.setItem(KEY, JSON.stringify(views));
-  } catch {
-    /* storage is optional */
-  }
+  createStorage().set('views', views);
 }
 
 export function stats() {

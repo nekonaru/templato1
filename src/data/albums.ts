@@ -1,7 +1,7 @@
 export type Album = 'astro' | 'street' | 'nature' | 'portrait';
 
-export function albumOf(_src: string): Album {
-  return 'street';
+export function albumOf(_src: string, explicit?: Album): Album {
+  return explicit || 'street';
 }
 
 export const albums: Array<{ key: Album | 'all'; id: string; en: string }> = [

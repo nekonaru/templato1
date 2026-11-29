@@ -1,5 +1,6 @@
 ---
 import { personaNav, personaLabel } from '~/data/personaNav';
+import { personas } from '~/personas/config.mjs';
 import { ui } from '~/i18n/ui';
 import { profile } from '~/data/profile';
 
@@ -18,7 +19,7 @@ const isActive = (href: string) => {
 <header class="site-header">
   <div class="container header-inner">
     <a class="brand" href={`${import.meta.env.BASE_URL}${persona === 'professional' ? '' : `${persona}/`}`}>
-      <span class="brand-name">{persona === 'creative' ? 'Creator' : persona === 'studio' ? 'Studio' : 'Nico'}<span class="brand-dot">.</span></span>
+      <span class="brand-name">{personas[persona].brand}<span class="brand-dot">.</span></span>
       <span class="brand-sub mono">{personaLabel[persona].en}</span>
     </a>
 
@@ -37,6 +38,7 @@ const isActive = (href: string) => {
       <button class="text-button" id="theme-toggle" type="button" aria-label="Tema" data-label-id="Tema" data-label-en="Theme" title="Tema">
         <span data-lang="id">Tema</span><span data-lang="en">Theme</span>
       </button>
+      <span class="persona-badge mono" data-persona-badge>{personaLabel[persona].id}</span>
       <button class="text-button" id="persona-toggle" type="button" aria-label="Persona" data-label-id="Persona" data-label-en="Persona" title="Persona">
         <span data-lang="id">Persona</span><span data-lang="en">Persona</span>
       </button>
@@ -100,6 +102,7 @@ const isActive = (href: string) => {
   .desktop-nav a:hover, .desktop-nav a[aria-current='page'] { color: var(--text); border-color: var(--accent); }
 
   .header-actions { display: flex; align-items: center; gap: var(--space-4); }
+  .persona-badge { display: inline-flex; align-items: center; padding: var(--space-1) var(--space-2); border: 1px solid var(--line); color: var(--accent); font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; }
   .text-button { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 40px; padding: 0; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: var(--step--1); font-weight: 600; cursor: pointer; }
   .text-button:hover { color: var(--accent); }
   .index-mark { color: var(--accent); font-size: 1rem; }
@@ -118,5 +121,6 @@ const isActive = (href: string) => {
   .index-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-4); border-block-start: 1px solid var(--line); padding-block-start: var(--space-5); font-size: var(--step--1); }
   .index-socials { display: flex; gap: var(--space-2); }
 
+  @media (max-width: 80rem) { .persona-badge { display: none; } }
   @media (max-width: 60rem) { .desktop-nav, .header-actions .text-button:not(.index-toggle) { display: none; } }
 </style>

@@ -1,4 +1,5 @@
 ---
+import EmptyState from '~/components/EmptyState.astro';
 import { Image } from 'astro:assets';
 import BaseLayout from '~/components/BaseLayout.astro';
 import B from '~/components/B.astro';
@@ -46,6 +47,7 @@ const musicWorks = creativeWorks.filter((work) => work.category === 'musik');
       </Reveal>
 
       <div class="work-grid">
+        {creativeWorks.length === 0 && <EmptyState id="Belum ada karya kreatif." en="No creative works yet." file="src/data/creative.ts" />}
         {creativeWorks.map((work, index) => (
           <div class="project-wrapper" id={work.slug} data-category={work.category}>
             <Reveal as="article" delay={index * 60}>

@@ -1,4 +1,5 @@
 ---
+import EmptyState from '~/components/EmptyState.astro';
 import BaseLayout from '~/components/BaseLayout.astro';
 import B from '~/components/B.astro';
 import Icon from '~/components/Icon.astro';
@@ -39,6 +40,7 @@ import { pillars } from '~/data/creative';
         <h2><B id="Empat pilar kreasi" en="Four creative pillars" /></h2>
       </Reveal>
       <div class="pillar-grid">
+        {pillars.length === 0 && <EmptyState id="Belum ada pilar." en="No pillars yet." file="src/data/creative.ts" />}
         {pillars.map((pillar, index) => (
           <Reveal as="article" class="pillar" delay={index * 70} tabindex={0}>
             <div class="pillar-inner">

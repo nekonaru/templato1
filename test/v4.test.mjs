@@ -45,8 +45,8 @@ test('v4 pages and content collections exist', () => {
 test('studio persona and preferences are wired', () => {
   const types = read('src/types.ts');
   assert.match(types, /studio/);
+  assert.match(read('src/styles/persona-tokens.css'), /data-persona='studio'/);
   const tokens = read('src/styles/tokens.css');
-  assert.match(tokens, /data-persona='studio'/);
   assert.match(tokens, /data-season='morning'/);
   assert.match(tokens, /data-focus='true'/);
   const state = read('src/lib/state.mjs');
