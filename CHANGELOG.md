@@ -1,3 +1,9 @@
+## v5.0.3
+
+### Bug fixes
+
+- **Contact options.** Budget options now translate immediately on load, including when the `astro:page-load` event has already fired before the script runs.
+
 ## v5.0.2
 
 Deep audit and optimisation pass across JavaScript, CSS, content, and runtime.

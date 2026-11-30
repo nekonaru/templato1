@@ -124,6 +124,7 @@ const newsletterEndpoint = import.meta.env.PUBLIC_NEWSLETTER_ENDPOINT || '';
   }
   document.addEventListener('astro:page-load', localizeOptions);
   document.addEventListener('porto:langchange', localizeOptions);
+  localizeOptions();
 </script>
 
 <style>

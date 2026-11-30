@@ -1,3 +1,9 @@
+## v5.0.3
+
+### Perbaikan bug
+
+- **Opsi kontak.** Opsi anggaran kini langsung diterjemahkan saat halaman dimuat, termasuk saat event `astro:page-load` sudah terlebih dahulu berjalan sebelum skrip dieksekusi.
+
 ## v5.0.2
 
 Audit mendalam dan optimasi di JavaScript, CSS, konten, serta runtime.
