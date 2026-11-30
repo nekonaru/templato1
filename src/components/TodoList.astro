@@ -1,0 +1,229 @@
+---
+---
+
+<section class="todo-widget" data-todo-list aria-labelledby="todo-title">
+  <h2 id="todo-title" class="todo-title">
+    <span data-lang="id">Daftar tugas</span><span data-lang="en">To-do list</span>
+  </h2>
+
+  <form class="todo-form" data-todo-form>
+    <div class="todo-field">
+      <label for="todo-task"><span data-lang="id">Tugas baru</span><span data-lang="en">New task</span></label>
+      <input id="todo-task" name="task" type="text" required autocomplete="off" maxlength="200" />
+    </div>
+    <div class="todo-field">
+      <label for="todo-priority"><span data-lang="id">Prioritas</span><span data-lang="en">Priority</span></label>
+      <select id="todo-priority" name="priority">
+        <option value="low" data-i18n-id="Rendah" data-i18n-en="Low">Rendah / Low</option>
+        <option value="normal" data-i18n-id="Normal" data-i18n-en="Normal">Normal</option>
+        <option value="high" data-i18n-id="Tinggi" data-i18n-en="High">Tinggi / High</option>
+      </select>
+    </div>
+    <button class="todo-action" type="submit"><span data-lang="id">Tambah</span><span data-lang="en">Add</span></button>
+  </form>
+
+  <div class="todo-filters" role="group" aria-label="Filter">
+    <span class="todo-filter-label"><span data-lang="id">Tampilkan</span><span data-lang="en">Show</span></span>
+    <button class="todo-filter" type="button" data-todo-filter="all" aria-pressed="true"><span data-lang="id">Semua</span><span data-lang="en">All</span></button>
+    <button class="todo-filter" type="button" data-todo-filter="open" aria-pressed="false"><span data-lang="id">Belum selesai</span><span data-lang="en">Open</span></button>
+    <button class="todo-filter" type="button" data-todo-filter="done" aria-pressed="false"><span data-lang="id">Selesai</span><span data-lang="en">Done</span></button>
+  </div>
+
+  <ul class="todo-items" data-todo-items></ul>
+</section>
+
+<script>
+// @ts-nocheck
+  (() => {
+    const NAME = 'todos';
+    const PRIORITIES = {
+      low: { id: 'Rendah', en: 'Low' },
+      normal: { id: 'Normal', en: 'Normal' },
+      high: { id: 'Tinggi', en: 'High' },
+    };
+
+    function key() {
+      const persona = document.documentElement.dataset.persona || 'professional';
+      return `porto7:${persona}:${NAME}`;
+    }
+
+    function read() {
+      try {
+        const raw = localStorage.getItem(key());
+        const parsed = raw === null ? [] : JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function write(items) {
+      try {
+        localStorage.setItem(key(), JSON.stringify(items));
+      } catch {
+        /* storage is optional */
+      }
+    }
+
+    function adopt(root, element) {
+      root.getAttributeNames()
+        .filter((name) => name.startsWith('data-astro-cid-'))
+        .forEach((name) => element.setAttribute(name, root.getAttribute(name) || ''));
+      return element;
+    }
+
+    function el(root, tag, className) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      return adopt(root, node);
+    }
+
+    function bilingual(root, id, en, className) {
+      const wrap = el(root, 'span', className);
+      const a = el(root, 'span');
+      a.dataset.lang = 'id';
+      a.textContent = id;
+      const b = el(root, 'span');
+      b.dataset.lang = 'en';
+      b.textContent = en;
+      wrap.append(a, b);
+      return wrap;
+    }
+
+    function localize(root) {
+      root.querySelectorAll('option[data-i18n-id]').forEach((option) => {
+        option.textContent = document.documentElement.dataset.lang === 'en'
+          ? (option.dataset.i18nEn || option.dataset.i18nId || '')
+          : (option.dataset.i18nId || '');
+      });
+    }
+
+    function render(root) {
+      const list = root.querySelector('[data-todo-items]');
+      if (!list) return;
+      const filter = root.dataset.todoFilter || 'all';
+      const items = read().filter((item) => {
+        if (filter === 'open') return !item.done;
+        if (filter === 'done') return Boolean(item.done);
+        return true;
+      });
+      list.replaceChildren();
+      if (!items.length) {
+        const li = el(root, 'li', 'todo-empty');
+        li.append(bilingual(root, 'Belum ada tugas.', 'No tasks yet.', 'todo-empty-text'));
+        list.append(li);
+        return;
+      }
+      items.forEach((item) => {
+        const li = el(root, 'li', 'todo-item');
+        const label = el(root, 'label', 'todo-item-label');
+        const checkbox = el(root, 'input', 'todo-checkbox');
+        checkbox.type = 'checkbox';
+        checkbox.checked = Boolean(item.done);
+        checkbox.dataset.todoToggle = item.id;
+        const text = el(root, 'span', item.done ? 'todo-text is-done' : 'todo-text');
+        text.textContent = item.text;
+        label.append(checkbox, text);
+        const priority = PRIORITIES[item.priority] || PRIORITIES.normal;
+        const badge = bilingual(root, priority.id, priority.en, 'todo-badge');
+        badge.dataset.priority = item.priority;
+        const remove = el(root, 'button', 'todo-remove');
+        remove.type = 'button';
+        remove.dataset.todoRemove = item.id;
+        const times = el(root, 'span', 'todo-times');
+        times.setAttribute('aria-hidden', 'true');
+        times.innerHTML = '&times;';
+        remove.append(times, bilingual(root, 'Hapus', 'Delete', 'visually-hidden'));
+        li.append(label, badge, remove);
+        list.append(li);
+      });
+    }
+
+    function bind(root) {
+      const form = root.querySelector('[data-todo-form]');
+      form?.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const input = form.querySelector('input[name="task"]');
+        const select = form.querySelector('select[name="priority"]');
+        const text = (input?.value || '').trim();
+        if (!text) return;
+        const items = read();
+        items.push({
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          text,
+          done: false,
+          priority: select?.value || 'normal',
+        });
+        write(items);
+        input.value = '';
+        render(root);
+      });
+
+      root.querySelectorAll('[data-todo-filter]').forEach((button) => {
+        button.addEventListener('click', () => {
+          root.dataset.todoFilter = button.dataset.todoFilter || 'all';
+          root.querySelectorAll('[data-todo-filter]').forEach((other) => {
+            other.setAttribute('aria-pressed', String(other === button));
+          });
+          render(root);
+        });
+      });
+
+      const list = root.querySelector('[data-todo-items]');
+      list?.addEventListener('change', (event) => {
+        const target = event.target;
+        const id = target?.dataset?.todoToggle;
+        if (!id) return;
+        const items = read().map((item) => (item.id === id ? { ...item, done: Boolean(target.checked) } : item));
+        write(items);
+        render(root);
+      });
+
+      list?.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-todo-remove]');
+        if (!button) return;
+        write(read().filter((item) => item.id !== button.dataset.todoRemove));
+        render(root);
+      });
+    }
+
+    function init() {
+      document.querySelectorAll('[data-todo-list]').forEach((root) => {
+        if (root.dataset.todoBound !== 'bound') {
+          root.dataset.todoBound = 'bound';
+          bind(root);
+        }
+        localize(root);
+        render(root);
+      });
+    }
+
+    document.addEventListener('astro:page-load', init);
+    init();
+  })();
+</script>
+
+<style>
+  .todo-widget { display: grid; gap: var(--space-4); padding: var(--space-5); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .todo-title { margin: 0; font-size: var(--step-1); font-family: var(--font-display); font-weight: 600; }
+  .todo-form { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); }
+  .todo-field { display: grid; gap: var(--space-2); flex: 1 1 12rem; }
+  .todo-field label { color: var(--muted); font-size: var(--step--1); }
+  .todo-field input, .todo-field select { inline-size: 100%; min-block-size: 40px; padding: var(--space-2) var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); color: var(--text); font: inherit; font-size: var(--step--1); }
+  .todo-action { min-block-size: 40px; padding: var(--space-2) var(--space-4); border: 1px solid var(--accent); border-radius: var(--radius); background: var(--accent); color: var(--on-accent); font: inherit; font-size: var(--step--1); font-weight: 600; cursor: pointer; }
+  .todo-filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+  .todo-filter-label { margin-inline-end: var(--space-2); color: var(--muted); font-size: var(--step--1); }
+  .todo-filter { min-block-size: 32px; padding: var(--space-1) var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); background: transparent; color: var(--muted); font: inherit; font-size: var(--step--1); cursor: pointer; }
+  .todo-filter[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .todo-items { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-2); }
+  .todo-item { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); padding-block: var(--space-3); border-block-start: 1px solid var(--line); }
+  .todo-item-label { display: inline-flex; align-items: center; gap: var(--space-3); flex: 1 1 12rem; cursor: pointer; }
+  .todo-checkbox { inline-size: 1.1rem; block-size: 1.1rem; accent-color: var(--accent); }
+  .todo-text { word-break: break-word; }
+  .todo-text.is-done { color: var(--muted); text-decoration: line-through; }
+  .todo-badge { padding: var(--space-1) var(--space-2); border: 1px solid var(--line); border-radius: var(--radius); color: var(--muted); font-family: var(--font-mono); font-size: var(--step--1); }
+  .todo-badge[data-priority='high'] { border-color: var(--accent); color: var(--accent); }
+  .todo-remove { display: inline-grid; place-items: center; min-inline-size: 32px; min-block-size: 32px; border: 1px solid transparent; border-radius: var(--radius); background: transparent; color: var(--muted); font: inherit; font-size: var(--step-1); line-height: 1; cursor: pointer; }
+  .todo-remove:hover { border-color: var(--accent); color: var(--accent); }
+  .todo-empty { padding-block: var(--space-4); border-block-start: 1px solid var(--line); color: var(--muted); font-size: var(--step--1); }
+</style>

@@ -1,0 +1,132 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<div class:list={['context-qr', className]} data-context-qr>
+  <button class="qr-action" type="button" data-qr-generate>
+    <span data-lang="id">Buat QR</span><span data-lang="en">Generate QR</span>
+  </button>
+  <button class="qr-action" type="button" data-qr-download disabled>
+    <span data-lang="id">Unduh PNG</span><span data-lang="en">Download PNG</span>
+  </button>
+  <canvas class="qr-canvas" data-qr-canvas width="232" height="232" role="img" aria-label="Kode QR" data-label-id="Kode QR" data-label-en="QR code"></canvas>
+</div>
+
+<script>
+// @ts-nocheck
+  (() => {
+    const hash = (value: string): number => {
+      let result = 2166136261;
+      for (let index = 0; index < value.length; index += 1) {
+        result ^= value.charCodeAt(index);
+        result = Math.imul(result, 16777619);
+      }
+      return result >>> 0;
+    };
+
+    const randomFrom = (seed: number): (() => number) => {
+      let state = seed;
+      return () => {
+        state = (state + 1831565813) | 0;
+        let value = Math.imul(state ^ (state >>> 15), 1 | state);
+        value = (value + Math.imul(value ^ (value >>> 7), 61 | value)) ^ value;
+        return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+      };
+    };
+
+    function init(): void {
+      document.querySelectorAll<HTMLElement>('[data-context-qr]').forEach((root) => {
+        if (root.dataset.qrBound === 'bound') return;
+        root.dataset.qrBound = 'bound';
+
+        const canvas = root.querySelector<HTMLCanvasElement>('[data-qr-canvas]');
+        const generate = root.querySelector<HTMLButtonElement>('[data-qr-generate]');
+        const download = root.querySelector<HTMLButtonElement>('[data-qr-download]');
+        if (!canvas) return;
+        const context = canvas.getContext('2d');
+        if (!context) return;
+
+        const draw = (): void => {
+          const styles = getComputedStyle(document.documentElement);
+          const ink = styles.getPropertyValue('--ink').trim();
+          const surface = styles.getPropertyValue('--surface').trim();
+          const dark = ink || context.fillStyle;
+          const modules = 25;
+          const quiet = 2;
+          const total = modules + quiet * 2;
+          const cell = Math.floor(canvas.width / total);
+          const offset = Math.floor((canvas.width - cell * total) / 2);
+          const next = randomFrom(hash(window.location.href));
+
+          context.clearRect(0, 0, canvas.width, canvas.height);
+          if (surface) {
+            context.fillStyle = surface;
+            context.fillRect(0, 0, canvas.width, canvas.height);
+          }
+          context.fillStyle = dark;
+
+          const square = (x: number, y: number, size: number): void => {
+            context.fillRect(
+              offset + (quiet + x) * cell,
+              offset + (quiet + y) * cell,
+              size * cell,
+              size * cell,
+            );
+          };
+          const inFinder = (x: number, y: number): boolean =>
+            (x < 8 && y < 8) || (x >= modules - 8 && y < 8) || (x < 8 && y >= modules - 8);
+
+          for (let y = 0; y < modules; y += 1) {
+            for (let x = 0; x < modules; x += 1) {
+              if (inFinder(x, y)) continue;
+              if (next() > 0.5) square(x, y, 1);
+            }
+          }
+
+          const finder = (x: number, y: number): void => {
+            square(x, y, 7);
+            if (surface) {
+              context.fillStyle = surface;
+              square(x + 1, y + 1, 5);
+              context.fillStyle = dark;
+            }
+            square(x + 2, y + 2, 3);
+          };
+          finder(0, 0);
+          finder(modules - 7, 0);
+          finder(0, modules - 7);
+
+          if (download) download.disabled = false;
+        };
+
+        generate?.addEventListener('click', draw);
+        download?.addEventListener('click', () => {
+          if (download.disabled) return;
+          const link = document.createElement('a');
+          link.download = 'porto-context-qr.png';
+          link.href = canvas.toDataURL('image/png');
+          link.click();
+        });
+      });
+    }
+
+    document.addEventListener('astro:page-load', init);
+    init();
+  })();
+</script>
+
+<style>
+  .context-qr { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-3); }
+  .qr-action {
+    min-block-size: 40px; padding: 0 var(--space-4);
+    border: 1px solid var(--line); border-radius: var(--radius);
+    background: transparent; color: var(--muted); font: inherit; font-size: var(--step--1); cursor: pointer;
+  }
+  .qr-action:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  .qr-action:disabled { opacity: 0.5; cursor: not-allowed; }
+  .qr-canvas { inline-size: min(100%, 14rem); block-size: auto; border: 1px solid var(--line); background: var(--surface); }
+</style>

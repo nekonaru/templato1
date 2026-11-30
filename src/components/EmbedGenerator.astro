@@ -1,0 +1,110 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+const segments = Astro.url.pathname.split('/').filter(Boolean);
+const slug = segments.length ? segments[segments.length - 1] : 'home';
+const fallbackTitle = slug.replace(/-/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase());
+const snippet = `<iframe src="${Astro.url.href}" title='${fallbackTitle.replace(/'/g, '')}' width="100%" height="480" loading="lazy"></iframe>`;
+---
+
+<div class:list={['embed-generator', className]} data-embed-generator>
+  <label for="embed-snippet">
+    <span data-lang="id">Kode sematan</span><span data-lang="en">Embed code</span>
+  </label>
+  <textarea id="embed-snippet" data-embed-snippet readonly rows="3">{snippet}</textarea>
+  <button class="embed-copy" type="button" data-embed-copy>
+    <span data-lang="id">Salin</span><span data-lang="en">Copy</span>
+  </button>
+  <span class="embed-status" data-embed-status aria-live="polite"></span>
+</div>
+
+<script>
+// @ts-nocheck
+  (() => {
+    const copyText = (value: string): Promise<void> => {
+      if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(value);
+      return new Promise((resolve, reject) => {
+        const area = document.createElement('textarea');
+        area.value = value;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        let copied = false;
+        try {
+          copied = document.execCommand('copy');
+        } catch {
+          copied = false;
+        }
+        area.remove();
+        if (copied) resolve();
+        else reject(new Error('Clipboard unavailable'));
+      });
+    };
+
+    function init(): void {
+      document.querySelectorAll<HTMLElement>('[data-embed-generator]').forEach((root) => {
+        if (root.dataset.embedBound === 'bound') return;
+        root.dataset.embedBound = 'bound';
+
+        const field = root.querySelector<HTMLTextAreaElement>('[data-embed-snippet]');
+        const button = root.querySelector<HTMLButtonElement>('[data-embed-copy]');
+        const status = root.querySelector<HTMLElement>('[data-embed-status]');
+        let timer = 0;
+
+        const pick = (id: string, en: string): string =>
+          document.documentElement.dataset.lang === 'en' ? en : id;
+        const flash = (message: string): void => {
+          if (!status) return;
+          status.textContent = message;
+          window.clearTimeout(timer);
+          timer = window.setTimeout(() => {
+            status.textContent = '';
+          }, 2400);
+        };
+
+        const refresh = (): void => {
+          if (!field) return;
+          const title = (document.title || 'Portfolio').replace(/'/g, '');
+          field.value = `<iframe src="${window.location.href}" title='${title}' width="100%" height="480" loading="lazy"></iframe>`;
+        };
+
+        refresh();
+        button?.addEventListener('click', async () => {
+          if (!field) return;
+          try {
+            await copyText(field.value);
+            flash(pick('Tersalin', 'Copied'));
+          } catch {
+            flash(pick('Gagal menyalin', 'Copy failed'));
+          }
+        });
+      });
+    }
+
+    document.addEventListener('astro:page-load', init);
+    init();
+  })();
+</script>
+
+<style>
+  .embed-generator { display: grid; gap: var(--space-3); justify-items: start; }
+  label { font-size: var(--step--1); font-weight: 600; }
+  textarea {
+    inline-size: 100%; padding: var(--space-3);
+    border: 1px solid var(--line); border-radius: var(--radius);
+    background: var(--surface); color: var(--text);
+    font-family: var(--font-mono); font-size: var(--step--1); resize: vertical;
+  }
+  .embed-copy {
+    min-block-size: 40px; padding: 0 var(--space-4);
+    border: 1px solid var(--line); border-radius: var(--radius);
+    background: transparent; color: var(--muted); font: inherit; font-size: var(--step--1); cursor: pointer;
+  }
+  .embed-copy:hover { border-color: var(--accent); color: var(--accent); }
+  .embed-status { font-size: var(--step--1); color: var(--muted); }
+</style>

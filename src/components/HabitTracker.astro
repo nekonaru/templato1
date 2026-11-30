@@ -1,0 +1,228 @@
+---
+---
+
+<section class="habit-widget" data-habit-tracker aria-labelledby="habit-title">
+  <h2 id="habit-title" class="habit-title">
+    <span data-lang="id">Pelacak kebiasaan</span><span data-lang="en">Habit tracker</span>
+  </h2>
+  <p class="habit-hint">
+    <span data-lang="id">Tujuh hari terakhir, dari yang terlama sampai hari ini.</span>
+    <span data-lang="en">The last seven days, from oldest to today.</span>
+  </p>
+
+  <form class="habit-form" data-habit-form>
+    <div class="habit-field">
+      <label for="habit-name"><span data-lang="id">Kebiasaan baru</span><span data-lang="en">New habit</span></label>
+      <input id="habit-name" name="habit" type="text" required autocomplete="off" maxlength="80" />
+    </div>
+    <button class="habit-action" type="submit"><span data-lang="id">Tambah</span><span data-lang="en">Add</span></button>
+  </form>
+
+  <ul class="habit-items" data-habit-items></ul>
+</section>
+
+<script>
+// @ts-nocheck
+  (() => {
+    const NAME = 'habits';
+    const DAY_COUNT = 7;
+
+    function key() {
+      const persona = document.documentElement.dataset.persona || 'professional';
+      return `porto7:${persona}:${NAME}`;
+    }
+
+    function read() {
+      try {
+        const raw = localStorage.getItem(key());
+        const parsed = raw === null ? [] : JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function write(items) {
+      try {
+        localStorage.setItem(key(), JSON.stringify(items));
+      } catch {
+        /* storage is optional */
+      }
+    }
+
+    function dateAt(offset) {
+      const date = new Date();
+      date.setHours(12, 0, 0, 0);
+      date.setDate(date.getDate() - offset);
+      return date;
+    }
+
+    function dayKey(offset) {
+      const date = dateAt(offset);
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${date.getFullYear()}-${month}-${day}`;
+    }
+
+    function streak(marks) {
+      let count = 0;
+      for (let offset = 0; offset < 366; offset += 1) {
+        if (marks[dayKey(offset)]) count += 1;
+        else break;
+      }
+      return count;
+    }
+
+    function adopt(root, element) {
+      root.getAttributeNames()
+        .filter((name) => name.startsWith('data-astro-cid-'))
+        .forEach((name) => element.setAttribute(name, root.getAttribute(name) || ''));
+      return element;
+    }
+
+    function el(root, tag, className) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      return adopt(root, node);
+    }
+
+    function bilingual(root, id, en, className) {
+      const wrap = el(root, 'span', className);
+      const a = el(root, 'span');
+      a.dataset.lang = 'id';
+      a.textContent = id;
+      const b = el(root, 'span');
+      b.dataset.lang = 'en';
+      b.textContent = en;
+      wrap.append(a, b);
+      return wrap;
+    }
+
+    function render(root) {
+      const list = root.querySelector('[data-habit-items]');
+      if (!list) return;
+      const items = read();
+      list.replaceChildren();
+      if (!items.length) {
+        const li = el(root, 'li', 'habit-empty');
+        li.append(bilingual(root, 'Belum ada kebiasaan.', 'No habits yet.', 'habit-empty-text'));
+        list.append(li);
+        return;
+      }
+      items.forEach((habit) => {
+        const marks = habit.marks && typeof habit.marks === 'object' ? habit.marks : {};
+        const li = el(root, 'li', 'habit-item');
+
+        const name = el(root, 'span', 'habit-name');
+        name.textContent = habit.name;
+
+        const days = el(root, 'div', 'habit-days');
+        for (let offset = DAY_COUNT - 1; offset >= 0; offset -= 1) {
+          const cell = el(root, 'label', 'habit-day');
+          const checkbox = el(root, 'input', 'habit-checkbox');
+          checkbox.type = 'checkbox';
+          checkbox.checked = Boolean(marks[dayKey(offset)]);
+          checkbox.dataset.habitMark = habit.id;
+          checkbox.dataset.habitOffset = String(offset);
+          const prefix = bilingual(root, 'Hari ', 'Day ', 'visually-hidden');
+          const number = el(root, 'span', 'habit-day-number');
+          number.setAttribute('aria-hidden', 'true');
+          number.textContent = String(dateAt(offset).getDate());
+          cell.append(checkbox, prefix, number);
+          days.append(cell);
+        }
+
+        const count = streak(marks);
+        const total = el(root, 'span', 'habit-streak');
+        const value = el(root, 'strong', 'habit-streak-value');
+        value.textContent = String(count);
+        total.append(value, ' ', bilingual(root, 'hari beruntun', 'day streak', 'habit-streak-label'));
+
+        const remove = el(root, 'button', 'habit-remove');
+        remove.type = 'button';
+        remove.dataset.habitRemove = habit.id;
+        const times = el(root, 'span', 'habit-times');
+        times.setAttribute('aria-hidden', 'true');
+        times.innerHTML = '&times;';
+        remove.append(times, bilingual(root, 'Hapus kebiasaan', 'Delete habit', 'visually-hidden'));
+
+        li.append(name, days, total, remove);
+        list.append(li);
+      });
+    }
+
+    function bind(root) {
+      const form = root.querySelector('[data-habit-form]');
+      form?.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const input = form.querySelector('input[name="habit"]');
+        const name = (input?.value || '').trim();
+        if (!name) return;
+        const items = read();
+        items.push({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, name, marks: {} });
+        write(items);
+        input.value = '';
+        render(root);
+      });
+
+      const list = root.querySelector('[data-habit-items]');
+      list?.addEventListener('change', (event) => {
+        const target = event.target;
+        const id = target?.dataset?.habitMark;
+        if (!id) return;
+        const mark = dayKey(Number(target.dataset.habitOffset || 0));
+        const items = read().map((habit) => {
+          if (habit.id !== id) return habit;
+          const marks = habit.marks && typeof habit.marks === 'object' ? { ...habit.marks } : {};
+          if (target.checked) marks[mark] = true;
+          else delete marks[mark];
+          return { ...habit, marks };
+        });
+        write(items);
+        render(root);
+      });
+
+      list?.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-habit-remove]');
+        if (!button) return;
+        write(read().filter((habit) => habit.id !== button.dataset.habitRemove));
+        render(root);
+      });
+    }
+
+    function init() {
+      document.querySelectorAll('[data-habit-tracker]').forEach((root) => {
+        if (root.dataset.habitBound !== 'bound') {
+          root.dataset.habitBound = 'bound';
+          bind(root);
+        }
+        render(root);
+      });
+    }
+
+    document.addEventListener('astro:page-load', init);
+    init();
+  })();
+</script>
+
+<style>
+  .habit-widget { display: grid; gap: var(--space-4); padding: var(--space-5); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .habit-title { margin: 0; font-size: var(--step-1); font-family: var(--font-display); font-weight: 600; }
+  .habit-hint { margin: 0; color: var(--muted); font-size: var(--step--1); }
+  .habit-form { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); }
+  .habit-field { display: grid; gap: var(--space-2); flex: 1 1 12rem; }
+  .habit-field label { color: var(--muted); font-size: var(--step--1); }
+  .habit-field input { inline-size: 100%; min-block-size: 40px; padding: var(--space-2) var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); color: var(--text); font: inherit; font-size: var(--step--1); }
+  .habit-action { min-block-size: 40px; padding: var(--space-2) var(--space-4); border: 1px solid var(--accent); border-radius: var(--radius); background: var(--accent); color: var(--on-accent); font: inherit; font-size: var(--step--1); font-weight: 600; cursor: pointer; }
+  .habit-items { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-3); }
+  .habit-item { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); padding-block: var(--space-3); border-block-start: 1px solid var(--line); }
+  .habit-name { flex: 1 1 8rem; word-break: break-word; font-weight: 600; }
+  .habit-days { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .habit-day { display: grid; justify-items: center; gap: var(--space-1); color: var(--muted); font-family: var(--font-mono); font-size: var(--step--1); cursor: pointer; }
+  .habit-checkbox { inline-size: 1.05rem; block-size: 1.05rem; accent-color: var(--accent); }
+  .habit-streak { color: var(--muted); font-size: var(--step--1); }
+  .habit-streak-value { color: var(--accent); font-size: var(--step-0); }
+  .habit-remove { display: inline-grid; place-items: center; min-inline-size: 32px; min-block-size: 32px; border: 1px solid transparent; border-radius: var(--radius); background: transparent; color: var(--muted); font: inherit; font-size: var(--step-1); line-height: 1; cursor: pointer; }
+  .habit-remove:hover { border-color: var(--accent); color: var(--accent); }
+  .habit-empty { padding-block: var(--space-4); border-block-start: 1px solid var(--line); color: var(--muted); font-size: var(--step--1); }
+</style>

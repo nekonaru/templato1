@@ -1,0 +1,18 @@
+---
+const base = import.meta.env.BASE_URL;
+const basePath = base.endsWith('/') ? base : `${base}/`;
+const pathname = Astro.url.pathname;
+const rest = pathname.startsWith(basePath)
+  ? pathname.slice(basePath.length)
+  : pathname.replace(/^\/+/, '');
+
+const isEn = rest === 'en' || rest.startsWith('en/');
+const idRest = isEn ? rest.replace(/^en\/?/, '') : rest;
+const enRest = isEn ? rest : `en/${rest}`;
+const site = Astro.site ?? Astro.url;
+const idHref = new URL(`${basePath}${idRest}`, site).href;
+const enHref = new URL(`${basePath}${enRest}`, site).href;
+---
+
+<link rel="alternate" hreflang="id" href={idHref} />
+<link rel="alternate" hreflang="en" href={enHref} />

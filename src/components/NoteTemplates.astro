@@ -1,0 +1,81 @@
+---
+---
+
+<section class="templates-widget" data-note-templates aria-labelledby="templates-title">
+  <h2 id="templates-title" class="templates-title">
+    <span data-lang="id">Templat catatan</span><span data-lang="en">Note templates</span>
+  </h2>
+  <p class="templates-hint">
+    <span data-lang="id">Isi ruang catatan dengan kerangka yang siap pakai.</span>
+    <span data-lang="en">Fill the scratchpad with a ready-made outline.</span>
+  </p>
+
+  <div class="templates-actions" role="group" aria-label="Templates">
+    <button class="templates-button" type="button" data-note-template="meeting">
+      <span data-lang="id">Rapat</span><span data-lang="en">Meeting</span>
+    </button>
+    <button class="templates-button" type="button" data-note-template="idea">
+      <span data-lang="id">Ide</span><span data-lang="en">Idea</span>
+    </button>
+    <button class="templates-button" type="button" data-note-template="journal">
+      <span data-lang="id">Jurnal</span><span data-lang="en">Journal</span>
+    </button>
+  </div>
+</section>
+
+<script>
+// @ts-nocheck
+  (() => {
+    const TEMPLATES = {
+      meeting: {
+        id: 'Rapat\n\nTanggal:\nHadir:\nAgenda:\nKeputusan:\nTindak lanjut:\n',
+        en: 'Meeting\n\nDate:\nAttendees:\nAgenda:\nDecisions:\nNext steps:\n',
+      },
+      idea: {
+        id: 'Ide\n\nJudul:\nMasalah:\nGagasan:\nLangkah berikutnya:\n',
+        en: 'Idea\n\nTitle:\nProblem:\nConcept:\nNext steps:\n',
+      },
+      journal: {
+        id: 'Jurnal\n\nTanggal:\nApa yang terjadi:\nApa yang saya pelajari:\nBesok:\n',
+        en: 'Journal\n\nDate:\nWhat happened:\nWhat I learned:\nTomorrow:\n',
+      },
+    };
+
+    function fill(kind) {
+      const target = document.getElementById('workspace-note');
+      const template = TEMPLATES[kind];
+      if (!target || !template) return;
+      const lang = document.documentElement.dataset.lang === 'en' ? 'en' : 'id';
+      target.value = template[lang];
+      target.dispatchEvent(new Event('input', { bubbles: true }));
+      target.focus();
+    }
+
+    function bind(root) {
+      root.querySelectorAll('[data-note-template]').forEach((button) => {
+        button.addEventListener('click', () => fill(button.dataset.noteTemplate || ''));
+      });
+    }
+
+    function init() {
+      document.querySelectorAll('[data-note-templates]').forEach((root) => {
+        if (root.dataset.noteTemplatesBound !== 'bound') {
+          root.dataset.noteTemplatesBound = 'bound';
+          bind(root);
+        }
+      });
+    }
+
+    document.addEventListener('astro:page-load', init);
+    init();
+  })();
+</script>
+
+<style>
+  .templates-widget { display: grid; gap: var(--space-4); padding: var(--space-5); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .templates-title { margin: 0; font-size: var(--step-1); font-family: var(--font-display); font-weight: 600; }
+  .templates-hint { margin: 0; color: var(--muted); font-size: var(--step--1); }
+  .templates-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .templates-button { min-block-size: 40px; padding: var(--space-2) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); color: var(--text); font: inherit; font-size: var(--step--1); font-weight: 600; cursor: pointer; }
+  .templates-button:hover { border-color: var(--accent); color: var(--accent); }
+</style>

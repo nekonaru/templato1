@@ -1,0 +1,39 @@
+---
+interface Props {
+  before: string;
+  after: string;
+  beforeLabel?: string;
+  afterLabel?: string;
+}
+
+const { before, after, beforeLabel = 'Before', afterLabel = 'After' } = Astro.props;
+---
+
+<div class="compare" data-compare>
+  <img class="compare-base" src={after} alt={afterLabel} loading="lazy" />
+  <div class="compare-overlay" data-compare-overlay>
+    <img src={before} alt={beforeLabel} loading="lazy" />
+  </div>
+  <input class="compare-range" type="range" min="0" max="100" value="50" aria-label="Compare images" data-compare-range />
+</div>
+
+<script>
+// @ts-nocheck
+  document.querySelectorAll<HTMLElement>('[data-compare]').forEach((root) => {
+    if (root.dataset.bound === 'true') return;
+    root.dataset.bound = 'true';
+    const range = root.querySelector<HTMLInputElement>('[data-compare-range]');
+    const overlay = root.querySelector<HTMLElement>('[data-compare-overlay]');
+    range?.addEventListener('input', () => {
+      if (overlay) overlay.style.clipPath = `inset(0 ${100 - Number(range.value)}% 0 0)`;
+    });
+  });
+</script>
+
+<style>
+  .compare { position: relative; overflow: hidden; border: 1px solid var(--line); }
+  .compare img { display: block; inline-size: 100%; block-size: auto; }
+  .compare-overlay { position: absolute; inset: 0; clip-path: inset(0 50% 0 0); }
+  .compare-overlay img { block-size: 100%; object-fit: cover; }
+  .compare-range { position: absolute; inset-block-end: var(--space-3); inset-inline: var(--space-3); inline-size: calc(100% - var(--space-6)); accent-color: var(--accent); }
+</style>

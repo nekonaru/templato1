@@ -1,6 +1,7 @@
 ---
 const groups = [
   { key: 'theme', label: 'Theme', values: ['light', 'dark', 'sepia', 'midnight', 'contrast'] },
+  { key: 'fontPair', label: 'Font pair', values: ['default', 'editorial', 'grotesk', 'system', 'mono'] },
   { key: 'lang', label: 'Language', values: ['id', 'en'] },
   { key: 'season', label: 'Season', values: ['auto', 'morning', 'day', 'sunset', 'night'] },
   { key: 'font', label: 'Text size', values: ['small', 'normal', 'large'] },
@@ -28,6 +29,15 @@ const groups = [
         </div>
       </fieldset>
     ))}
+    <fieldset data-preference-group>
+      <legend class="mono">Accent</legend>
+      <input id="accent-picker" type="color" value="#b4472a" aria-label="Accent color" />
+      <button id="accent-reset" class="chip" type="button">Reset</button>
+    </fieldset>
+    <fieldset data-preference-group>
+      <legend class="mono">Reading</legend>
+      <button class="chip" type="button" id="reading-toggle" aria-pressed="false">Toggle reading mode</button>
+    </fieldset>
     <fieldset data-preference-group>
       <legend class="mono">Focus</legend>
       <button class="chip" type="button" id="focus-toggle" aria-pressed="false">Toggle focus mode</button>

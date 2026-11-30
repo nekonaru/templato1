@@ -1,0 +1,86 @@
+<script>
+// @ts-nocheck
+  (() => {
+    const copyText = (value: string): Promise<void> => {
+      if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(value);
+      return new Promise((resolve, reject) => {
+        const area = document.createElement('textarea');
+        area.value = value;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        let copied = false;
+        try {
+          copied = document.execCommand('copy');
+        } catch {
+          copied = false;
+        }
+        area.remove();
+        if (copied) resolve();
+        else reject(new Error('Clipboard unavailable'));
+      });
+    };
+
+    const setLabel = (button: HTMLButtonElement, id: string, en: string): void => {
+      button.innerHTML = `<span data-lang="id">${id}</span><span data-lang="en">${en}</span>`;
+    };
+
+    function init(): void {
+      document.querySelectorAll<HTMLPreElement>('pre').forEach((pre) => {
+        if (pre.dataset.codeCopy === 'bound') return;
+        if (!pre.querySelector('code')) return;
+        pre.dataset.codeCopy = 'bound';
+        pre.classList.add('code-copy-host');
+
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'code-copy-button';
+        setLabel(button, 'Salin', 'Copy');
+
+        let timer = 0;
+        button.addEventListener('click', async () => {
+          const code = pre.querySelector('code');
+          const value = code?.textContent ?? '';
+          try {
+            await copyText(value);
+            setLabel(button, 'Tersalin', 'Copied');
+          } catch {
+            setLabel(button, 'Gagal', 'Failed');
+          }
+          window.clearTimeout(timer);
+          timer = window.setTimeout(() => setLabel(button, 'Salin', 'Copy'), 2000);
+        });
+
+        pre.appendChild(button);
+      });
+    }
+
+    document.addEventListener('astro:page-load', init);
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init, { once: true });
+    } else {
+      init();
+    }
+  })();
+</script>
+
+<style is:global>
+  pre.code-copy-host { position: relative; }
+  .code-copy-button {
+    position: absolute;
+    inset-block-start: var(--space-2);
+    inset-inline-end: var(--space-2);
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    line-height: 1.2;
+    cursor: pointer;
+  }
+  .code-copy-button:hover { border-color: var(--accent); color: var(--accent); }
+</style>

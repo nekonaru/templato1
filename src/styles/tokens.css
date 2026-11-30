@@ -123,6 +123,11 @@
   html[data-theme='dark'][data-season='sunset'] { --accent: #ffa3b2; }
   html[data-theme='dark'][data-season='night'] { --accent: #a9c2e8; }
 
+  html[data-font-pair='editorial'] { --font-body: 'Instrument Serif', Georgia, serif; --font-display: 'Instrument Serif', Georgia, serif; }
+  html[data-font-pair='grotesk'] { --font-body: 'Plus Jakarta Sans Variable', sans-serif; --font-display: 'Space Grotesk Variable', sans-serif; }
+  html[data-font-pair='system'] { --font-body: system-ui, sans-serif; --font-display: system-ui, sans-serif; }
+  html[data-font-pair='mono'] { --font-body: ui-monospace, monospace; --font-display: ui-monospace, monospace; }
+
   html[data-font-scale='large'] { --step-0: clamp(1.125rem, 1.05rem + 0.35vw, 1.35rem); }
   html[data-font-scale='small'] { --step-0: clamp(0.95rem, 0.92rem + 0.2vw, 1.05rem); }
   html[data-motion='reduced'] { --motion-factor: 0; --dur: 1ms; --dur-slow: 1ms; --stagger: 0ms; }

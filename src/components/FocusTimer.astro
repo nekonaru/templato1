@@ -1,0 +1,185 @@
+---
+---
+
+<section class="focus-widget" data-focus-timer aria-labelledby="focus-title">
+  <h2 id="focus-title" class="focus-title">
+    <span data-lang="id">Pengatur waktu fokus</span><span data-lang="en">Focus timer</span>
+  </h2>
+
+  <div class="focus-presets" role="group" aria-label="Preset">
+    <button class="focus-preset" type="button" data-focus-preset="25" aria-pressed="true">
+      25 <span data-lang="id">menit</span><span data-lang="en">min</span>
+    </button>
+    <button class="focus-preset" type="button" data-focus-preset="5" aria-pressed="false">
+      5 <span data-lang="id">menit</span><span data-lang="en">min</span>
+    </button>
+  </div>
+
+  <p class="focus-display" data-focus-display role="timer">25:00</p>
+
+  <div class="focus-controls">
+    <button class="focus-control" type="button" data-focus-start><span data-lang="id">Mulai</span><span data-lang="en">Start</span></button>
+    <button class="focus-control" type="button" data-focus-pause><span data-lang="id">Jeda</span><span data-lang="en">Pause</span></button>
+    <button class="focus-control" type="button" data-focus-reset><span data-lang="id">Atur ulang</span><span data-lang="en">Reset</span></button>
+  </div>
+
+  <p class="focus-count">
+    <strong data-focus-count>0</strong>
+    <span data-lang="id">sesi selesai</span><span data-lang="en">sessions completed</span>
+  </p>
+</section>
+
+<script>
+// @ts-nocheck
+  (() => {
+    const NAME = 'focusSessions';
+
+    function key() {
+      const persona = document.documentElement.dataset.persona || 'professional';
+      return `porto7:${persona}:${NAME}`;
+    }
+
+    function read() {
+      try {
+        const raw = localStorage.getItem(key());
+        const value = raw === null ? 0 : Number(JSON.parse(raw));
+        return Number.isFinite(value) && value >= 0 ? value : 0;
+      } catch {
+        return 0;
+      }
+    }
+
+    function write(value) {
+      try {
+        localStorage.setItem(key(), JSON.stringify(value));
+      } catch {
+        /* storage is optional */
+      }
+    }
+
+    function format(seconds) {
+      const minutes = Math.floor(seconds / 60);
+      const rest = seconds % 60;
+      return `${String(minutes).padStart(2, '0')}:${String(rest).padStart(2, '0')}`;
+    }
+
+    function bind(root) {
+      const display = root.querySelector('[data-focus-display]');
+      const count = root.querySelector('[data-focus-count]');
+      const start = root.querySelector('[data-focus-start]');
+      const pause = root.querySelector('[data-focus-pause]');
+      const reset = root.querySelector('[data-focus-reset]');
+      const presets = root.querySelectorAll('[data-focus-preset]');
+
+      let total = 25 * 60;
+      let remaining = total;
+      let running = false;
+      let interval = 0;
+
+      function show() {
+        if (display) display.textContent = format(remaining);
+      }
+
+      function showCount() {
+        if (count) count.textContent = String(read());
+      }
+
+      function sync() {
+        if (start) start.disabled = running;
+        if (pause) pause.disabled = !running;
+      }
+
+      function syncPresets(minutes) {
+        presets.forEach((button) => {
+          button.setAttribute('aria-pressed', String(Number(button.dataset.focusPreset) === minutes));
+        });
+      }
+
+      function stop() {
+        window.clearInterval(interval);
+        running = false;
+        sync();
+      }
+
+      function complete() {
+        write(read() + 1);
+        showCount();
+        stop();
+      }
+
+      function startTimer() {
+        if (running || remaining <= 0) return;
+        running = true;
+        sync();
+        interval = window.setInterval(() => {
+          remaining -= 1;
+          if (remaining <= 0) {
+            remaining = 0;
+            show();
+            complete();
+            return;
+          }
+          show();
+        }, 1000);
+      }
+
+      function setPreset(minutes) {
+        stop();
+        total = minutes * 60;
+        remaining = total;
+        show();
+        syncPresets(minutes);
+      }
+
+      presets.forEach((button) => {
+        button.addEventListener('click', () => setPreset(Number(button.dataset.focusPreset || 25)));
+      });
+      start?.addEventListener('click', startTimer);
+      pause?.addEventListener('click', () => { if (running) stop(); });
+      reset?.addEventListener('click', () => {
+        stop();
+        remaining = total;
+        show();
+      });
+
+      root.focusRefresh = () => {
+        showCount();
+        show();
+        sync();
+      };
+
+      show();
+      showCount();
+      sync();
+      syncPresets(25);
+    }
+
+    function init() {
+      document.querySelectorAll('[data-focus-timer]').forEach((root) => {
+        if (root.dataset.focusBound !== 'bound') {
+          root.dataset.focusBound = 'bound';
+          bind(root);
+        }
+        root.focusRefresh?.();
+      });
+    }
+
+    document.addEventListener('astro:page-load', init);
+    init();
+  })();
+</script>
+
+<style>
+  .focus-widget { display: grid; gap: var(--space-4); justify-items: start; padding: var(--space-5); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .focus-title { margin: 0; font-size: var(--step-1); font-family: var(--font-display); font-weight: 600; }
+  .focus-presets { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .focus-preset { min-block-size: 32px; padding: var(--space-1) var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); background: transparent; color: var(--muted); font: inherit; font-size: var(--step--1); cursor: pointer; }
+  .focus-preset[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .focus-display { margin: 0; font-family: var(--font-mono); font-size: var(--step-4); font-variant-numeric: tabular-nums; line-height: 1; color: var(--text); }
+  .focus-controls { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .focus-control { min-block-size: 40px; padding: var(--space-2) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); color: var(--text); font: inherit; font-size: var(--step--1); font-weight: 600; cursor: pointer; }
+  .focus-control:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  .focus-control:disabled { opacity: 0.5; cursor: not-allowed; }
+  .focus-count { margin: 0; color: var(--muted); font-size: var(--step--1); }
+  .focus-count strong { color: var(--accent); font-size: var(--step-0); }
+</style>

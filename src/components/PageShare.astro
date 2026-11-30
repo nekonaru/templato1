@@ -1,0 +1,103 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<div class:list={['page-share', className]} data-page-share>
+  <button class="share-action" type="button" data-share-native>
+    <span data-lang="id">Bagikan</span><span data-lang="en">Share</span>
+  </button>
+  <button class="share-action" type="button" data-share-copy>
+    <span data-lang="id">Salin tautan</span><span data-lang="en">Copy link</span>
+  </button>
+  <span class="share-status" data-share-status aria-live="polite"></span>
+</div>
+
+<script>
+// @ts-nocheck
+  (() => {
+    const copyText = (value: string): Promise<void> => {
+      if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(value);
+      return new Promise((resolve, reject) => {
+        const area = document.createElement('textarea');
+        area.value = value;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        let copied = false;
+        try {
+          copied = document.execCommand('copy');
+        } catch {
+          copied = false;
+        }
+        area.remove();
+        if (copied) resolve();
+        else reject(new Error('Clipboard unavailable'));
+      });
+    };
+
+    function init(): void {
+      document.querySelectorAll<HTMLElement>('[data-page-share]').forEach((root) => {
+        if (root.dataset.shareBound === 'bound') return;
+        root.dataset.shareBound = 'bound';
+
+        const native = root.querySelector<HTMLButtonElement>('[data-share-native]');
+        const copy = root.querySelector<HTMLButtonElement>('[data-share-copy]');
+        const status = root.querySelector<HTMLElement>('[data-share-status]');
+        let timer = 0;
+
+        const pick = (id: string, en: string): string =>
+          document.documentElement.dataset.lang === 'en' ? en : id;
+        const flash = (message: string): void => {
+          if (!status) return;
+          status.textContent = message;
+          window.clearTimeout(timer);
+          timer = window.setTimeout(() => {
+            status.textContent = '';
+          }, 2400);
+        };
+        const copyLink = async (): Promise<void> => {
+          try {
+            await copyText(window.location.href);
+            flash(pick('Tautan tersalin', 'Link copied'));
+          } catch {
+            flash(pick('Tautan tidak tersalin', 'Link not copied'));
+          }
+        };
+
+        native?.addEventListener('click', async () => {
+          if (navigator.share) {
+            try {
+              await navigator.share({ title: document.title, url: window.location.href });
+              return;
+            } catch {
+              /* share was dismissed or failed, fall back to clipboard */
+            }
+          }
+          await copyLink();
+        });
+        copy?.addEventListener('click', copyLink);
+      });
+    }
+
+    document.addEventListener('astro:page-load', init);
+    init();
+  })();
+</script>
+
+<style>
+  .page-share { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+  .share-action {
+    display: inline-flex; align-items: center; gap: var(--space-2);
+    min-block-size: 40px; padding: 0 var(--space-4);
+    border: 1px solid var(--line); border-radius: var(--radius);
+    background: transparent; color: var(--muted); font: inherit; font-size: var(--step--1); cursor: pointer;
+  }
+  .share-action:hover { border-color: var(--accent); color: var(--accent); }
+  .share-status { font-size: var(--step--1); color: var(--muted); }
+</style>

@@ -1,0 +1,216 @@
+---
+---
+
+<section class="snippet-widget" data-snippet-library aria-labelledby="snippet-title">
+  <h2 id="snippet-title" class="snippet-title">
+    <span data-lang="id">Perpustakaan cuplikan</span><span data-lang="en">Snippet library</span>
+  </h2>
+
+  <form class="snippet-form" data-snippet-form>
+    <div class="snippet-field">
+      <label for="snippet-title-input"><span data-lang="id">Judul</span><span data-lang="en">Title</span></label>
+      <input id="snippet-title-input" name="title" type="text" required autocomplete="off" maxlength="120" />
+    </div>
+    <div class="snippet-field">
+      <label for="snippet-body"><span data-lang="id">Kode</span><span data-lang="en">Code</span></label>
+      <textarea id="snippet-body" name="body" rows="4" required></textarea>
+    </div>
+    <button class="snippet-action" type="submit"><span data-lang="id">Simpan cuplikan</span><span data-lang="en">Save snippet</span></button>
+  </form>
+
+  <p class="snippet-status" data-snippet-status hidden>
+    <span data-lang="id">Tersalin ke papan klip.</span><span data-lang="en">Copied to clipboard.</span>
+  </p>
+
+  <ul class="snippet-items" data-snippet-items></ul>
+</section>
+
+<script>
+// @ts-nocheck
+  (() => {
+    const NAME = 'snippets';
+
+    function key() {
+      const persona = document.documentElement.dataset.persona || 'professional';
+      return `porto7:${persona}:${NAME}`;
+    }
+
+    function read() {
+      try {
+        const raw = localStorage.getItem(key());
+        const parsed = raw === null ? [] : JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function write(items) {
+      try {
+        localStorage.setItem(key(), JSON.stringify(items));
+      } catch {
+        /* storage is optional */
+      }
+    }
+
+    function adopt(root, element) {
+      root.getAttributeNames()
+        .filter((name) => name.startsWith('data-astro-cid-'))
+        .forEach((name) => element.setAttribute(name, root.getAttribute(name) || ''));
+      return element;
+    }
+
+    function el(root, tag, className) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      return adopt(root, node);
+    }
+
+    function bilingual(root, id, en, className) {
+      const wrap = el(root, 'span', className);
+      const a = el(root, 'span');
+      a.dataset.lang = 'id';
+      a.textContent = id;
+      const b = el(root, 'span');
+      b.dataset.lang = 'en';
+      b.textContent = en;
+      wrap.append(a, b);
+      return wrap;
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(text);
+      const helper = document.createElement('textarea');
+      helper.value = text;
+      helper.setAttribute('readonly', '');
+      helper.style.position = 'fixed';
+      helper.style.opacity = '0';
+      document.body.append(helper);
+      helper.select();
+      try {
+        document.execCommand('copy');
+      } catch {
+        /* clipboard is optional */
+      }
+      helper.remove();
+      return Promise.resolve();
+    }
+
+    function render(root) {
+      const list = root.querySelector('[data-snippet-items]');
+      if (!list) return;
+      const items = read();
+      list.replaceChildren();
+      if (!items.length) {
+        const li = el(root, 'li', 'snippet-empty');
+        li.append(bilingual(root, 'Belum ada cuplikan.', 'No snippets yet.', 'snippet-empty-text'));
+        list.append(li);
+        return;
+      }
+      items.forEach((item) => {
+        const li = el(root, 'li', 'snippet-item');
+        const head = el(root, 'div', 'snippet-head');
+        const title = el(root, 'h3', 'snippet-item-title');
+        title.textContent = item.title;
+        const actions = el(root, 'div', 'snippet-actions');
+
+        const copy = el(root, 'button', 'snippet-copy');
+        copy.type = 'button';
+        copy.dataset.snippetCopy = item.id;
+        copy.append(bilingual(root, 'Salin', 'Copy', 'snippet-copy-label'));
+
+        const remove = el(root, 'button', 'snippet-remove');
+        remove.type = 'button';
+        remove.dataset.snippetRemove = item.id;
+        const times = el(root, 'span', 'snippet-times');
+        times.setAttribute('aria-hidden', 'true');
+        times.innerHTML = '&times;';
+        remove.append(times, bilingual(root, 'Hapus cuplikan', 'Delete snippet', 'visually-hidden'));
+
+        actions.append(copy, remove);
+        head.append(title, actions);
+
+        const codeWrap = el(root, 'pre', 'snippet-code');
+        const code = el(root, 'code');
+        code.textContent = item.body;
+        codeWrap.append(code);
+
+        li.append(head, codeWrap);
+        list.append(li);
+      });
+    }
+
+    function bind(root) {
+      const form = root.querySelector('[data-snippet-form]');
+      form?.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const titleInput = form.querySelector('input[name="title"]');
+        const bodyInput = form.querySelector('textarea[name="body"]');
+        const title = (titleInput?.value || '').trim();
+        const body = bodyInput?.value || '';
+        if (!title || !body.trim()) return;
+        const items = read();
+        items.push({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, title, body });
+        write(items);
+        titleInput.value = '';
+        bodyInput.value = '';
+        render(root);
+      });
+
+      const list = root.querySelector('[data-snippet-items]');
+      list?.addEventListener('click', (event) => {
+        const copyButton = event.target.closest('[data-snippet-copy]');
+        if (copyButton) {
+          const item = list.querySelector(`[data-snippet-copy="${copyButton.dataset.snippetCopy}"]`);
+          const code = item?.closest('.snippet-item')?.querySelector('code');
+          const status = root.querySelector('[data-snippet-status]');
+          copyText(code?.textContent || '').then(() => {
+            if (!status) return;
+            status.hidden = false;
+            window.setTimeout(() => { status.hidden = true; }, 2000);
+          });
+          return;
+        }
+        const removeButton = event.target.closest('[data-snippet-remove]');
+        if (!removeButton) return;
+        write(read().filter((item) => item.id !== removeButton.dataset.snippetRemove));
+        render(root);
+      });
+    }
+
+    function init() {
+      document.querySelectorAll('[data-snippet-library]').forEach((root) => {
+        if (root.dataset.snippetBound !== 'bound') {
+          root.dataset.snippetBound = 'bound';
+          bind(root);
+        }
+        render(root);
+      });
+    }
+
+    document.addEventListener('astro:page-load', init);
+    init();
+  })();
+</script>
+
+<style>
+  .snippet-widget { display: grid; gap: var(--space-4); padding: var(--space-5); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .snippet-title { margin: 0; font-size: var(--step-1); font-family: var(--font-display); font-weight: 600; }
+  .snippet-form { display: grid; gap: var(--space-3); }
+  .snippet-field { display: grid; gap: var(--space-2); }
+  .snippet-field label { color: var(--muted); font-size: var(--step--1); }
+  .snippet-field input, .snippet-field textarea { inline-size: 100%; padding: var(--space-2) var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); color: var(--text); font: inherit; font-size: var(--step--1); resize: vertical; }
+  .snippet-action { justify-self: start; min-block-size: 40px; padding: var(--space-2) var(--space-4); border: 1px solid var(--accent); border-radius: var(--radius); background: var(--accent); color: var(--on-accent); font: inherit; font-size: var(--step--1); font-weight: 600; cursor: pointer; }
+  .snippet-status { margin: 0; color: var(--accent); font-size: var(--step--1); }
+  .snippet-items { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-4); }
+  .snippet-item { padding-block: var(--space-4); border-block-start: 1px solid var(--line); }
+  .snippet-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+  .snippet-item-title { margin: 0; font-size: var(--step-0); font-weight: 600; word-break: break-word; }
+  .snippet-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .snippet-copy { min-block-size: 32px; padding: var(--space-1) var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); background: transparent; color: var(--muted); font: inherit; font-size: var(--step--1); cursor: pointer; }
+  .snippet-copy:hover { border-color: var(--accent); color: var(--accent); }
+  .snippet-remove { display: inline-grid; place-items: center; min-inline-size: 32px; min-block-size: 32px; border: 1px solid transparent; border-radius: var(--radius); background: transparent; color: var(--muted); font: inherit; font-size: var(--step-1); line-height: 1; cursor: pointer; }
+  .snippet-remove:hover { border-color: var(--accent); color: var(--accent); }
+  .snippet-code { overflow-x: auto; margin: var(--space-3) 0 0; padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); color: var(--text); font-family: var(--font-mono); font-size: var(--step--1); white-space: pre-wrap; word-break: break-word; }
+  .snippet-empty { padding-block: var(--space-4); border-block-start: 1px solid var(--line); color: var(--muted); font-size: var(--step--1); }
+</style>

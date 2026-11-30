@@ -1,0 +1,35 @@
+---
+import { renderMarkdown } from '~/lib/markdown.mjs';
+
+interface Props {
+  content: string;
+  toc?: boolean;
+}
+
+const { content, toc = false } = Astro.props;
+const { html, headings } = renderMarkdown(content);
+---
+
+{toc && headings.length > 0 && (
+  <nav class="markdown-toc" aria-label="Table of contents">
+    <ol>
+      {headings.map((heading) => (
+        <li class:list={[`level-${heading.level}`]}><a href={`#${heading.id}`}>{heading.text}</a></li>
+      ))}
+    </ol>
+  </nav>
+)}
+
+<div class="markdown-body" set:html={html} />
+
+<style>
+  .markdown-toc { margin-block-end: var(--space-6); padding: var(--space-4); border: 1px solid var(--line); background: var(--surface); }
+  .markdown-toc ol { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-2); }
+  .markdown-toc a { color: var(--text); text-decoration: none; font-size: var(--step--1); }
+  .markdown-toc a:hover { color: var(--accent); }
+  .markdown-toc .level-3 { padding-inline-start: var(--space-4); }
+  .markdown-toc .level-4 { padding-inline-start: var(--space-7); }
+  .markdown-body :global(h1), .markdown-body :global(h2), .markdown-body :global(h3) { scroll-margin-block-start: var(--space-8); }
+  .markdown-body :global(pre) { overflow-x: auto; padding: var(--space-4); background: var(--surface-2); }
+  .markdown-body :global(a) { color: var(--accent); }
+</style>

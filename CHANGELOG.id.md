@@ -1,3 +1,32 @@
+## v5.0.0
+
+Rilis fitur besar: konten, media, personalisasi, utilitas workspace, berbagi, dan dukungan offline.
+
+### Fitur baru
+
+- **Konten Markdown.** Parsing frontmatter, heading dengan id, blok kode, daftar, dan komponen `Markdown` dengan opsi daftar isi.
+- **Fondasi sistem tag.** Field tag bersama lintas jenis konten serta contoh catatan Markdown.
+- **Compare slider.** Perbandingan gambar sebelum dan sesudah.
+- **Pemilih aksen.** Warna aksen khusus per persona dengan tombol reset.
+- **Pemilih pasangan font.** Empat kombinasi font tersimpan per persona.
+- **Reading mode.** Tampilan tanpa gangguan dengan tombol di Preferences.
+- **Utilitas workspace.** Todo list, habit tracker, quick links, snippet library, focus timer, dan template catatan.
+- **Komponen berbagi.** Breadcrumbs dengan JSON-LD, tombol salin kode, page share, QR kontekstual, embed generator, dan tautan hreflang.
+- **Antrean form offline.** Draf disimpan dan dikirim saat browser online kembali.
+- **Dev tooling.** Proxy Lighthouse, pengecekan tautan eksternal, performance budget, pengecekan gambar, dan scan i18n langsung.
+
+### Peningkatan
+
+- **Versi service worker.** Cache dinaikkan ke `porto-v5`.
+- **Print stylesheet.** Semua halaman siap dicetak.
+- **Gaya data saver.** Saturasi gambar dikurangi saat mode hemat.
+- **Akses editor.** Aksen, font, tema, dan bahasa bisa diubah dari Preferences dan command palette.
+
+### Perbaikan bug
+
+- **False positive audit gambar.** Nama file download polos tidak dianggap gambar hilang.
+- **Budget proxy Lighthouse.** JavaScript inline diukur per halaman, bukan kumulatif.
+
 ## v4.0.0
 
 Bahasa kini tetap dipilih lintas halaman, tab, dan reload, ditambah sejumlah fitur baru.

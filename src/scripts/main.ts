@@ -4,6 +4,7 @@ import { currentSeason, setContrast, setDataMode, setDensity, setFocus, setLang 
 import { currentPersona, scopeHref } from '../lib/core/persona.mjs';
 import { createStorage } from '../lib/core/storage.mjs';
 import { initUser } from './user.ts';
+import { initOfflineQueue } from './offline-queue.ts';
 
 function bind<T extends HTMLElement>(
   element: T | null,
@@ -324,6 +325,10 @@ function initPreferences(): void {
       if (key === 'density') setDensity(value);
       if (key === 'contrast') setContrast(value);
       if (key === 'data') setDataMode(value);
+      if (key === 'fontPair') {
+        document.documentElement.dataset.fontPair = value;
+        createStorage().set('fontPair', value);
+      }
       if (key === 'focus') setFocus(document.documentElement.dataset.focus !== 'true');
       button.closest('[data-preference-group]')?.querySelectorAll('[data-preference]').forEach((other) => {
         other.setAttribute('aria-pressed', String(other === button));
@@ -334,6 +339,23 @@ function initPreferences(): void {
   bind(document.getElementById('focus-toggle'), 'click', () => {
     setFocus(document.documentElement.dataset.focus !== 'true');
   }, 'focusToggleBound');
+
+  bind(document.getElementById('reading-toggle'), 'click', () => {
+    const next = document.documentElement.dataset.reading !== 'true';
+    document.documentElement.dataset.reading = String(next);
+    createStorage().set('reading', next);
+  }, 'readingToggleBound');
+
+  document.getElementById('accent-picker')?.addEventListener('input', (event) => {
+    const value = (event.target as HTMLInputElement).value;
+    document.documentElement.style.setProperty('--accent', value);
+    createStorage().set('accent', value);
+  });
+
+  document.getElementById('accent-reset')?.addEventListener('click', () => {
+    document.documentElement.style.removeProperty('--accent');
+    createStorage().remove('accent');
+  });
 
   document.addEventListener('click', (event) => {
     if ((event.target as HTMLElement).closest('button')) playTick();
@@ -438,6 +460,7 @@ function init(): void {
   initChords();
   initLinkGuard();
   initUser();
+  initOfflineQueue();
 }
 
 document.addEventListener('astro:page-load', init);

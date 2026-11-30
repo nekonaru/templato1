@@ -1,4 +1,4 @@
-const CACHE = 'porto-v3';
+const CACHE = 'porto-v5';
 const BASE = '/templato1/';
 const CORE = [BASE, `${BASE}offline.html`, `${BASE}manifest.webmanifest`, `${BASE}icon-192.png`, `${BASE}icon-512.png`];
 

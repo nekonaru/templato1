@@ -1,3 +1,32 @@
+## v5.0.0
+
+A large feature release: content tooling, media, personalization, workspace utilities, sharing, and offline support.
+
+### New features
+
+- **Markdown content.** Frontmatter parsing, headings with ids, code blocks, lists, and a `Markdown` component with optional table of contents.
+- **Tag system foundation.** Shared tag fields across content types and a sample Markdown note.
+- **Compare slider.** Before and after image comparison.
+- **Accent picker.** Custom accent colour per persona with reset.
+- **Font pair selector.** Four font combinations stored per persona.
+- **Reading mode.** Distraction free layout with a toggle in Preferences.
+- **Workspace utilities.** Todo list, habit tracker, quick links, snippet library, focus timer, and note templates.
+- **Sharing components.** Breadcrumbs with JSON-LD, copy code buttons, page share, contextual QR, embed generator, and hreflang links.
+- **Offline form queue.** Draft submissions are stored and flushed when the browser is online again.
+- **Dev tooling.** Lighthouse proxy, external link check, performance budget, image reference check, and live i18n scan.
+
+### Improvements
+
+- **Service worker version.** Cache bumped to `porto-v5`.
+- **Print stylesheet.** Every page is prepared for printing.
+- **Data saver styling.** Reduced image saturation in saver mode.
+- **Editor access.** Accent, font pair, theme, and language can be changed from Preferences and the command palette.
+
+### Bug fixes
+
+- **Image audit false positives.** Bare download filenames are no longer treated as missing images.
+- **Lighthouse proxy budget.** Inline JavaScript is measured per page instead of cumulatively.
+
 ## v4.0.0
 
 Language now stays selected across pages, tabs, and reloads, with a batch of new features.

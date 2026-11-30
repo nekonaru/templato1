@@ -1,0 +1,113 @@
+---
+import { ui, type UiKey } from '~/i18n/ui';
+
+const base = import.meta.env.BASE_URL;
+const basePath = base.endsWith('/') ? base : `${base}/`;
+const pathname = Astro.url.pathname;
+const rest = pathname.startsWith(basePath)
+  ? pathname.slice(basePath.length)
+  : pathname.replace(/^\/+/, '');
+const segments = rest.split('/').filter(Boolean);
+
+const known: Record<string, UiKey> = {
+  about: 'about',
+  education: 'education',
+  skills: 'skills',
+  projects: 'projects',
+  gallery: 'gallery',
+  karya: 'karya',
+  notes: 'notes',
+  manifesto: 'manifesto',
+  contact: 'contact',
+  collection: 'collection',
+  guestbook: 'guestbook',
+  cv: 'cv',
+  wallpaper: 'wallpaper',
+  'contact-sheet': 'sheet',
+  studio: 'studio',
+  now: 'now',
+  services: 'services',
+  stories: 'stories',
+  wall: 'wall',
+  share: 'share',
+  qr: 'qr',
+  embed: 'embed',
+  analytics: 'analytics',
+  'lab-notes': 'labnotes',
+  search: 'search',
+  episodes: 'episodes',
+  videos: 'videos',
+  series: 'series',
+  updates: 'updates',
+  bio: 'bio',
+  workspace: 'workspace',
+  personas: 'personas',
+  creative: 'creative',
+};
+
+function humanize(value: string): string {
+  const words = value.replace(/-/g, ' ').trim();
+  return words ? words.charAt(0).toUpperCase() + words.slice(1) : value;
+}
+
+interface Crumb {
+  href: string;
+  idLabel: string;
+  enLabel: string;
+  name: string;
+}
+
+const lang = segments.includes('en') ? 'en' : 'id';
+const crumbs: Crumb[] = [];
+let href = basePath;
+crumbs.push({ href, idLabel: ui.id.home, enLabel: ui.en.home, name: ui[lang].home });
+
+for (const segment of segments) {
+  href = `${href}${segment}/`;
+  if (segment === 'en') continue;
+  const key = known[segment];
+  const idLabel = key ? ui.id[key] : humanize(segment);
+  const enLabel = key ? ui.en[key] : humanize(segment);
+  crumbs.push({ href, idLabel, enLabel, name: lang === 'en' ? enLabel : idLabel });
+}
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: crumbs.map((crumb, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: crumb.name,
+    item: new URL(crumb.href, Astro.site ?? Astro.url).href,
+  })),
+};
+---
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <ol>
+    {crumbs.map((crumb, index) => (
+      <li>
+        {index === crumbs.length - 1 ? (
+          <span aria-current="page">
+            <span data-lang="id">{crumb.idLabel}</span><span data-lang="en">{crumb.enLabel}</span>
+          </span>
+        ) : (
+          <a href={crumb.href}>
+            <span data-lang="id">{crumb.idLabel}</span><span data-lang="en">{crumb.enLabel}</span>
+          </a>
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>
+<script type="application/ld+json" is:inline set:html={JSON.stringify(schema)} />
+
+<style>
+  .breadcrumbs { padding-block: var(--space-4); font-size: var(--step--1); color: var(--muted); }
+  .breadcrumbs ol { display: flex; flex-wrap: wrap; gap: var(--space-2); list-style: none; padding: 0; margin: 0; }
+  .breadcrumbs li { margin: 0; }
+  .breadcrumbs li:not(:last-child)::after { content: '/'; margin-inline-start: var(--space-2); color: var(--line); }
+  .breadcrumbs a { color: var(--muted); text-decoration: none; }
+  .breadcrumbs a:hover { color: var(--accent); }
+  .breadcrumbs [aria-current='page'] { color: var(--text); }
+</style>

@@ -1,0 +1,180 @@
+---
+---
+
+<section class="links-widget" data-quick-links aria-labelledby="links-title">
+  <h2 id="links-title" class="links-title">
+    <span data-lang="id">Tautan cepat</span><span data-lang="en">Quick links</span>
+  </h2>
+
+  <form class="links-form" data-links-form>
+    <div class="links-field">
+      <label for="link-label"><span data-lang="id">Nama</span><span data-lang="en">Label</span></label>
+      <input id="link-label" name="label" type="text" required autocomplete="off" maxlength="80" />
+    </div>
+    <div class="links-field">
+      <label for="link-url">URL</label>
+      <input id="link-url" name="url" type="text" required autocomplete="off" inputmode="url" placeholder="https://" />
+    </div>
+    <button class="links-action" type="submit"><span data-lang="id">Tambah</span><span data-lang="en">Add</span></button>
+  </form>
+
+  <ul class="links-items" data-links-items></ul>
+</section>
+
+<script>
+// @ts-nocheck
+  (() => {
+    const NAME = 'quickLinks';
+
+    function key() {
+      const persona = document.documentElement.dataset.persona || 'professional';
+      return `porto7:${persona}:${NAME}`;
+    }
+
+    function read() {
+      try {
+        const raw = localStorage.getItem(key());
+        const parsed = raw === null ? [] : JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function write(items) {
+      try {
+        localStorage.setItem(key(), JSON.stringify(items));
+      } catch {
+        /* storage is optional */
+      }
+    }
+
+    function normalizeUrl(value) {
+      let raw = value.trim();
+      if (!raw) return null;
+      if (!/^https?:\/\//i.test(raw)) raw = `https://${raw}`;
+      try {
+        const parsed = new URL(raw);
+        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+        return parsed.href;
+      } catch {
+        return null;
+      }
+    }
+
+    function adopt(root, element) {
+      root.getAttributeNames()
+        .filter((name) => name.startsWith('data-astro-cid-'))
+        .forEach((name) => element.setAttribute(name, root.getAttribute(name) || ''));
+      return element;
+    }
+
+    function el(root, tag, className) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      return adopt(root, node);
+    }
+
+    function bilingual(root, id, en, className) {
+      const wrap = el(root, 'span', className);
+      const a = el(root, 'span');
+      a.dataset.lang = 'id';
+      a.textContent = id;
+      const b = el(root, 'span');
+      b.dataset.lang = 'en';
+      b.textContent = en;
+      wrap.append(a, b);
+      return wrap;
+    }
+
+    function render(root) {
+      const list = root.querySelector('[data-links-items]');
+      if (!list) return;
+      const items = read();
+      list.replaceChildren();
+      if (!items.length) {
+        const li = el(root, 'li', 'links-empty');
+        li.append(bilingual(root, 'Belum ada tautan.', 'No links yet.', 'links-empty-text'));
+        list.append(li);
+        return;
+      }
+      items.forEach((item) => {
+        const li = el(root, 'li', 'links-item');
+        const anchor = el(root, 'a', 'links-anchor');
+        anchor.href = item.url;
+        anchor.target = '_blank';
+        anchor.rel = 'noopener noreferrer';
+        anchor.textContent = item.label;
+        const target = el(root, 'span', 'links-target');
+        target.setAttribute('aria-hidden', 'true');
+        target.innerHTML = '&nearr;';
+        anchor.append(' ', target);
+        const remove = el(root, 'button', 'links-remove');
+        remove.type = 'button';
+        remove.dataset.linksRemove = item.id;
+        const times = el(root, 'span', 'links-times');
+        times.setAttribute('aria-hidden', 'true');
+        times.innerHTML = '&times;';
+        remove.append(times, bilingual(root, 'Hapus tautan', 'Delete link', 'visually-hidden'));
+        li.append(anchor, remove);
+        list.append(li);
+      });
+    }
+
+    function bind(root) {
+      const form = root.querySelector('[data-links-form]');
+      form?.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const labelInput = form.querySelector('input[name="label"]');
+        const urlInput = form.querySelector('input[name="url"]');
+        const label = (labelInput?.value || '').trim();
+        const url = normalizeUrl(urlInput?.value || '');
+        if (!label || !url) return;
+        const items = read();
+        items.push({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, label, url });
+        write(items);
+        labelInput.value = '';
+        urlInput.value = '';
+        render(root);
+      });
+
+      const list = root.querySelector('[data-links-items]');
+      list?.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-links-remove]');
+        if (!button) return;
+        write(read().filter((item) => item.id !== button.dataset.linksRemove));
+        render(root);
+      });
+    }
+
+    function init() {
+      document.querySelectorAll('[data-quick-links]').forEach((root) => {
+        if (root.dataset.linksBound !== 'bound') {
+          root.dataset.linksBound = 'bound';
+          bind(root);
+        }
+        render(root);
+      });
+    }
+
+    document.addEventListener('astro:page-load', init);
+    init();
+  })();
+</script>
+
+<style>
+  .links-widget { display: grid; gap: var(--space-4); padding: var(--space-5); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .links-title { margin: 0; font-size: var(--step-1); font-family: var(--font-display); font-weight: 600; }
+  .links-form { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); }
+  .links-field { display: grid; gap: var(--space-2); flex: 1 1 10rem; }
+  .links-field label { color: var(--muted); font-size: var(--step--1); }
+  .links-field input { inline-size: 100%; min-block-size: 40px; padding: var(--space-2) var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); color: var(--text); font: inherit; font-size: var(--step--1); }
+  .links-action { min-block-size: 40px; padding: var(--space-2) var(--space-4); border: 1px solid var(--accent); border-radius: var(--radius); background: var(--accent); color: var(--on-accent); font: inherit; font-size: var(--step--1); font-weight: 600; cursor: pointer; }
+  .links-items { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-2); }
+  .links-item { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding-block: var(--space-3); border-block-start: 1px solid var(--line); }
+  .links-anchor { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: var(--space-1); word-break: break-word; }
+  .links-target { font-family: var(--font-mono); }
+  .links-remove { display: inline-grid; place-items: center; min-inline-size: 32px; min-block-size: 32px; border: 1px solid transparent; border-radius: var(--radius); background: transparent; color: var(--muted); font: inherit; font-size: var(--step-1); line-height: 1; cursor: pointer; }
+  .links-remove:hover { border-color: var(--accent); color: var(--accent); }
+  .links-empty { padding-block: var(--space-4); border-block-start: 1px solid var(--line); color: var(--muted); font-size: var(--step--1); }
+</style>

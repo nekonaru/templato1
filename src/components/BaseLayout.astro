@@ -12,6 +12,12 @@ import Preferences from './Preferences.astro';
 import PersonaSwitch from './PersonaSwitch.astro';
 import InstallPrompt from './InstallPrompt.astro';
 import ShareCard from './ShareCard.astro';
+import Hreflang from './Hreflang.astro';
+import Breadcrumbs from './Breadcrumbs.astro';
+import CodeCopy from './CodeCopy.astro';
+import PageShare from './PageShare.astro';
+import ContextQR from './ContextQR.astro';
+import EmbedGenerator from './EmbedGenerator.astro';
 import { profile } from '~/data/profile';
 import { t } from '~/i18n/ui';
 
@@ -55,6 +61,7 @@ const schema = {
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    <Hreflang />
     <link rel="icon" href={`${import.meta.env.BASE_URL}favicon.ico`} sizes="any" />
     <link rel="manifest" href={`${import.meta.env.BASE_URL}manifest.webmanifest`} />
     <meta property="og:type" content="website" />
@@ -90,6 +97,10 @@ const schema = {
           root.dataset.density = read('density', 'normal');
           root.dataset.contrast = read('contrast', 'normal');
           root.dataset.data = read('data', 'full');
+          root.dataset.fontPair = read('fontPair', 'default');
+          root.dataset.reading = read('reading', false) ? 'true' : 'false';
+          const accent = read('accent', '');
+          if (accent) root.style.setProperty('--accent', accent);
         } catch {
           root.dataset.theme = 'light';
           root.dataset.persona = 'professional';
@@ -115,7 +126,14 @@ const schema = {
     <ScrollProgress />
     <Header persona={persona} />
     <main id="content" tabindex="-1">
+      <Breadcrumbs />
       <slot />
+      <div class="page-tools">
+        <PageShare />
+        <ContextQR />
+        <EmbedGenerator />
+      </div>
+      <CodeCopy />
     </main>
     <Footer persona={persona} />
     <CommandPalette />
