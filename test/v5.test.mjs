@@ -50,9 +50,9 @@ test('markdown renderer builds heading ids and code blocks', async () => {
 test('personalization settings are stored per persona', () => {
   assert.match(read('src/scripts/main.ts'), /createStorage\(\)\.set\('accent'/);
   assert.match(read('src/scripts/main.ts'), /createStorage\(\)\.set\('fontPair'/);
-  assert.match(read('src/components/BaseLayout.astro'), /root\.dataset\.reading/);
+  assert.match(read('src/components/BaseLayout.astro'), /root\.dataset\.readingMode/);
   assert.match(read('src/styles/tokens.css'), /data-font-pair='editorial'/);
-  assert.match(read('src/styles/global.css'), /data-reading='true'/);
+  assert.match(read('src/styles/global.css'), /data-reading-mode='true'/);
 });
 
 test('offline queue is wired', () => {

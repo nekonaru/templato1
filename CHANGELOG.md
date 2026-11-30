@@ -1,3 +1,9 @@
+## v5.0.1
+
+### Bug fixes
+
+- **Reading mode attribute.** Renamed `data-reading` to `data-reading-mode` so it no longer collides with the reading list button selector and removes an ARIA mismatch on the root element.
+
 ## v5.0.0
 
 A large feature release: content tooling, media, personalization, workspace utilities, sharing, and offline support.

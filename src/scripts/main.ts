@@ -341,8 +341,8 @@ function initPreferences(): void {
   }, 'focusToggleBound');
 
   bind(document.getElementById('reading-toggle'), 'click', () => {
-    const next = document.documentElement.dataset.reading !== 'true';
-    document.documentElement.dataset.reading = String(next);
+    const next = document.documentElement.dataset.readingMode !== 'true';
+    document.documentElement.dataset.readingMode = String(next);
     createStorage().set('reading', next);
   }, 'readingToggleBound');
 

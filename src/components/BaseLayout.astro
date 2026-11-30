@@ -98,7 +98,7 @@ const schema = {
           root.dataset.contrast = read('contrast', 'normal');
           root.dataset.data = read('data', 'full');
           root.dataset.fontPair = read('fontPair', 'default');
-          root.dataset.reading = read('reading', false) ? 'true' : 'false';
+          root.dataset.readingMode = read('reading', false) ? 'true' : 'false';
           const accent = read('accent', '');
           if (accent) root.style.setProperty('--accent', accent);
         } catch {

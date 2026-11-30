@@ -1,3 +1,9 @@
+## v5.0.1
+
+### Perbaikan bug
+
+- **Atribut reading mode.** Diubah dari `data-reading` menjadi `data-reading-mode` agar tidak bertabrakan dengan selector tombol daftar baca dan menghapus ketidaksesuaian ARIA pada elemen root.
+
 ## v5.0.0
 
 Rilis fitur besar: konten, media, personalisasi, utilitas workspace, berbagi, dan dukungan offline.
