@@ -32,6 +32,7 @@ import { ui } from '~/i18n/ui';
   import { t } from '~/i18n/ui';
   import { bindDocument, bindOnce, currentLang } from '../lib/locale.mjs';
   import { createStorage } from '../lib/core/storage.mjs';
+  import { setLang, setTheme } from '../lib/state.mjs';
 
   const base = import.meta.env.BASE_URL;
   const history = createStorage();
@@ -44,7 +45,19 @@ import { ui } from '~/i18n/ui';
       href: `${base}${entry.href}`,
       kind: entry.kind,
     })),
-    { label: 'Preferences / Setelan', href: '#preferences', kind: 'action' },
+    { label: 'Open preferences / Buka setelan', href: '#preferences', kind: 'action' },
+    { label: 'Theme: light / Tema terang', href: '#theme-light', kind: 'action' },
+    { label: 'Theme: dark / Tema gelap', href: '#theme-dark', kind: 'action' },
+    { label: 'Theme: sepia', href: '#theme-sepia', kind: 'action' },
+    { label: 'Theme: midnight', href: '#theme-midnight', kind: 'action' },
+    { label: 'Theme: contrast', href: '#theme-contrast', kind: 'action' },
+    { label: 'Language: Indonesian / Bahasa Indonesia', href: '#lang-id', kind: 'action' },
+    { label: 'Language: English', href: '#lang-en', kind: 'action' },
+    { label: 'Persona: professional', href: '#persona-professional', kind: 'action' },
+    { label: 'Persona: creative', href: '#persona-creative', kind: 'action' },
+    { label: 'Persona: studio', href: '#persona-studio', kind: 'action' },
+    { label: 'Copy page link / Salin tautan', href: '#copy-link', kind: 'action' },
+    { label: 'Export local data / Ekspor data lokal', href: '#export', kind: 'action' },
   ];
 
   const dialog = document.getElementById('command-palette') as HTMLDialogElement | null;
@@ -111,6 +124,34 @@ import { ui } from '~/i18n/ui';
     }
   }
 
+  function runAction(href: string): void {
+    if (href === '#preferences') {
+      (document.getElementById('preferences') as HTMLDialogElement | null)?.showModal();
+      return;
+    }
+    if (href.startsWith('#theme-')) {
+      setTheme(href.slice(7));
+      return;
+    }
+    if (href.startsWith('#lang-')) {
+      setLang(href.slice(6) as 'id' | 'en');
+      return;
+    }
+    if (href.startsWith('#persona-')) {
+      const persona = href.slice(9);
+      const target = persona === 'professional' ? base : `${base}${persona}/`;
+      window.location.assign(target);
+      return;
+    }
+    if (href === '#copy-link') {
+      navigator.clipboard?.writeText(window.location.href);
+      return;
+    }
+    if (href === '#export') {
+      window.location.assign(`${base}workspace/`);
+    }
+  }
+
   function activate(match: { label: string; href: string; kind: string }) {
     const query = input?.value?.trim();
     if (query && match.kind !== 'recent') {
@@ -119,7 +160,7 @@ import { ui } from '~/i18n/ui';
     }
     dialog?.close();
     if (match.kind === 'action') {
-      (document.getElementById('preferences') as HTMLDialogElement | null)?.showModal();
+      runAction(match.href);
       return;
     }
     if (match.kind === 'recent') {

@@ -1,0 +1,37 @@
+---
+---
+
+<div id="install-prompt" class="install-prompt" hidden>
+  <span data-lang="id">Pasang aplikasi ini</span>
+  <span data-lang="en">Install this app</span>
+  <button id="install-accept" class="text-button" type="button">OK</button>
+  <button id="install-dismiss" class="text-button" type="button">&times;</button>
+</div>
+
+<script>
+  let event: Event | null = null;
+  const box = document.getElementById('install-prompt');
+
+  window.addEventListener('beforeinstallprompt', (candidate) => {
+    candidate.preventDefault();
+    event = candidate;
+    if (box) box.hidden = false;
+  });
+
+  document.getElementById('install-accept')?.addEventListener('click', async () => {
+    if (!event) return;
+    const prompt = event as Event & { prompt?: () => Promise<void> };
+    await prompt.prompt?.();
+    event = null;
+    if (box) box.hidden = true;
+  });
+
+  document.getElementById('install-dismiss')?.addEventListener('click', () => {
+    if (box) box.hidden = true;
+  });
+</script>
+
+<style>
+  .install-prompt { position: fixed; inset-block-end: var(--space-4); inset-inline-start: 50%; transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: var(--space-4); padding: var(--space-3) var(--space-4); border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow); font-size: var(--step--1); }
+  .text-button { border: 0; background: transparent; color: var(--accent); font: inherit; cursor: pointer; }
+</style>

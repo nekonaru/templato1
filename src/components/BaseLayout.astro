@@ -10,6 +10,8 @@ import ShortcutHelp from './ShortcutHelp.astro';
 import ConsentBanner from './ConsentBanner.astro';
 import Preferences from './Preferences.astro';
 import PersonaSwitch from './PersonaSwitch.astro';
+import InstallPrompt from './InstallPrompt.astro';
+import ShareCard from './ShareCard.astro';
 import { profile } from '~/data/profile';
 import { t } from '~/i18n/ui';
 
@@ -22,8 +24,9 @@ interface Props {
   persona?: 'professional' | 'creative' | 'studio';
 }
 
-const { title, description, image, schemaType = 'Person', lang = 'id' } = Astro.props;
 const pathname = Astro.url.pathname;
+const urlLang = pathname.includes('/en/') ? 'en' : 'id';
+const { title, description, image, schemaType = 'Person', lang = urlLang } = Astro.props;
 const persona = Astro.props.persona || (pathname.includes('/creative/') ? 'creative' : pathname.includes('/studio/') ? 'studio' : 'professional');
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogFile = image || `og-${persona}.jpg`;
@@ -38,11 +41,12 @@ const schema = {
   jobTitle: profile.role.en,
   address: { '@type': 'PostalAddress', addressLocality: 'Your City', addressRegion: 'Your Region', addressCountry: 'ID' },
   sameAs: profile.socials.map((social) => social.href),
+  knowsAbout: profile.interests.en,
 };
 ---
 
 <!doctype html>
-<html lang={lang} data-locale={lang} data-theme={persona === 'creative' ? 'dark' : 'light'} data-persona={persona} data-lang={lang}>
+<html lang={lang} data-url-lang={urlLang} data-theme={persona === 'creative' ? 'dark' : 'light'} data-persona={persona} data-lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -75,7 +79,8 @@ const schema = {
             try { return JSON.parse(raw); } catch { return fallback; }
           };
           root.dataset.theme = root.dataset.theme || read('theme', 'light');
-          root.dataset.lang = root.dataset.locale || read('lang', 'id');
+          const urlLang = root.dataset.urlLang || 'id';
+          root.dataset.lang = urlLang === 'en' ? 'en' : (read('lang', 'id') === 'en' ? 'en' : 'id');
           root.lang = root.dataset.lang;
           root.dataset.season = read('season', 'auto');
           root.dataset.fontScale = read('fontScale', 'normal');
@@ -88,7 +93,7 @@ const schema = {
         } catch {
           root.dataset.theme = 'light';
           root.dataset.persona = 'professional';
-          root.dataset.lang = root.dataset.locale || 'id';
+          root.dataset.lang = root.dataset.urlLang || 'id';
           root.lang = root.dataset.lang;
           root.dataset.season = 'auto';
           root.dataset.fontScale = 'normal';
@@ -120,6 +125,8 @@ const schema = {
     <ConsentBanner />
     <Preferences />
     <PersonaSwitch />
+    <InstallPrompt />
+    <ShareCard />
     <script>
       import '~/scripts/main.ts';
       if ('serviceWorker' in navigator && location.protocol === 'https:') {

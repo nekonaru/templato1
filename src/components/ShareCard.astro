@@ -1,0 +1,65 @@
+---
+import B from './B.astro';
+---
+
+<button id="share-card" class="text-button" type="button"><B id="Buat kartu bagikan" en="Create share card" /></button>
+<dialog id="share-card-dialog" class="dialog share-dialog" aria-label="Share card">
+  <div class="share-head">
+    <p class="mono">Share / 2026</p>
+    <button id="share-card-close" class="text-button" type="button" aria-label="Close">&times;</button>
+  </div>
+  <canvas id="share-card-canvas" width="1200" height="630" aria-label="Generated share card"></canvas>
+  <a id="share-card-download" class="button" href="#" download="share-card.png"><B id="Unduh kartu" en="Download card" /></a>
+</dialog>
+
+<script>
+  const dialog = document.getElementById('share-card-dialog') as HTMLDialogElement | null;
+  const canvas = document.getElementById('share-card-canvas') as HTMLCanvasElement | null;
+  const download = document.getElementById('share-card-download') as HTMLAnchorElement | null;
+
+  function draw(): void {
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const persona = document.documentElement.dataset.persona || 'professional';
+    const style = {
+      professional: { bg: '#f2efe9', fg: '#15171c', accent: '#b4472a' },
+      creative: { bg: '#14100f', fg: '#f6efe8', accent: '#ff6b35' },
+      studio: { bg: '#ffffff', fg: '#111111', accent: '#111111' },
+    }[persona] || { bg: '#ffffff', fg: '#111111', accent: '#111111' };
+
+    ctx.fillStyle = style.bg;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = style.accent;
+    ctx.lineWidth = 6;
+    ctx.strokeRect(40, 40, canvas.width - 80, canvas.height - 80);
+    ctx.fillStyle = style.accent;
+    ctx.font = '28px monospace';
+    ctx.fillText(`PORTO / ${persona.toUpperCase()}`, 96, 130);
+    ctx.fillStyle = style.fg;
+    ctx.font = 'bold 76px sans-serif';
+    ctx.fillText(document.title.split('|')[0].trim().slice(0, 28), 96, 340);
+    ctx.fillStyle = style.accent;
+    ctx.fillRect(96, 470, 280, 8);
+  }
+
+  document.getElementById('share-card')?.addEventListener('click', () => {
+    draw();
+    dialog?.showModal();
+  });
+  document.getElementById('share-card-close')?.addEventListener('click', () => dialog?.close());
+  canvas?.addEventListener('click', draw);
+  download?.addEventListener('click', () => {
+    if (!canvas) return;
+    download.href = canvas.toDataURL('image/png');
+  });
+</script>
+
+<style>
+  .text-button { border: 0; background: transparent; color: var(--muted); font: inherit; cursor: pointer; }
+  .share-dialog { inline-size: min(94vw, 44rem); display: grid; gap: var(--space-4); }
+  .share-head { display: flex; justify-content: space-between; align-items: center; }
+  .share-head p { margin: 0; }
+  canvas { inline-size: 100%; block-size: auto; border: 1px solid var(--line); }
+  .button { justify-self: start; padding: var(--space-3) var(--space-5); border: 1px solid var(--line); color: var(--text); text-decoration: none; }
+</style>

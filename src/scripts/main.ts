@@ -2,6 +2,7 @@ import { applyLabels, bindOnce, currentLang, pick } from '../lib/locale.mjs';
 import { showToast } from '../lib/toast.mjs';
 import { currentSeason, setContrast, setDataMode, setDensity, setFocus, setLang as applyLang, setMotion, setSeason, setSound, setTheme as applyTheme } from '../lib/state.mjs';
 import { currentPersona, scopeHref } from '../lib/core/persona.mjs';
+import { createStorage } from '../lib/core/storage.mjs';
 import { initUser } from './user.ts';
 
 function bind<T extends HTMLElement>(
@@ -13,12 +14,23 @@ function bind<T extends HTMLElement>(
   bindOnce(element, event, handler, key);
 }
 
-function setTheme(theme: 'light' | 'dark'): void {
+type ThemeName = 'light' | 'dark' | 'sepia' | 'midnight' | 'contrast';
+
+function setTheme(theme: ThemeName): void {
   applyTheme(theme);
 }
 
 function setLang(lang: 'id' | 'en'): void {
   applyLang(lang);
+  const base = import.meta.env.BASE_URL;
+  const path = window.location.pathname;
+  const isEn = path.includes(`${base}en/`) || path === `${base}en`;
+  const suffix = window.location.search + window.location.hash;
+  if (lang === 'en' && !isEn) {
+    window.location.assign(path.replace(base, `${base}en/`) + suffix);
+  } else if (lang === 'id' && isEn) {
+    window.location.assign(path.replace(`${base}en/`, base).replace(`${base}en`, base) + suffix);
+  }
 }
 
 function initReveal(): void {
@@ -285,12 +297,26 @@ function playTick(): void {
 function initPreferences(): void {
   setSeason(currentSeason());
 
+  const activeFor = (key: string): string => {
+    const root = document.documentElement;
+    if (key === 'theme') return root.dataset.theme || 'light';
+    if (key === 'lang') return root.dataset.lang || 'id';
+    if (key === 'font') return root.dataset.fontScale || 'normal';
+    return '';
+  };
+  document.querySelectorAll<HTMLButtonElement>('[data-preference]').forEach((button) => {
+    const active = activeFor(button.dataset.preference || '');
+    if (active) button.setAttribute('aria-pressed', String(button.dataset.value === active));
+  });
+
   document.querySelectorAll<HTMLButtonElement>('[data-preference]').forEach((button) => {
     if (button.dataset.preferenceBound === 'bound') return;
     button.dataset.preferenceBound = 'bound';
     button.addEventListener('click', () => {
       const key = button.dataset.preference;
       const value = button.dataset.value || '';
+      if (key === 'theme') setTheme(value as ThemeName);
+      if (key === 'lang') setLang(value as 'id' | 'en');
       if (key === 'season') setSeason(value);
       if (key === 'font') applyFontScale(value);
       if (key === 'motion') setMotion(value);
@@ -317,7 +343,7 @@ function initPreferences(): void {
 function applyFontScale(scale: string): void {
   const value = ['small', 'normal', 'large'].includes(scale) ? scale : 'normal';
   document.documentElement.dataset.fontScale = value;
-  localStorage.setItem('porto:fontScale', value);
+  createStorage().set('fontScale', value);
 }
 
 function initChords(): void {

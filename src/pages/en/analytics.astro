@@ -19,6 +19,7 @@ import B from '~/components/B.astro';
       <div><span class="mono stat-label">Pages</span><strong id="stat-pages">0</strong></div>
     </div>
     <div class="container">
+      <button id="stat-export" class="button" type="button">Export CSV</button>
       <div id="stat-chart" class="stat-chart" aria-label="Views by page"></div>
       <ul id="stat-list" class="stat-list"></ul>
     </div>
@@ -60,6 +61,17 @@ import B from '~/components/B.astro';
         list.append(empty);
       }
     }
+    document.getElementById('stat-export')?.addEventListener('click', () => {
+      const rows = [['path', 'views'], ...ranked];
+      const csv = rows.map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'analytics.csv';
+      link.click();
+      URL.revokeObjectURL(link.href);
+    });
+
     if (chart) {
       ranked.forEach(([path, count]) => {
         const row = document.createElement('div');

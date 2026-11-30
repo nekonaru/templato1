@@ -1,3 +1,29 @@
+## v4.0.0
+
+Bahasa kini tetap dipilih lintas halaman, tab, dan reload, ditambah sejumlah fitur baru.
+
+### Fitur baru
+
+- **Rute bahasa.** Bahasa berasal dari `/en/` di URL, seperti persona. Tombol ganti berpindah ke halaman yang setara.
+- **Preset tema.** Light, dark, sepia, midnight, dan high contrast tersedia di Preferences dan command palette.
+- **Aksi command palette.** Ganti tema, bahasa, persona, salin tautan, dan export data tanpa meninggalkan keyboard.
+- **Catatan cepat.** Workspace menyimpan catatan singkat per persona.
+- **Daftar persiapan.** Workspace mencantumkan file yang masih perlu diisi.
+- **Export CSV.** Data kunjungan lokal bisa diekspor.
+- **Prompt install.** PWA ditawarkan saat browser mendukung.
+- **Kartu bagikan.** Kartu bergaya persona dibuat di canvas dan bisa diunduh.
+- **Pemeriksaan i18n.** `i18n:parity` memvalidasi kunci dictionary dan props komponen sebelum build.
+
+### Peningkatan
+
+- **Lokalisasi tautan dua arah.** Tautan internal mengikuti bahasa aktif di kedua arah.
+- **Penyimpanan ukuran teks.** Ukuran teks kini tersimpan per persona, bukan global.
+- **JSON-LD diperluas.** Data terstruktur menyertakan `knowsAbout`.
+
+### Perbaikan bug
+
+- **Bahasa kembali default.** `data-locale` statis tidak lagi menimpa pilihan bahasa yang tersimpan.
+
 ## v3.0.0
 
 Fitur yang sudah ada diperdalam dan starter mendapat gerbang kualitas sendiri.

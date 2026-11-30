@@ -29,11 +29,20 @@ function apply(attribute, value) {
   root.dataset[attribute] = value;
 }
 
+const THEMES = ['light', 'dark', 'sepia', 'midnight', 'contrast'];
+const THEME_COLORS = {
+  light: '#f2efe9',
+  dark: '#131210',
+  sepia: '#f4ecd8',
+  midnight: '#0b1020',
+  contrast: '#ffffff',
+};
+
 export function setTheme(theme) {
-  const value = theme === 'dark' ? 'dark' : 'light';
+  const value = THEMES.includes(theme) ? theme : 'light';
   apply('theme', value);
   persist('theme', value);
-  globalThis.document.querySelector('meta[name="theme-color"]')?.setAttribute('content', value === 'dark' ? '#131210' : '#f2efe9');
+  globalThis.document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLORS[value]);
   globalThis.document.dispatchEvent(new CustomEvent('porto:themechange', { detail: { theme: value } }));
 }
 

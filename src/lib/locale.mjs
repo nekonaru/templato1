@@ -8,14 +8,17 @@ export function pick(lang, id, en) {
 
 export function localizeLinks() {
   const doc = globalThis.document;
-  if (!doc?.location?.pathname?.includes('/en/')) return;
+  if (!doc?.location) return;
   const base = doc.querySelector('meta[name="site-base"]')?.content || '/templato1/';
+  const lang = currentLang();
   doc.querySelectorAll('a[href^="/"]').forEach((anchor) => {
+    if (anchor.hasAttribute('data-allow-persona')) return;
     const href = anchor.getAttribute('href') || '';
-    if (!href.startsWith(base) || href.startsWith(`${base}en/`)) return;
-    const rest = href.slice(base.length);
+    if (!href.startsWith(base)) return;
+    const rest = href.startsWith(`${base}en/`) ? href.slice(base.length + 3) : href.slice(base.length);
     if (!rest || rest.startsWith('_') || /\.[a-z]+$/i.test(rest)) return;
-    anchor.setAttribute('href', `${base}en/${rest}`);
+    const next = lang === 'en' ? `${base}en/${rest}` : `${base}${rest}`;
+    if (next !== href) anchor.setAttribute('href', next);
   });
 }
 

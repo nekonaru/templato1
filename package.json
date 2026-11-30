@@ -1,6 +1,6 @@
 {
   "name": "templato1",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "private": true,
   "type": "module",
   "description": "A bilingual multi persona portfolio starter built with Astro.",
@@ -10,7 +10,7 @@
     "preview": "astro preview",
     "check": "astro check",
     "test": "node --test --experimental-test-coverage --test-coverage-lines=70 --test-coverage-functions=70 --test-coverage-branches=60 test/*.test.mjs",
-    "verify": "npm run check && npm run test && npm run build && npm run scope:links && npm run lint:dash",
+    "verify": "npm run check && npm run test && npm run i18n:parity && npm run build && npm run scope:links && npm run lint:dash",
     "verify:fast": "npm run check && npm run test && npm run lint:dash",
     "lint:dash": "node scripts/check-dashes.mjs",
     "lint:secrets": "node scripts/check-secrets.mjs",
@@ -22,6 +22,8 @@
     "scaffold": "node scripts/scaffold.mjs",
     "validate:content": "node scripts/validate-content.mjs",
     "audit:a11y": "node scripts/audit-a11y.mjs",
+    "i18n:parity": "node scripts/i18n-check.mjs",
+    "i18n:coverage": "node scripts/i18n-check.mjs",
     "og": "node scripts/make-persona-config.mjs && node scripts/make-og.mjs && node scripts/make-icons.mjs && node scripts/make-page-og.mjs && node scripts/make-catalog.mjs && node scripts/make-search-index.mjs && node scripts/make-persona-pages.mjs && node scripts/make-en-pages.mjs && node scripts/make-persona-og.mjs && node scripts/design-lint.mjs",
     "visual:check": "python scripts/visual-check.py"
   },

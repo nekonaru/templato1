@@ -1,3 +1,29 @@
+## v4.0.0
+
+Language now stays selected across pages, tabs, and reloads, with a batch of new features.
+
+### New features
+
+- **Locale routes.** Language is derived from `/en/` in the URL, like persona. The switch navigates to the equivalent page.
+- **Theme presets.** Light, dark, sepia, midnight, and high contrast are available in Preferences and the command palette.
+- **Command palette actions.** Switch theme, language, persona, copy link, and export data without leaving the keyboard.
+- **Scratchpad.** Workspace stores a per persona quick note.
+- **Setup checklist.** Workspace lists the files that still need content.
+- **Analytics CSV.** Local visit data can be exported.
+- **Install prompt.** PWA installation is offered when the browser supports it.
+- **Share card.** A persona styled card is generated in canvas and downloadable.
+- **i18n checks.** `i18n:parity` validates dictionary keys and component props before build.
+
+### Improvements
+
+- **Two way link localization.** Internal links follow the active language in both directions.
+- **Font scale storage.** Text size is now stored per persona instead of globally.
+- **Enhanced JSON-LD.** Structured data includes `knowsAbout`.
+
+### Bug fixes
+
+- **Language reset.** Hardcoded `data-locale` no longer overwrites the stored language choice.
+
 ## v3.0.0
 
 Existing features are deepened and the starter gains its own quality gates.

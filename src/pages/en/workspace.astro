@@ -29,6 +29,22 @@ import { catalog } from '~/data/catalog';
         <dl id="workspace-preferences" class="preference-list"></dl>
       </div>
       <div class="workspace-wide">
+        <h2><B id="Catatan cepat" en="Scratchpad" /></h2>
+        <textarea id="workspace-note" class="scratchpad" rows="5" placeholder="Tulis catatan cepat / Write a quick note"></textarea>
+        <p id="workspace-note-status" class="mono note-status"></p>
+      </div>
+      <div class="workspace-wide">
+        <h2><B id="Daftar persiapan" en="Setup checklist" /></h2>
+        <ul class="checklist">
+          <li><code>src/data/profile.ts</code></li>
+          <li><code>src/data/projects.ts</code></li>
+          <li><code>src/data/gallery.ts</code></li>
+          <li><code>src/data/notes.ts</code></li>
+          <li><code>src/content/services.json</code></li>
+          <li><code>src/content/updates.json</code></li>
+        </ul>
+      </div>
+      <div class="workspace-wide">
         <h2><B id="Inspeksi penyimpanan" en="Storage inspector" /></h2>
         <div class="table-scroll">
           <table class="storage-table">
@@ -102,6 +118,16 @@ import { catalog } from '~/data/catalog';
         const dd = document.createElement('dd');
         dd.textContent = String(value);
         preferences.append(dt, dd);
+      });
+    }
+
+    const note = document.getElementById('workspace-note');
+    const noteStatus = document.getElementById('workspace-note-status');
+    if (note) {
+      note.value = read('scratchpad', '');
+      note.addEventListener('input', () => {
+        localStorage.setItem(prefix + 'scratchpad', JSON.stringify(note.value));
+        if (noteStatus) noteStatus.textContent = 'Saved / Tersimpan';
       });
     }
 
@@ -185,6 +211,11 @@ import { catalog } from '~/data/catalog';
 <style>
   .workspace-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--space-6); }
   .workspace-wide { grid-column: 1 / -1; }
+  .scratchpad { inline-size: 100%; margin-block-start: var(--space-4); padding: var(--space-4); border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; resize: vertical; }
+  .note-status { min-block-size: 1.4em; margin-block-start: var(--space-2); color: var(--accent); font-size: var(--step--1); }
+  .checklist { display: flex; flex-wrap: wrap; gap: var(--space-3); list-style: none; padding: 0; margin: var(--space-4) 0 0; }
+  .checklist li { padding: var(--space-2) var(--space-3); border: 1px solid var(--line); }
+  .checklist code { font-size: var(--step--1); }
   .table-scroll { overflow-x: auto; margin-block-start: var(--space-4); }
   .storage-table { inline-size: 100%; border-collapse: collapse; font-size: var(--step--1); }
   .storage-table th, .storage-table td { padding: var(--space-3); border-block-end: 1px solid var(--line); text-align: start; vertical-align: top; }

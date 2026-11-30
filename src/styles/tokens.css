@@ -74,6 +74,45 @@
     --success: #7fbd8c;
   }
 
+  html[data-theme='sepia'] {
+    color-scheme: light;
+    --paper: #f4ecd8;
+    --surface: #fbf5e6;
+    --surface-2: #e8dcc0;
+    --ink: #3b2f20;
+    --muted: #7a6a53;
+    --line: #d6c6a4;
+    --accent: #9a5b2d;
+    --accent-soft: #ecdcc2;
+    --on-accent: #fff9ec;
+  }
+
+  html[data-theme='midnight'] {
+    color-scheme: dark;
+    --paper: #0b1020;
+    --surface: #131a30;
+    --surface-2: #1d2742;
+    --ink: #e8edff;
+    --muted: #9aa7c7;
+    --line: #2b3a5c;
+    --accent: #7aa2ff;
+    --accent-soft: #1b2a4d;
+    --on-accent: #0b1020;
+  }
+
+  html[data-theme='contrast'] {
+    color-scheme: light;
+    --paper: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #f0f0f0;
+    --ink: #000000;
+    --muted: #111111;
+    --line: #000000;
+    --accent: #0000ee;
+    --accent-soft: #ffff00;
+    --on-accent: #ffffff;
+  }
+
   html[data-season='morning'] { --accent: #a8552f; }
   html[data-season='day'] { --accent: #0f766e; }
   html[data-season='sunset'] { --accent: #be3455; }
