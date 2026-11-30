@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '~/components/BaseLayout.astro';
 import B from '~/components/B.astro';
+import EmptyState from '~/components/EmptyState.astro';
 import { projects } from '~/data/projects';
 import { gallery } from '~/data/gallery';
 import { notes } from '~/data/notes';
@@ -11,7 +12,7 @@ const services = await getCollection('services');
 const updates = await getCollection('updates');
 ---
 
-<BaseLayout lang="en" title="Porto Studio | Studio" description="Studio console, services, availability, and work log.">
+<BaseLayout lang="en" title="Studio | Your Name" description="Studio console, services, availability, and work log.">
   <section class="console-hero">
     <div class="container console-grid">
       <div>
@@ -27,7 +28,7 @@ const updates = await getCollection('updates');
         <div class="status-row"><span class="mono">STATUS</span><strong>Open for collaboration</strong></div>
         <div class="status-row"><span class="mono">LOCATION</span><strong>Your City, ID</strong></div>
         <div class="status-row"><span class="mono">RESPONSE</span><strong>1 - 2 days</strong></div>
-        <div class="status-row"><span class="mono">BUILD</span><strong>v6.0 / static</strong></div>
+        <div class="status-row"><span class="mono">BUILD</span><strong>v5.0 / static</strong></div>
         <div class="command-line mono">&gt; type / to search, 1-3 to switch persona_</div>
       </div>
     </div>
@@ -46,6 +47,7 @@ const updates = await getCollection('updates');
     <div class="container">
       <p class="eyebrow mono">01 / Services</p>
       <h2><B id="Layanan" en="Services" /></h2>
+      {services.length === 0 && <EmptyState id="Belum ada layanan." en="No services yet." file="src/content/services.json" />}
       <div class="service-table">
         {services.map((service) => (
           <a class="service-row" href={`${base}studio/services/#${service.id}`}>
@@ -63,6 +65,7 @@ const updates = await getCollection('updates');
     <div class="container">
       <p class="eyebrow mono">02 / Log</p>
       <h2><B id="Pembaruan" en="Updates" /></h2>
+      {updates.length === 0 && <EmptyState id="Belum ada pembaruan." en="No updates yet." file="src/content/updates.json" />}
       <ul class="log">
         {updates.slice(0, 3).map((update) => (
           <li><span class="mono">{update.data.date}</span><B id={update.data.titleId} en={update.data.titleEn} /></li>

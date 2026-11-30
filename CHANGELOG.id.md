@@ -1,3 +1,29 @@
+## v5.0.2
+
+Audit mendalam dan optimasi di JavaScript, CSS, konten, serta runtime.
+
+### Perbaikan bug
+
+- **Inisialisasi ganda.** `init()` kini dijaga agar listener, pelacakan kunjungan, dan suara tidak terpasang dua kali saat halaman pertama dibuka.
+- **Antrean offline ganda.** Menghapus `porto4:queue` global; kegagalan form kini menulis ke `offlineQueue` terlingkup yang ditangani satu sistem.
+- **Slideshow kosong.** Tombol disembunyikan dan render dijaga saat tidak ada foto.
+- **Filter galeri kosong.** Navigasi lightbox tidak lagi membagi dengan nol saat filter menghasilkan nol foto.
+- **Ketidakcocokan kunci consent.** Banner kini membaca kunci `consent` yang sama dengan hasil migrasi.
+- **Tautan terlokalisasi.** Scoping tautan mempertahankan `/en/` saat memberi awalan persona, sehingga halaman persona English tidak rusak.
+- **Navigasi persona.** Menu creative dan studio kini mengarah ke rutenya sendiri, bukan ke root.
+- **Print CV.** Header halaman tetap tampil saat CV dicetak.
+- **Lebar dialog.** Index dialog memakai `100%` bukan `100vw` agar tidak meluap akibat scrollbar.
+- **Terjemahan opsi.** Opsi anggaran kontak kini berganti bahasa bersama antarmuka.
+
+### Peningkatan
+
+- **Font termuat.** Space Grotesk yang tidak tersedia diganti Archivo Variable yang sudah terpasang.
+- **Token lengkap.** Menambahkan token `--radius-sm` dan `--font-serif`.
+- **Gerakan berkurang.** Reveal berbasis scroll dan view transition dinonaktifkan saat reduced motion.
+- **Print dan focus.** Page tools, banner consent, dan reading progress disembunyikan saat cetak dan focus mode.
+- **Storage stabil.** Hanya membaca kunci yang dimaksud; semua data antrean form terlingkup per persona.
+- **Audit runtime.** Menambahkan skrip audit lokal dan memastikan nol error console, nol request gagal, serta nol ID duplikat.
+
 ## v5.0.1
 
 ### Perbaikan bug

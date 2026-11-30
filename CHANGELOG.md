@@ -1,3 +1,29 @@
+## v5.0.2
+
+Deep audit and optimisation pass across JavaScript, CSS, content, and runtime.
+
+### Bug fixes
+
+- **Double initialisation.** `init()` is guarded so listeners, view tracking, and audio ticks are not bound twice on first load.
+- **Duplicate offline queues.** Removed the global `porto4:queue`; form failures now write to the scoped `offlineQueue` handled by one queue system.
+- **Empty slideshow.** The slideshow button is hidden and the render loop is guarded when there are no photos.
+- **Empty gallery filters.** Lightbox navigation no longer divides by zero when a filter returns no items.
+- **Consent key mismatch.** Consent banner now reads the same `consent` key that migration writes.
+- **Localised links.** Link scoping preserves `/en/` when adding a persona prefix, so English persona pages no longer get broken URLs.
+- **Persona navigation.** Creative and studio menus now point to their own routes instead of root pages.
+- **CV print.** The page header is kept when printing the CV.
+- **Dialog width.** Index dialog uses `100%` instead of `100vw` to avoid scrollbar overflow.
+- **Option translation.** Contact budget options now switch language with the rest of the UI.
+
+### Improvements
+
+- **Loaded font.** Replaced the unavailable Space Grotesk with the installed Archivo Variable to remove silent font fallback.
+- **Defined tokens.** Added missing `--radius-sm` and `--font-serif` tokens.
+- **Reduced motion.** Scroll driven reveals and view transitions are disabled when motion is reduced.
+- **Print and focus.** Page tools, consent banner, and reading progress are hidden in print and focus mode.
+- **Stable storage.** Read only the intended keys; scope all queued form data per persona.
+- **Runtime audit.** Added a local runtime audit script and confirmed zero console errors, zero failed requests, and zero duplicate IDs.
+
 ## v5.0.1
 
 ### Bug fixes

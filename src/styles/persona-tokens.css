@@ -3,7 +3,7 @@
 @layer theme {
 
   html[data-persona='professional'] {
-    --font-display: 'Space Grotesk Variable', sans-serif;
+    --font-display: 'Archivo Variable', sans-serif;
     --radius: 2px;
     --space-9: 7rem;
   }
@@ -33,7 +33,7 @@
   }
 
   html[data-persona='studio'] {
-    --font-display: 'Space Grotesk Variable', sans-serif;
+    --font-display: 'Archivo Variable', sans-serif;
     --radius: 0px;
     --accent: #111111;
     --accent-soft: #eeeeee;
@@ -45,7 +45,7 @@
   }
 
   html[data-persona='studio'][data-theme='dark'] {
-    --font-display: 'Space Grotesk Variable', sans-serif;
+    --font-display: 'Archivo Variable', sans-serif;
     --radius: 0px;
     --accent: #ffffff;
     --accent-soft: #222222;

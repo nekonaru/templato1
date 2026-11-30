@@ -168,7 +168,7 @@
             if (!status) return;
             status.hidden = false;
             window.setTimeout(() => { status.hidden = true; }, 2000);
-          });
+          }).catch(() => {});
           return;
         }
         const removeButton = event.target.closest('[data-snippet-remove]');

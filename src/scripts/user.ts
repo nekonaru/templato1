@@ -23,7 +23,7 @@ function applyUserLabels(): void {
   });
   document.querySelectorAll<HTMLButtonElement>('[data-favorite]').forEach((button) => {
     const active = favorites.has(button.dataset.favorite || '');
-    button.setAttribute('aria-label', active ? pick(lang, '★ Tersimpan', '★ Saved') : pick(lang, '★ Simpan', '★ Save'));
+    button.setAttribute('aria-label', active ? pick(lang, 'Tersimpan', 'Saved') : pick(lang, 'Simpan', 'Save'));
   });
 }
 
@@ -37,8 +37,8 @@ function initFavorites(): void {
       button.setAttribute('aria-pressed', String(active));
       button.classList.toggle('is-active', active);
       button.setAttribute('aria-label', active
-        ? pick(currentLang(), '★ Tersimpan', '★ Saved')
-        : pick(currentLang(), '★ Simpan', '★ Save'));
+        ? pick(currentLang(), 'Tersimpan', 'Saved')
+        : pick(currentLang(), 'Simpan', 'Save'));
       const text = button.querySelector<HTMLElement>('[data-user-label]');
       if (text) text.dataset.userLabel = active ? 'saved' : 'favorite';
     };
@@ -171,7 +171,7 @@ function initCollection(): void {
         } catch {
           showToast(pick(currentLang(), 'Berkas tidak valid', 'Invalid file'));
         }
-      });
+      }).catch(() => showToast(pick(currentLang(), 'Berkas tidak valid', 'Invalid file')));
     });
   }
 }

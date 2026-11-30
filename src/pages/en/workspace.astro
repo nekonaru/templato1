@@ -2,6 +2,12 @@
 import BaseLayout from '~/components/BaseLayout.astro';
 import B from '~/components/B.astro';
 import T from '~/components/T.astro';
+import TodoList from '~/components/TodoList.astro';
+import HabitTracker from '~/components/HabitTracker.astro';
+import QuickLinks from '~/components/QuickLinks.astro';
+import SnippetLibrary from '~/components/SnippetLibrary.astro';
+import FocusTimer from '~/components/FocusTimer.astro';
+import NoteTemplates from '~/components/NoteTemplates.astro';
 import { catalog } from '~/data/catalog';
 ---
 
@@ -30,8 +36,18 @@ import { catalog } from '~/data/catalog';
       </div>
       <div class="workspace-wide">
         <h2><B id="Catatan cepat" en="Scratchpad" /></h2>
-        <textarea id="workspace-note" class="scratchpad" rows="5" placeholder="Tulis catatan cepat / Write a quick note"></textarea>
+        <textarea id="workspace-note" class="scratchpad" rows="5" aria-label="Catatan cepat / Quick note" placeholder="Tulis catatan cepat / Write a quick note"></textarea>
         <p id="workspace-note-status" class="mono note-status"></p>
+        <NoteTemplates />
+      </div>
+      <div class="workspace-wide productivity-grid">
+        <TodoList />
+        <HabitTracker />
+        <FocusTimer />
+      </div>
+      <div class="workspace-wide productivity-grid">
+        <QuickLinks />
+        <SnippetLibrary />
       </div>
       <div class="workspace-wide">
         <h2><B id="Daftar persiapan" en="Setup checklist" /></h2>
@@ -216,6 +232,7 @@ import { catalog } from '~/data/catalog';
   .checklist { display: flex; flex-wrap: wrap; gap: var(--space-3); list-style: none; padding: 0; margin: var(--space-4) 0 0; }
   .checklist li { padding: var(--space-2) var(--space-3); border: 1px solid var(--line); }
   .checklist code { font-size: var(--step--1); }
+  .productivity-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--space-6); }
   .table-scroll { overflow-x: auto; margin-block-start: var(--space-4); }
   .storage-table { inline-size: 100%; border-collapse: collapse; font-size: var(--step--1); }
   .storage-table th, .storage-table td { padding: var(--space-3); border-block-end: 1px solid var(--line); text-align: start; vertical-align: top; }

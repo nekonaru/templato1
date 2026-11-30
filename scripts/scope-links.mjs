@@ -12,8 +12,8 @@ if (!fs.existsSync(dist)) {
 
 function personaFor(relative) {
   const value = relative.replace(/\\/g, '/');
-  if (value.startsWith('creative/')) return 'creative';
-  if (value.startsWith('studio/')) return 'studio';
+  if (/(?:^|\/)creative\//.test(value)) return 'creative';
+  if (/(?:^|\/)studio\//.test(value)) return 'studio';
   return 'professional';
 }
 
@@ -46,8 +46,10 @@ function walk(dir) {
         if (!href.startsWith(`${base}/`)) return match;
         const rest = href.slice(base.length + 1);
         if (!rest || rest.startsWith('_') || /\.[a-z]+$/i.test(rest)) return match;
-        if (rest.startsWith(`${prefix}/`) || rest.startsWith(prefix)) return match;
-        return `href="${base}/${prefix}${rest}"`;
+        const localized = rest.startsWith('en/');
+        const core = localized ? rest.slice(3) : rest;
+        if (core.startsWith(`${prefix}/`) || core.startsWith(prefix)) return match;
+        return `href="${base}/${localized ? 'en/' : ''}${prefix}${core}"`;
       });
     });
     if (after !== before) {

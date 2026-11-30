@@ -6,7 +6,7 @@ interface Props {
 const { items } = Astro.props;
 ---
 
-<button class="button slideshow-open" id="slideshow-open" type="button">Slideshow &#8594;</button>
+{items.length > 0 && <button class="button slideshow-open" id="slideshow-open" type="button">Slideshow &#8594;</button>}
 
 <dialog id="slideshow" class="dialog slideshow-dialog" aria-label="Photo slideshow">
   <div class="slide-bar">
@@ -36,8 +36,11 @@ const { items } = Astro.props;
     let index = 0;
     let timer = null;
 
+    if (!items.length) return;
+
     function render() {
       const item = items[index];
+      if (!item) return;
       image.src = item.src;
       image.alt = item.title;
       counter.textContent = `${String(index + 1).padStart(2, '0')} / ${String(items.length).padStart(2, '0')}`;

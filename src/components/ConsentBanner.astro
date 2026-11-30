@@ -21,7 +21,7 @@ const analyticsDomain = import.meta.env.PUBLIC_PLAUSIBLE_DOMAIN || '';
   (() => {
     if (!analyticsDomain) return;
     const persona = document.documentElement.dataset.persona || 'professional';
-    const key = `porto7:${persona}:analytics`;
+    const key = `porto7:${persona}:consent`;
     const banner = document.getElementById('consent-banner');
     const choice = localStorage.getItem(key);
     if (choice === 'accepted') {

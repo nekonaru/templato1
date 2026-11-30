@@ -12,7 +12,7 @@ const base = import.meta.env.BASE_URL;
   <section class="bio-page">
     <div class="bio-card">
       <Image src={profile.portraitProfessional} width={240} height={240} alt={profile.name} loading="eager" class="bio-portrait" />
-      <p class="eyebrow mono">Nico / Creator</p>
+      <p class="eyebrow mono"><span data-lang="id">Anda</span><span data-lang="en">You</span> / <span data-lang="id">Kreator</span><span data-lang="en">Creator</span></p>
       <h1>{profile.name}</h1>
       <p class="text-muted"><B id={profile.role.id} en={profile.role.en} /> / {profile.location}</p>
       <p><B id={profile.tagline.id} en={profile.tagline.en} /></p>

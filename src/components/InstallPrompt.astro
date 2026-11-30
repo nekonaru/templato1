@@ -21,7 +21,11 @@
   document.getElementById('install-accept')?.addEventListener('click', async () => {
     if (!event) return;
     const prompt = event as Event & { prompt?: () => Promise<void> };
-    await prompt.prompt?.();
+    try {
+      await prompt.prompt?.();
+    } catch {
+      /* install was cancelled */
+    }
     event = null;
     if (box) box.hidden = true;
   });

@@ -70,10 +70,10 @@ const newsletterEndpoint = import.meta.env.PUBLIC_NEWSLETTER_ENDPOINT || '';
           <div class="field">
             <label for="budget"><B id="Rentang anggaran" en="Budget range" /></label>
             <select id="budget" name="budget">
-              <option value="" data-text-id="Pilih opsional" data-text-en="Choose optionally">Pilih opsional</option>
-              <option value="small">&lt; 5 juta</option>
-              <option value="medium">5 - 20 juta</option>
-              <option value="large">&gt; 20 juta</option>
+              <option value="" data-i18n-id="Pilih opsional" data-i18n-en="Choose optionally">Pilih opsional</option>
+              <option value="small" data-i18n-id="Kurang dari 5 juta" data-i18n-en="Under 5 million">&lt; 5 juta</option>
+              <option value="medium" data-i18n-id="5 sampai 20 juta" data-i18n-en="5 to 20 million">5 - 20 juta</option>
+              <option value="large" data-i18n-id="Lebih dari 20 juta" data-i18n-en="Over 20 million">&gt; 20 juta</option>
             </select>
           </div>
           <div class="field">
@@ -114,6 +114,17 @@ const newsletterEndpoint = import.meta.env.PUBLIC_NEWSLETTER_ENDPOINT || '';
     </div>
   </section>
 </BaseLayout>
+
+<script>
+  function localizeOptions() {
+    const lang = document.documentElement.dataset.lang || 'id';
+    document.querySelectorAll<HTMLOptionElement>('option[data-i18n-id]').forEach((option) => {
+      option.textContent = lang === 'en' ? option.dataset.i18nEn || option.textContent || '' : option.dataset.i18nId || option.textContent || '';
+    });
+  }
+  document.addEventListener('astro:page-load', localizeOptions);
+  document.addEventListener('porto:langchange', localizeOptions);
+</script>
 
 <style>
   .contact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--space-7); }

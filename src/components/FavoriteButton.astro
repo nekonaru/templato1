@@ -7,7 +7,7 @@ interface Props {
 const { id, class: className } = Astro.props;
 ---
 
-<button type="button" class:list={['action-button', className]} data-favorite={id} aria-pressed="false" aria-label="★ Simpan">
+<button type="button" class:list={['action-button', className]} data-favorite={id} aria-pressed="false" aria-label="Simpan">
   <span aria-hidden="true">&#9733;</span>
   <span data-user-label="favorite">Simpan</span>
 </button>

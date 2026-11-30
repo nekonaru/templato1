@@ -12,6 +12,7 @@ let visible = gallery.map((_, index) => index);
 function render(): void {
   if (!image || !dialog || !dialog.open) return;
   const item = gallery[current];
+  if (!item) return;
   const lang = currentLang();
   const position = visible.indexOf(current);
   const trigger = document.querySelector<HTMLElement>(`[data-gallery-index="${current}"]`);
@@ -38,6 +39,7 @@ function open(index: number): void {
 }
 
 function step(direction: number): void {
+  if (!visible.length) return;
   const position = visible.indexOf(current);
   const next = (position + direction + visible.length) % visible.length;
   current = visible[next];

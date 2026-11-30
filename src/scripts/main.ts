@@ -1,6 +1,6 @@
 import { applyLabels, bindOnce, currentLang, pick } from '../lib/locale.mjs';
 import { showToast } from '../lib/toast.mjs';
-import { currentSeason, setContrast, setDataMode, setDensity, setFocus, setLang as applyLang, setMotion, setSeason, setSound, setTheme as applyTheme } from '../lib/state.mjs';
+import { currentSeason, setContrast, setDataMode, setDensity, setFocus, setFontScale as applyFontScale, setLang as applyLang, setMotion, setSeason, setSound, setTheme as applyTheme } from '../lib/state.mjs';
 import { currentPersona, scopeHref } from '../lib/core/persona.mjs';
 import { createStorage } from '../lib/core/storage.mjs';
 import { initUser } from './user.ts';
@@ -246,9 +246,10 @@ function initForm(): void {
           else window.location.assign(`${import.meta.env.BASE_URL}success/`);
         } catch {
           try {
-            const queue = JSON.parse(localStorage.getItem('porto4:queue') || '[]') as Array<{ endpoint: string; payload: Record<string, string> }>;
-            queue.push({ endpoint, payload });
-            localStorage.setItem('porto4:queue', JSON.stringify(queue.slice(-10)));
+            const scoped = createStorage();
+            const queue = (scoped.get('offlineQueue') as Array<{ url: string; body: string }> | null) || [];
+            queue.push({ url: endpoint, body: JSON.stringify(payload) });
+            scoped.set('offlineQueue', queue.slice(-10));
           } catch {
             /* queue is optional */
           }
@@ -362,12 +363,6 @@ function initPreferences(): void {
   });
 }
 
-function applyFontScale(scale: string): void {
-  const value = ['small', 'normal', 'large'].includes(scale) ? scale : 'normal';
-  document.documentElement.dataset.fontScale = value;
-  createStorage().set('fontScale', value);
-}
-
 function initChords(): void {
   if (document.documentElement.dataset.chordBound === 'bound') return;
   document.documentElement.dataset.chordBound = 'bound';
@@ -398,33 +393,6 @@ function initChords(): void {
   });
 }
 
-function initQueue(): void {
-  window.addEventListener('online', async () => {
-    let queue: Array<{ endpoint: string; payload: Record<string, string> }> = [];
-    try {
-      queue = JSON.parse(localStorage.getItem('porto4:queue') || '[]');
-    } catch {
-      return;
-    }
-    if (!queue.length) return;
-    const pending: typeof queue = [];
-    for (const item of queue) {
-      try {
-        const response = await fetch(item.endpoint, {
-          method: 'POST',
-          headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-          body: JSON.stringify(item.payload),
-        });
-        if (!response.ok) pending.push(item);
-      } catch {
-        pending.push(item);
-      }
-    }
-    localStorage.setItem('porto4:queue', JSON.stringify(pending));
-    if (!pending.length) showToast('Queued messages sent');
-  });
-}
-
 function initLinkGuard(): void {
   if (document.documentElement.dataset.linkGuard === 'bound') return;
   document.documentElement.dataset.linkGuard = 'bound';
@@ -446,6 +414,8 @@ function initLinkGuard(): void {
 }
 
 function init(): void {
+  if (document.documentElement.dataset.mainInit === 'bound') return;
+  document.documentElement.dataset.mainInit = 'bound';
   applyLabels();
   initReveal();
   initScroll();
@@ -455,7 +425,6 @@ function init(): void {
   initRotate();
   initCounters();
   initForm();
-  initQueue();
   initPreferences();
   initChords();
   initLinkGuard();
