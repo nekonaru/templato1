@@ -237,7 +237,7 @@
 
   html[data-data='saver'] img { filter: saturate(0.9) contrast(1.02); }
 
-  img[data-loading] { background: var(--surface-2); }
+  img[loading='lazy'] { background: var(--surface-2); }
 
   @media print {
     .site-header, .site-footer, .progress, .reading-progress, .back-to-top, .install-prompt, dialog, .command-palette, .page-tools, .consent { display: none !important; }

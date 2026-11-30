@@ -1,3 +1,18 @@
+## v5.0.4
+
+Final cleanup pass after full feature interaction audit.
+
+### Improvements
+
+- **Feature audit.** All 13 interactive feature groups pass on the production build with no console errors during normal use.
+- **Image decoding.** Gallery images decode asynchronously for smoother scrolling.
+- **Cleaner generated output.** English page generator uses only title mappings that still exist.
+- **Template naming.** Offline page, updates description, and persona OG text no longer carry old brand references.
+
+### Bug fixes
+
+- **Dead image placeholder rule.** Lazy images now receive the placeholder background instead of an unused data attribute selector.
+
 ## v5.0.3
 
 ### Bug fixes

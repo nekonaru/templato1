@@ -16,7 +16,7 @@ for (const [persona, colors] of Object.entries(themes)) {
     <rect width="1200" height="630" fill="${colors.bg}"/>
     <rect x="48" y="48" width="1104" height="534" fill="none" stroke="${colors.accent}" stroke-width="6"/>
     <text x="96" y="130" fill="${colors.accent}" font-family="monospace" font-size="28" letter-spacing="4">PORTO / ${persona.toUpperCase()}</text>
-    <text x="96" y="340" fill="${colors.fg}" font-family="Georgia, serif" font-size="96">${persona === 'professional' ? 'Your Name' : persona === 'creative' ? 'Creator' : 'Porto Studio'}</text>
+    <text x="96" y="340" fill="${colors.fg}" font-family="Georgia, serif" font-size="96">${persona === 'professional' ? 'Your Name' : persona === 'creative' ? 'Creator' : 'Studio'}</text>
     <rect x="96" y="470" width="280" height="8" fill="${colors.accent}"/>
   </svg>`;
   await sharp(Buffer.from(svg)).jpeg({ quality: 88 }).toFile(path.join(target, `og-${persona}.jpg`));

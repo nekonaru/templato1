@@ -7,11 +7,7 @@ const target = path.join(source, 'en');
 
 const titles = {
   'Koleksi Saya | Your Name': 'My Collection | Your Name',
-  'Buku tamu | Your Name': 'Guestbook | Your Name',
   'Karya kreasi | Your Name': 'Creative Works | Your Name',
-  'Pembuat wallpaper | Your Name': 'Wallpaper Studio | Your Name',
-  'Lembar kontak | Your Name': 'Contact Sheet | Your Name',
-  'Studio konten | Your Name': 'Content Studio | Your Name',
 };
 
 function walk(dir, relative = '') {

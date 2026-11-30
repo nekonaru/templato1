@@ -1,3 +1,18 @@
+## v5.0.4
+
+Pembersihan akhir setelah audit interaksi penuh.
+
+### Peningkatan
+
+- **Audit fitur.** Ke-13 kelompok fitur interaktif lolos pada build produksi tanpa error console saat pemakaian normal.
+- **Dekode gambar.** Foto galeri didekode secara asinkron agar scroll lebih halus.
+- **Hasil generate lebih bersih.** Generator halaman English hanya memakai pemetaan judul yang masih ada.
+- **Penamaan template.** Halaman offline, deskripsi updates, dan teks OG persona tidak lagi memakai brand lama.
+
+### Perbaikan bug
+
+- **Aturan placeholder gambar mati.** Gambar lazy kini menerima latar placeholder, bukan selector atribut data yang tidak dipakai.
+
 ## v5.0.3
 
 ### Perbaikan bug
