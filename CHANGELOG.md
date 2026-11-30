@@ -20,6 +20,7 @@ A large feature release: content tooling, media, personalization, workspace util
 - **Service worker version.** Cache bumped to `porto-v5`.
 - **Print stylesheet.** Every page is prepared for printing.
 - **Data saver styling.** Reduced image saturation in saver mode.
+- **MIT license.** A `LICENSE` file and updated docs replace the previous all rights reserved notice.
 - **Editor access.** Accent, font pair, theme, and language can be changed from Preferences and the command palette.
 
 ### Bug fixes

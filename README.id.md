@@ -7,7 +7,7 @@
   <a href="https://github.com/your-username/templato1/actions/workflows/ci.yml"><img src="https://github.com/your-username/templato1/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <img src="https://img.shields.io/badge/Astro-7.4-7C3AED?style=flat-square&logo=astro&logoColor=white" alt="Astro" />
   <img src="https://img.shields.io/badge/Platform-Web-0052CC?style=flat-square" alt="Platform" />
-  <img src="https://img.shields.io/badge/Lisensi-Semua%20hak%20dilindungi-lightgrey?style=flat-square" alt="Lisensi" />
+  <img src="https://img.shields.io/badge/Lisensi-MIT-blue?style=flat-square" alt="Lisensi" />
   <img src="https://img.shields.io/badge/Status-Aktif-brightgreen?style=flat-square" alt="Status" />
 </div>
 
@@ -354,4 +354,4 @@ Ganti nilai placeholder pada entri baru dengan konten Anda sendiri. Simpan gamba
 
 ## Lisensi
 
-Semua hak dilindungi. Tidak ada berkas lisensi yang dipublikasikan untuk repositori ini.
+MIT. Lihat [LICENSE](LICENSE).

@@ -2,6 +2,7 @@
   "name": "templato1",
   "version": "5.0.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "A bilingual multi persona portfolio starter built with Astro.",
   "scripts": {

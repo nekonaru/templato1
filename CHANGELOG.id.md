@@ -20,6 +20,7 @@ Rilis fitur besar: konten, media, personalisasi, utilitas workspace, berbagi, da
 - **Versi service worker.** Cache dinaikkan ke `porto-v5`.
 - **Print stylesheet.** Semua halaman siap dicetak.
 - **Gaya data saver.** Saturasi gambar dikurangi saat mode hemat.
+- **Lisensi MIT.** Berkas `LICENSE` dan dokumentasi baru menggantikan pemberitahuan semua hak dilindungi.
 - **Akses editor.** Aksen, font, tema, dan bahasa bisa diubah dari Preferences dan command palette.
 
 ### Perbaikan bug

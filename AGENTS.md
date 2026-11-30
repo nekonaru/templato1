@@ -11,7 +11,7 @@
 | PLATFORMS | Web |
 | MIN_OS | n/a |
 | DEFAULT_BRANCH | main |
-| LICENSE | Not published |
+| LICENSE | MIT |
 | UI_LANGUAGES | English, Bahasa Indonesia |
 | VERIFICATION | local-and-ci |
 | PIPELINE | pr |
