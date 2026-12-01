@@ -88,6 +88,25 @@ test('dev tooling scripts are wired', () => {
   }
 });
 
+test('build regenerates derived files', () => {
+  const pkg = JSON.parse(read('package.json'));
+  assert.match(pkg.scripts.prebuild, /make-search-index/);
+  assert.match(pkg.scripts.prebuild, /make-persona-pages/);
+  assert.match(pkg.scripts.prebuild, /make-en-pages/);
+});
+
+test('content generators tolerate alias imports', async () => {
+  const { loadArray } = await import('../scripts/lib/arrays.mjs');
+  const items = await loadArray('projects.ts', 'projects');
+  assert.ok(Array.isArray(items));
+});
+
+test('reading buttons exist on detail pages', () => {
+  assert.ok(exists('src/components/ReadingButton.astro'));
+  assert.match(read('src/pages/notes/[slug].astro'), /ReadingButton/);
+  assert.match(read('src/pages/projects/[slug].astro'), /ReadingButton/);
+});
+
 test('print and reduced data styles exist', () => {
   const css = read('src/styles/global.css');
   assert.match(css, /@media print/);

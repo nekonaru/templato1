@@ -1,3 +1,20 @@
+## v5.0.5
+
+Audit dengan konten asli terisi, plus penguatan pipeline build.
+
+### Fitur baru
+
+- **Tombol baca nanti.** Halaman detail catatan dan proyek kini punya tombol "read later", sehingga daftar baca bisa diakses dari konten nyata.
+
+### Peningkatan
+
+- **Build mandiri.** `npm run build` kini membangkitkan token persona, katalog, indeks pencarian, dan salinan persona atau bahasa sebelum kompilasi. Konten baru otomatis terindeks.
+- **Generator tangguh.** Loader data beralih ke parser sumber saat berkas data mengimpor gambar lewat alias, sehingga menambah foto proyek tidak lagi merusak build.
+
+### Perbaikan bug
+
+- **Pencarian setelah menambah konten.** Indeks dan katalog dibangun ulang tiap build, tidak bergantung pada berkas lama yang tersimpan.
+
 ## v5.0.4
 
 Pembersihan akhir setelah audit interaksi penuh.

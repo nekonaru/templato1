@@ -3,10 +3,11 @@ import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
 
-// Import typed data directly. Node 24 strips TypeScript types natively.
-const { projects } = await import('../src/data/projects.ts');
-const { notes } = await import('../src/data/notes.ts');
-const { gallery } = await import('../src/data/gallery.ts');
+import { loadArray } from './lib/arrays.mjs';
+
+const projects = await loadArray('projects.ts', 'projects');
+const notes = await loadArray('notes.ts', 'notes');
+const gallery = await loadArray('gallery.ts', 'gallery');
 
 const entries = [
   ...projects.map((item) => ({

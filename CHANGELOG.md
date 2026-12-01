@@ -1,3 +1,20 @@
+## v5.0.5
+
+Audit with real content filled in, plus build pipeline hardening.
+
+### New features
+
+- **Reading buttons.** Notes and project detail pages now expose a "read later" button, so the reading list is reachable from real content.
+
+### Improvements
+
+- **Self contained build.** `npm run build` now regenerates persona tokens, catalog, search index, and persona or locale copies before compiling. New content is indexed automatically.
+- **Resilient generators.** Data loaders fall back to a source parser when a data file imports an image through an alias, so adding a project photo no longer breaks the build.
+
+### Bug fixes
+
+- **Search after adding content.** The index and catalog are rebuilt on every build instead of relying on a committed stale file.
+
 ## v5.0.4
 
 Final cleanup pass after full feature interaction audit.

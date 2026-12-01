@@ -72,7 +72,7 @@ test('analytics is stored per persona', () => {
 test('search and catalog generators use typed data', () => {
   for (const file of ['scripts/make-search-index.mjs', 'scripts/make-catalog.mjs']) {
     const source = read(file);
-    assert.match(source, /await import\('\.\.\/src\/data\/projects\.ts'\)/);
+    assert.match(source, /loadArray\('projects\.ts', 'projects'\)/);
   }
 });
 

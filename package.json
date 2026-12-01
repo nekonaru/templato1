@@ -1,12 +1,13 @@
 {
   "name": "templato1",
-  "version": "5.0.4",
+  "version": "5.0.5",
   "private": true,
   "license": "MIT",
   "type": "module",
   "description": "A bilingual multi persona portfolio starter built with Astro.",
   "scripts": {
     "dev": "astro dev",
+    "prebuild": "node scripts/make-persona-config.mjs && node scripts/make-catalog.mjs && node scripts/make-search-index.mjs && node scripts/make-persona-pages.mjs && node scripts/make-en-pages.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",

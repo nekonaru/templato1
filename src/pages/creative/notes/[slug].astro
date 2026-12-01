@@ -4,6 +4,7 @@ import Icon from '~/components/Icon.astro';
 import B from '~/components/B.astro';
 import ReadingProgress from '~/components/ReadingProgress.astro';
 import FavoriteButton from '~/components/FavoriteButton.astro';
+import ReadingButton from '~/components/ReadingButton.astro';
 import ShareButton from '~/components/ShareButton.astro';
 import SpeechButton from '~/components/SpeechButton.astro';
 import { notes } from '~/data/notes';
@@ -27,6 +28,7 @@ const { note } = Astro.props;
         <p class="text-muted"><B id="Artikel ini tersedia dalam Bahasa Indonesia." en="This article is available in Bahasa Indonesia." /></p>
         <div class="note-actions">
           <FavoriteButton id={`note-${note.slug}`} />
+          <ReadingButton id={`note-${note.slug}`} />
           <ShareButton />
           <SpeechButton />
         </div>
