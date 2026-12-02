@@ -1,3 +1,13 @@
+## v5.0.6
+
+State isolation and navigation fixes found by cross persona auditing.
+
+### Bug fixes
+
+- **Language lost on persona switch.** Language preference was stored per persona, so switching reset it to Indonesian. It is now a global preference and persona links preserve `/en/` in the URL.
+- **Shortcut 1 did nothing.** The empty route string for the professional persona was treated as falsy, so pressing `1` never navigated home.
+- **Regression tests.** Added checks for global language storage, persona shortcuts, self contained build, and reading buttons.
+
 ## v5.0.5
 
 Audit with real content filled in, plus build pipeline hardening.

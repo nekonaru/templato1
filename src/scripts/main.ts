@@ -373,7 +373,7 @@ function initChords(): void {
     if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') return;
     const base = import.meta.env.BASE_URL;
     const personaRoutes: Record<string, string> = { '1': '', '2': 'creative/', '3': 'studio/' };
-    if (personaRoutes[event.key]) {
+    if (Object.prototype.hasOwnProperty.call(personaRoutes, event.key)) {
       window.location.assign(`${base}${personaRoutes[event.key]}`);
       return;
     }

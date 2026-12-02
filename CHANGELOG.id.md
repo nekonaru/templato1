@@ -1,3 +1,13 @@
+## v5.0.6
+
+Perbaikan isolasi state dan navigasi dari audit lintas persona.
+
+### Perbaikan bug
+
+- **Bahasa hilang saat ganti persona.** Preferensi bahasa tersimpan per persona, sehingga perpindahan persona mengembalikannya ke Indonesia. Sekarang bahasa adalah preferensi global dan tautan persona mempertahankan `/en/` di URL.
+- **Shortcut 1 tidak berfungsi.** Rute kosong untuk persona profesional dianggap falsy, sehingga tombol `1` tidak pernah mengarah ke beranda.
+- **Tes regresi.** Ditambahkan pemeriksaan storage bahasa global, shortcut persona, build mandiri, dan tombol baca nanti.
+
 ## v5.0.5
 
 Audit dengan konten asli terisi, plus penguatan pipeline build.

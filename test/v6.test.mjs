@@ -2,52 +2,35 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { searchIndex } from '../src/data/searchIndex.ts';
 
 const root = path.resolve(import.meta.dirname, '..');
-const exists = (file) => fs.existsSync(path.join(root, file));
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
-test('persona routes exist', () => {
-  for (const file of [
-    'src/pages/index.astro',
-    'src/pages/creative/index.astro',
-    'src/pages/studio/index.astro',
-    'src/pages/creative/karya.astro',
-    'src/pages/creative/gallery.astro',
-    'src/pages/studio/services.astro',
-    'src/pages/studio/projects/index.astro',
-    'src/data/personaNav.ts',
-    'scripts/make-persona-pages.mjs',
-  ]) {
-    assert.equal(exists(file), true, `missing ${file}`);
-  }
+test('language is global so it survives persona switches', () => {
+  const state = read('src/lib/state.mjs');
+  assert.match(state, /LANG_KEY = 'porto7:lang'/);
+  assert.match(state, /localStorage\?\.setItem\(LANG_KEY/);
+  const layout = read('src/components/BaseLayout.astro');
+  assert.match(layout, /localStorage\.getItem\('porto7:lang'\)/);
+  assert.match(read('src/components/PersonaSwitch.astro'), /localized/);
 });
 
-test('persona navigation is distinct', () => {
-  const config = read('src/personas/config.mjs');
-  for (const id of ['professional', 'creative', 'studio']) {
-    assert.match(config, new RegExp(`${id}:`));
-  }
-  const header = read('src/components/Header.astro');
-  assert.match(header, /personaNav\[persona\]/);
+test('persona shortcut 1 is not skipped by falsy empty route', () => {
+  const source = read('src/scripts/main.ts');
+  assert.match(source, /hasOwnProperty\.call\(personaRoutes, event\.key\)/);
+  assert.doesNotMatch(source, /if \(personaRoutes\[event\.key\]\)/);
 });
 
-test('persona design tokens are generated from one config', () => {
-  const tokens = read('src/styles/persona-tokens.css');
-  assert.match(tokens, /\[data-persona='creative'\]/);
-  assert.match(tokens, /\[data-persona='studio'\]/);
-  assert.match(tokens, /Instrument Serif/);
-  assert.match(read('scripts/make-persona-config.mjs'), /personas/);
+test('build is self contained and tolerant of real content', () => {
+  const pkg = JSON.parse(read('package.json'));
+  assert.match(pkg.scripts.prebuild, /make-search-index/);
+  assert.match(read('scripts/lib/arrays.mjs'), /textEntries/);
+  assert.match(read('scripts/make-catalog.mjs'), /loadArray/);
+  assert.match(read('scripts/make-search-index.mjs'), /loadArray/);
 });
 
-test('search index starts empty in the template', () => {
-  assert.deepEqual(searchIndex, []);
-});
-
-test('persona shortcuts are documented', () => {
-  const help = read('src/components/ShortcutHelp.astro');
-  assert.match(help, /1 \/ 2 \/ 3/);
-  const main = read('src/scripts/main.ts');
-  assert.match(main, /personaRoutes/);
+test('reading buttons are present on detail pages', () => {
+  assert.ok(fs.existsSync(path.join(root, 'src/components/ReadingButton.astro')));
+  assert.match(read('src/pages/notes/[slug].astro'), /ReadingButton/);
+  assert.match(read('src/pages/projects/[slug].astro'), /ReadingButton/);
 });

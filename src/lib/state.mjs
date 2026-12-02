@@ -46,10 +46,16 @@ export function setTheme(theme) {
   globalThis.document.dispatchEvent(new CustomEvent('porto:themechange', { detail: { theme: value } }));
 }
 
+const LANG_KEY = 'porto7:lang';
+
 export function setLang(lang) {
   const value = lang === 'en' ? 'en' : 'id';
   apply('lang', value);
-  persist('lang', value);
+  try {
+    globalThis.localStorage?.setItem(LANG_KEY, JSON.stringify(value));
+  } catch {
+    /* storage is optional */
+  }
   applyLabels();
 }
 

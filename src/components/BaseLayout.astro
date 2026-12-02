@@ -87,7 +87,14 @@ const schema = {
           };
           root.dataset.theme = root.dataset.theme || read('theme', 'light');
           const urlLang = root.dataset.urlLang || 'id';
-          root.dataset.lang = urlLang === 'en' ? 'en' : (read('lang', 'id') === 'en' ? 'en' : 'id');
+          let globalLang = 'id';
+          try {
+            const raw = localStorage.getItem('porto7:lang');
+            if (raw) globalLang = JSON.parse(raw) === 'en' ? 'en' : 'id';
+          } catch {
+            globalLang = read('lang', 'id') === 'en' ? 'en' : 'id';
+          }
+          root.dataset.lang = urlLang === 'en' ? 'en' : globalLang;
           root.lang = root.dataset.lang;
           root.dataset.season = read('season', 'auto');
           root.dataset.fontScale = read('fontScale', 'normal');

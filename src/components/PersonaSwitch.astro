@@ -29,6 +29,16 @@ const options = personaSwitchOptions();
   const dialog = document.getElementById('persona-switch') as HTMLDialogElement | null;
   const base = document.querySelector('meta[name="site-base"]')?.getAttribute('content') || '/templato1/';
   const current = document.documentElement.dataset.persona || 'professional';
+  const localized = document.documentElement.dataset.lang === 'en';
+
+  if (localized) {
+    document.querySelectorAll<HTMLAnchorElement>('.switch-option').forEach((option) => {
+      const href = option.getAttribute('href') || '';
+      if (href.startsWith(base) && !href.startsWith(`${base}en/`)) {
+        option.setAttribute('href', href.replace(base, `${base}en/`));
+      }
+    });
+  }
 
   function prefixOf(persona: string): string {
     return persona === 'professional' ? '' : `${persona}/`;
