@@ -66,6 +66,7 @@ export interface Note {
   date: string;
   minutes: number;
   sections: NoteSection[];
+  markdown?: string;
 }
 
 export interface TimelineItem {

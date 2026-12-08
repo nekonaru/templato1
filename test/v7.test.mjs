@@ -110,10 +110,10 @@ test('workspace and comparison pages read scoped state', () => {
   assert.match(personas, /data-allow-persona/);
 });
 
-test('design lint exempts lab and offline pages', () => {
+test('design lint exempts only the offline fallback', () => {
   const lint = read('scripts/design-lint.mjs');
-  assert.match(lint, /EXEMPT_H1/);
   assert.match(lint, /EXEMPT_SEO/);
+  assert.match(lint, /offline\\\.html/);
 });
 
 test('persona OG generator covers all three personas', () => {

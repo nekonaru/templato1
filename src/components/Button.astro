@@ -4,9 +4,19 @@ interface Props {
   variant?: 'default' | 'accent' | 'ghost';
   size?: 'sm' | 'md' | 'lg';
   class?: string;
+  id?: string;
+  type?: 'button' | 'submit' | 'reset';
+  disabled?: boolean;
+  title?: string;
+  target?: string;
+  rel?: string;
+  download?: boolean | string;
+  commandfor?: string;
+  command?: string;
+  'aria-label'?: string;
 }
 
-const { href, variant = 'default', size = 'md', class: className } = Astro.props;
+const { href, variant = 'default', size = 'md', class: className, ...rest } = Astro.props;
 const Tag = href ? 'a' : 'button';
 ---
 
@@ -14,6 +24,7 @@ const Tag = href ? 'a' : 'button';
   class:list={['ui-button', `ui-button--${variant}`, `ui-button--${size}`, className]}
   href={href}
   type={href ? undefined : 'button'}
+  {...rest}
 >
   <slot />
 </Tag>

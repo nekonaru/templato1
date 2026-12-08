@@ -1,3 +1,25 @@
+## v5.1.0
+
+Deeper integration between the existing components and faster navigation.
+
+### New features
+
+- **Instant navigation.** Every internal link is prefetched on hover.
+- **Living component lab.** The lab page now exercises Button, Card, Chip, SectionHeader, Stat, DataTable, Dialog, EmptyState, CompareSlider, and Markdown with real examples.
+- **Markdown notes.** Note entries accept an optional `markdown` field rendered by the Markdown component.
+- **Native invoker commands.** The lab dialog opens with `commandfor` and `command`, with a fallback for older browsers.
+
+### Improvements
+
+- **Hero title morph.** The three home pages share a named view transition, so the existing hero-title CSS now animates between personas.
+- **Button primitive.** Extra native attributes are forwarded, so it can be used for dialogs, links with targets, and disabled states.
+- **Bilingual analytics.** Stat labels switch language and numbers use Intl formatting.
+- **Honest audit rules.** The lab heading exemption is removed from design lint, accessibility audit, and the Lighthouse proxy.
+
+### Bug fixes
+
+- **Dead token.** Removed the unused glass token from data saver mode.
+
 ## v5.0.6
 
 State isolation and navigation fixes found by cross persona auditing.

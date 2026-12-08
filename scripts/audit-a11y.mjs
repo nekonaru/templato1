@@ -28,18 +28,16 @@ function check(file) {
   }
 
   const levels = [...html.matchAll(/<h([1-6])\b/g)].map((match) => Number(match[1]));
-  if (!/(?:^|\/)lab\/index\.html$/.test(name)) {
-    if (levels.filter((level) => level === 1).length !== 1) {
-      problems.push(`${name}: expected one h1, found ${levels.filter((level) => level === 1).length}`);
+  if (levels.filter((level) => level === 1).length !== 1) {
+    problems.push(`${name}: expected one h1, found ${levels.filter((level) => level === 1).length}`);
+  }
+  let previous = 0;
+  for (const level of levels) {
+    if (previous && level > previous + 1) {
+      problems.push(`${name}: heading jumps from h${previous} to h${level}`);
+      break;
     }
-    let previous = 0;
-    for (const level of levels) {
-      if (previous && level > previous + 1) {
-        problems.push(`${name}: heading jumps from h${previous} to h${level}`);
-        break;
-      }
-      previous = level;
-    }
+    previous = level;
   }
 
   const images = html.match(/<img\b[^>]*>/g) || [];

@@ -1,3 +1,25 @@
+## v5.1.0
+
+Integrasi lebih dalam antar komponen yang ada dan navigasi lebih cepat.
+
+### Fitur baru
+
+- **Navigasi instan.** Setiap tautan internal di-prefetch saat kursor diarahkan.
+- **Lab komponen hidup.** Halaman lab kini memakai Button, Card, Chip, SectionHeader, Stat, DataTable, Dialog, EmptyState, CompareSlider, dan Markdown dengan contoh nyata.
+- **Catatan Markdown.** Entri catatan menerima field `markdown` opsional yang dirender komponen Markdown.
+- **Invoker commands native.** Dialog lab dibuka dengan `commandfor` dan `command`, dengan fallback untuk browser lama.
+
+### Peningkatan
+
+- **Morph judul hero.** Ketiga beranda berbagi view transition bernama, sehingga CSS hero-title yang sudah ada kini benar benar beranimasi antar persona.
+- **Primitive Button.** Atribut native tambahan diteruskan, sehingga bisa dipakai untuk dialog, tautan bertarget, dan state disabled.
+- **Analytics dwibahasa.** Label statistik berganti bahasa dan angka memakai format Intl.
+- **Aturan audit jujur.** Pengecualian heading lab dihapus dari design lint, audit aksesibilitas, dan proxy Lighthouse.
+
+### Perbaikan bug
+
+- **Token mati.** Menghapus token glass yang tidak terpakai dari mode data saver.
+
 ## v5.0.6
 
 Perbaikan isolasi state dan navigasi dari audit lintas persona.

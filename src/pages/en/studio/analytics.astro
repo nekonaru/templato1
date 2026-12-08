@@ -14,9 +14,9 @@ import B from '~/components/B.astro';
 
   <section class="section">
     <div class="container stats-grid">
-      <div><span class="mono stat-label">Views</span><strong id="stat-total">0</strong></div>
-      <div><span class="mono stat-label">Days</span><strong id="stat-days">0</strong></div>
-      <div><span class="mono stat-label">Pages</span><strong id="stat-pages">0</strong></div>
+      <div><span class="mono stat-label"><span data-lang="id">Kunjungan</span><span data-lang="en">Views</span></span><strong id="stat-total">0</strong></div>
+      <div><span class="mono stat-label"><span data-lang="id">Hari</span><span data-lang="en">Days</span></span><strong id="stat-days">0</strong></div>
+      <div><span class="mono stat-label"><span data-lang="id">Halaman</span><span data-lang="en">Pages</span></span><strong id="stat-pages">0</strong></div>
     </div>
     <div class="container">
       <button id="stat-export" class="button" type="button">Export CSV</button>
@@ -28,15 +28,16 @@ import B from '~/components/B.astro';
 
 <script>
   import { stats } from '~/lib/analytics.mjs';
+  import { formatNumber } from '~/lib/format.mjs';
 
   (() => {
     const data = stats();
     const total = document.getElementById('stat-total');
     const days = document.getElementById('stat-days');
     const pages = document.getElementById('stat-pages');
-    if (total) total.textContent = String(data.total);
-    if (days) days.textContent = String(data.days);
-    if (pages) pages.textContent = String(Object.keys(data.pages).length);
+    if (total) total.textContent = formatNumber(data.total);
+    if (days) days.textContent = formatNumber(data.days);
+    if (pages) pages.textContent = formatNumber(Object.keys(data.pages).length);
     const list = document.getElementById('stat-list');
     const chart = document.getElementById('stat-chart');
     const ranked = (Object.entries(data.pages) as Array<[string, number]>)

@@ -8,6 +8,10 @@ export default defineConfig({
   base,
   trailingSlash: 'always',
   integrations: [sitemap()],
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: 'hover',
+  },
   build: {
     inlineStylesheets: 'auto',
   },

@@ -11,7 +11,6 @@ if (!fs.existsSync(dist)) {
 
 const problems = [];
 
-const EXEMPT_H1 = /(?:^|\/)lab\/index\.html$/;
 const EXEMPT_SEO = /^offline\.html$/;
 
 function walk(dir) {
@@ -25,10 +24,8 @@ function walk(dir) {
 function check(file) {
   const html = fs.readFileSync(file, 'utf8');
   const name = path.relative(dist, file).replace(/\\/g, '/');
-  if (!EXEMPT_H1.test(name)) {
-    const h1 = (html.match(/<h1\b/g) || []).length;
-    if (h1 !== 1) problems.push(`${name}: expected 1 h1, found ${h1}`);
-  }
+  const h1 = (html.match(/<h1\b/g) || []).length;
+  if (h1 !== 1) problems.push(`${name}: expected 1 h1, found ${h1}`);
   if (!EXEMPT_SEO.test(name)) {
     if (!html.includes('<meta name="description"')) problems.push(`${name}: missing description`);
     if (!html.includes('rel="canonical"')) problems.push(`${name}: missing canonical`);

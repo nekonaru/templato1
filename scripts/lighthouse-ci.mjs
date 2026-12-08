@@ -118,7 +118,7 @@ for (const page of pages) {
   const lang = htmlTag && htmlTag[0].match(/\blang\s*=\s*["']([^"']+)["']/i);
   if (!lang || !lang[1].trim()) missing.push('lang');
   const h1Count = (html.match(/<h1\b/gi) || []).length;
-  if (!/(?:^|\/)lab\/index\.html$/.test(page) && h1Count !== 1) missing.push(`one h1 (found ${h1Count})`);
+  if (h1Count !== 1) missing.push(`one h1 (found ${h1Count})`);
 
   if (missing.length) {
     failures.push(`${page}: ${missing.join(', ')}`);

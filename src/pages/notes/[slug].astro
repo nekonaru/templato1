@@ -5,6 +5,7 @@ import B from '~/components/B.astro';
 import ReadingProgress from '~/components/ReadingProgress.astro';
 import FavoriteButton from '~/components/FavoriteButton.astro';
 import ReadingButton from '~/components/ReadingButton.astro';
+import Markdown from '~/components/Markdown.astro';
 import ShareButton from '~/components/ShareButton.astro';
 import SpeechButton from '~/components/SpeechButton.astro';
 import { notes } from '~/data/notes';
@@ -52,6 +53,7 @@ const { note } = Astro.props;
           )}
         </section>
       ))}
+      {note.markdown && <Markdown content={note.markdown} />}
       <aside class="note-callout">
         <Icon name="sparkles" size={22} />
         <p><B id="Pesan penutup: kuncinya adalah kesabaran dan kemauan untuk bereksperimen. Jangan takut gagal pada percobaan pertama."

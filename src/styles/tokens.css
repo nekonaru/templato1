@@ -136,7 +136,6 @@
   html[data-density='compact'] { --space-5: 1rem; --space-6: 1.5rem; --space-7: 2rem; --space-8: 3rem; --space-9: 4.5rem; }
   html[data-density='spacious'] { --space-5: 2rem; --space-6: 3rem; --space-7: 4rem; --space-8: 6rem; --space-9: 9rem; }
   html[data-contrast='high'] { --muted: var(--ink); --line: var(--ink); }
-  html[data-data='saver'] { --glass: var(--surface); }
 
   html[data-focus='true'] .site-header,
   html[data-focus='true'] .site-footer,

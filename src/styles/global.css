@@ -20,6 +20,10 @@
   animation-duration: 420ms;
 }
 
+.hero-title {
+  view-transition-name: hero-title;
+}
+
 @supports (animation-timeline: view()) {
   .chapter-reveal {
     animation: chapter-in linear both;

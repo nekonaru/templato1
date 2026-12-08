@@ -1,9 +1,44 @@
 ---
 import BaseLayout from '~/components/BaseLayout.astro';
 import B from '~/components/B.astro';
+import Button from '~/components/Button.astro';
+import Card from '~/components/Card.astro';
+import Chip from '~/components/Chip.astro';
+import SectionHeader from '~/components/SectionHeader.astro';
+import Stat from '~/components/Stat.astro';
+import DataTable from '~/components/DataTable.astro';
+import Dialog from '~/components/Dialog.astro';
+import EmptyState from '~/components/EmptyState.astro';
+import CompareSlider from '~/components/CompareSlider.astro';
+import Markdown from '~/components/Markdown.astro';
 import FavoriteButton from '~/components/FavoriteButton.astro';
 import ShareButton from '~/components/ShareButton.astro';
 import PhilosophyDiagram from '~/components/PhilosophyDiagram.astro';
+import cover from '~/assets/placeholder-cover.jpg';
+import portrait from '~/assets/placeholder-portrait.png';
+
+const sampleMarkdown = `## Markdown demo
+
+This paragraph comes from the **Markdown** renderer.
+
+- Lists work
+- Inline \`code\` works
+
+\`\`\`js
+const total = 1 + 1;
+\`\`\`
+`;
+
+const columns = [
+  { key: 'name', label: 'Name' },
+  { key: 'value', label: 'Value' },
+  { key: 'use', label: 'Use' },
+];
+const rows = [
+  { name: '--space-4', value: '1rem', use: 'Base gap' },
+  { name: '--step-0', value: 'clamp', use: 'Body text' },
+  { name: '--radius', value: '2px', use: 'Controls' },
+];
 ---
 
 <BaseLayout title="Component lab | Your Name" description="A catalog of interface components used across the site.">
@@ -17,32 +52,70 @@ import PhilosophyDiagram from '~/components/PhilosophyDiagram.astro';
 
   <section class="section">
     <div class="container lab-grid">
-      <div>
-        <h2><B id="Tombol" en="Buttons" /></h2>
+      <Card>
+        <SectionHeader eyebrow="01 / Actions" id="Tombol" en="Buttons" />
         <div class="row">
-          <button class="button" type="button">Default</button>
-          <button class="button button--accent" type="button">Accent</button>
-          <button class="button" type="button" disabled>Disabled</button>
+          <Button>Default</Button>
+          <Button variant="accent">Accent</Button>
+          <Button variant="ghost">Ghost</Button>
+          <Button size="sm">Small</Button>
+          <Button size="lg">Large</Button>
+          <Button href="#bottom">As link</Button>
           <FavoriteButton id="lab-favorite" />
           <ShareButton />
         </div>
-      </div>
-      <div>
-        <h2><B id="Label" en="Chips" /></h2>
-        <div class="row"><span class="chip">Default</span><span class="chip chip--accent">Accent</span></div>
-      </div>
-      <div>
-        <h2><B id="Tipografi" en="Typography" /></h2>
-        <h1>Heading one</h1>
-        <h2>Heading two</h2>
-        <h3>Heading three</h3>
-        <p class="lede">A short lede paragraph for introductory copy.</p>
-        <p class="mono">MONOSPACE / LABEL / 2026</p>
-      </div>
-      <div>
-        <h2><B id="Diagram" en="Diagram" /></h2>
+      </Card>
+
+      <Card>
+        <SectionHeader eyebrow="02 / Labels" id="Label" en="Chips" />
+        <div class="row">
+          <Chip>Default</Chip>
+          <Chip tone="accent">Accent</Chip>
+        </div>
+      </Card>
+
+      <Card>
+        <SectionHeader eyebrow="03 / Numbers" id="Statistik" en="Stats" />
+        <div class="row stats-row">
+          <Stat label="Pages" value="210" />
+          <Stat label="Tests" value="56" />
+          <Stat label="Personas" value="3" />
+        </div>
+      </Card>
+
+      <Card>
+        <SectionHeader eyebrow="04 / Table" id="Tabel" en="Table" />
+        <DataTable columns={columns} rows={rows} />
+      </Card>
+
+      <Card>
+        <SectionHeader eyebrow="05 / Overlay" id="Dialog" en="Dialog" />
+        <Button commandfor="lab-dialog" command="show-modal">Open dialog</Button>
+        <Dialog id="lab-dialog" label="Lab dialog">
+          <h2>Native dialog</h2>
+          <p class="text-muted">Opened with the HTML invoker commands API, closed with the close button or Escape.</p>
+        </Dialog>
+      </Card>
+
+      <Card>
+        <SectionHeader eyebrow="06 / Empty" id="Keadaan kosong" en="Empty state" />
+        <EmptyState id="Nothing here yet." en="Nothing here yet." file="src/pages/lab.astro" />
+      </Card>
+
+      <Card>
+        <SectionHeader eyebrow="07 / Compare" id="Perbandingan" en="Comparison" />
+        <CompareSlider before={cover.src} after={portrait.src} beforeLabel="Cover" afterLabel="Portrait" />
+      </Card>
+
+      <Card>
+        <SectionHeader eyebrow="08 / Markdown" id="Markdown" en="Markdown" />
+        <Markdown content={sampleMarkdown} toc />
+      </Card>
+
+      <Card>
+        <SectionHeader eyebrow="09 / Diagram" id="Diagram" en="Diagram" />
         <PhilosophyDiagram />
-      </div>
+      </Card>
     </div>
   </section>
 
@@ -61,7 +134,7 @@ import PhilosophyDiagram from '~/components/PhilosophyDiagram.astro';
         <p style="font-size: var(--step-2)">Step 2</p>
         <p style="font-size: var(--step-3)">Step 3</p>
       </div>
-      <div class="row">
+      <div class="row" id="bottom">
         <span class="chip">radius sm</span>
         <span class="chip" style="border-radius: var(--radius)">radius</span>
         <span class="chip" style="border-radius: var(--radius-lg)">radius lg</span>
@@ -70,12 +143,27 @@ import PhilosophyDiagram from '~/components/PhilosophyDiagram.astro';
   </section>
 </BaseLayout>
 
+<script>
+  // Fallback for browsers without the invoker commands API.
+  if (!('commandForElement' in HTMLButtonElement.prototype)) {
+    document.querySelectorAll<HTMLButtonElement>('[commandfor]').forEach((button) => {
+      if (button.dataset.commandBound === 'true') return;
+      button.dataset.commandBound = 'true';
+      button.addEventListener('click', () => {
+        const target = document.getElementById(button.getAttribute('commandfor') || '') as HTMLDialogElement | null;
+        if (target && typeof target.showModal === 'function') target.showModal();
+      });
+    });
+  }
+</script>
+
 <style>
   .token-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: var(--space-3); margin-block: var(--space-5); }
   .swatch { min-block-size: 7rem; display: grid; place-items: end start; padding: var(--space-3); }
   .swatch .mono { font-size: 0.68rem; }
   .token-scale { display: grid; gap: var(--space-2); margin-block-end: var(--space-5); font-family: var(--font-display); }
-  .lab-grid { display: grid; gap: var(--space-8); }
-  .row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
-  h1, h2, h3 { margin-block-end: var(--space-3); }
+  .lab-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: var(--space-6); }
+  .row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; margin-block-start: var(--space-4); }
+  .stats-row { align-items: stretch; }
+  h2 { margin-block-end: var(--space-3); }
 </style>
