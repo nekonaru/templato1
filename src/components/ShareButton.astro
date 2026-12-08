@@ -6,7 +6,7 @@ interface Props {
 const { class: className } = Astro.props;
 ---
 
-<button type="button" class:list={['action-button', className]} data-share aria-label="Share this page">
+<button type="button" class:list={['action-button', className]} data-share>
   <span aria-hidden="true">&#8599;</span>
   <span data-user-label="share">Bagikan</span>
 </button>

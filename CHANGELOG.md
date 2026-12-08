@@ -1,3 +1,10 @@
+## v5.1.1
+
+### Bug fixes
+
+- **Lab contrast.** Swatch labels now sit on a surface background, so they stay readable whatever accent colour is active.
+- **Share button name.** Removed a hardcoded aria-label that did not match the visible button text.
+
 ## v5.1.0
 
 Deeper integration between the existing components and faster navigation.

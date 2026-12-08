@@ -1,3 +1,10 @@
+## v5.1.1
+
+### Perbaikan bug
+
+- **Kontras lab.** Label swatch kini di atas latar surface, sehingga tetap terbaca apa pun warna aksen yang aktif.
+- **Nama tombol share.** Menghapus aria-label statis yang tidak cocok dengan teks tombol yang terlihat.
+
 ## v5.1.0
 
 Integrasi lebih dalam antar komponen yang ada dan navigasi lebih cepat.
