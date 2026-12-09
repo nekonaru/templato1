@@ -183,7 +183,10 @@ function initGuestbook(): void {
 
   const render = () => {
     list.replaceChildren();
-    (guestbook.all() as Array<{ name?: string; message?: string; at?: string }>).forEach((entry, index: number) => {
+    (guestbook.all() as Array<{ name?: string; message?: string; at?: string; hidden?: boolean }>)
+      .map((entry, index: number) => ({ entry, index }))
+      .filter(({ entry }) => !entry.hidden)
+      .forEach(({ entry, index }) => {
       const item = document.createElement('li');
       const text = document.createElement('p');
       text.textContent = String(entry.message || '');

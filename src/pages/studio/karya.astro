@@ -5,10 +5,12 @@ import BaseLayout from '~/components/BaseLayout.astro';
 import B from '~/components/B.astro';
 import Icon from '~/components/Icon.astro';
 import Reveal from '~/components/Reveal.astro';
-import { creativeWorks } from '~/data/creative';
+import { creativeWorks as allWorks } from '~/data/creative';
+import { published } from '~/lib/content.mjs';
 import { ui } from '~/i18n/ui';
 import type { CreativeWork } from '~/types';
 
+const creativeWorks = published(allWorks);
 const categories: Array<CreativeWork['category'] | 'all'> = ['all', 'musik', 'digital', 'tulisan'];
 const audioUrl = import.meta.env.PUBLIC_AUDIO_URL || '';
 const musicWorks = creativeWorks.filter((work) => work.category === 'musik');

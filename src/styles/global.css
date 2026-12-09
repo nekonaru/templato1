@@ -241,6 +241,10 @@
 
   html[data-data='saver'] img { filter: saturate(0.9) contrast(1.02); }
 
+  /* Article text keeps a comfortable rhythm even when list density is compact. */
+  html[data-density='compact'] .article-body,
+  html[data-density='compact'] .markdown-body { --space-5: 1.5rem; --space-6: 2rem; }
+
   img[loading='lazy'] { background: var(--surface-2); }
 
   @media print {

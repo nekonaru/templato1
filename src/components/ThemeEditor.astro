@@ -1,0 +1,241 @@
+---
+---
+
+<section class="theme-widget" data-theme-editor aria-labelledby="theme-title">
+  <h2 id="theme-title" class="theme-title">
+    <span data-lang="id">Editor tema</span><span data-lang="en">Theme editor</span>
+  </h2>
+  <p class="theme-hint">
+    <span data-lang="id">Ubah warna utama dan lihat hasilnya langsung.</span>
+    <span data-lang="en">Tune the key colors and preview them live.</span>
+  </p>
+
+  <div class="theme-fields">
+    <label class="theme-field">
+      <span class="theme-field-name"><span data-lang="id">Aksen</span><span data-lang="en">Accent</span></span>
+      <span class="theme-field-control">
+        <input type="color" data-theme-var="--accent" />
+        <code data-theme-value="--accent"></code>
+      </span>
+    </label>
+    <label class="theme-field">
+      <span class="theme-field-name"><span data-lang="id">Kertas</span><span data-lang="en">Paper</span></span>
+      <span class="theme-field-control">
+        <input type="color" data-theme-var="--paper" />
+        <code data-theme-value="--paper"></code>
+      </span>
+    </label>
+    <label class="theme-field">
+      <span class="theme-field-name"><span data-lang="id">Tinta</span><span data-lang="en">Ink</span></span>
+      <span class="theme-field-control">
+        <input type="color" data-theme-var="--ink" />
+        <code data-theme-value="--ink"></code>
+      </span>
+    </label>
+  </div>
+
+  <div class="theme-actions">
+    <button class="theme-action" type="button" data-theme-apply><span data-lang="id">Terapkan</span><span data-lang="en">Apply</span></button>
+    <button class="theme-action" type="button" data-theme-reset><span data-lang="id">Atur ulang</span><span data-lang="en">Reset</span></button>
+    <button class="theme-action" type="button" data-theme-copy><span data-lang="id">Salin CSS</span><span data-lang="en">Copy CSS</span></button>
+  </div>
+
+  <p class="theme-status" data-theme-status hidden>
+    <span data-lang="id" data-theme-status-id></span>
+    <span data-lang="en" data-theme-status-en></span>
+  </p>
+</section>
+
+<script>
+// @ts-nocheck
+  (() => {
+    const NAME = 'themeOverride';
+    const VARS = ['--accent', '--paper', '--ink'];
+    const baseline = new Map();
+
+    function key() {
+      const persona = document.documentElement.dataset.persona || 'professional';
+      return `porto7:${persona}:${NAME}`;
+    }
+
+    function readOverride() {
+      try {
+        const raw = localStorage.getItem(key());
+        if (raw === null) return {};
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function writeOverride(values) {
+      try {
+        localStorage.setItem(key(), JSON.stringify(values));
+      } catch {
+        /* storage is optional */
+      }
+    }
+
+    function computed(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function toHex(value) {
+      const input = String(value || '').trim().toLowerCase();
+      if (/^#[0-9a-f]{6}$/.test(input)) return input;
+      if (/^#[0-9a-f]{3}$/.test(input)) {
+        return `#${input.slice(1).split('').map((character) => character + character).join('')}`;
+      }
+      const match = input.match(/^rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/);
+      if (match) {
+        return `#${match.slice(1, 4).map((part) => Math.min(255, Number(part)).toString(16).padStart(2, '0')).join('')}`;
+      }
+      return '';
+    }
+
+    function captureBaseline() {
+      VARS.forEach((name) => {
+        if (!baseline.has(name)) baseline.set(name, document.documentElement.style.getPropertyValue(name));
+      });
+    }
+
+    function syncValueLabel(root, name, value) {
+      const label = root.querySelector(`[data-theme-value="${name}"]`);
+      if (label) label.textContent = value || '';
+    }
+
+    function syncInputs(root) {
+      root.querySelectorAll('[data-theme-var]').forEach((input) => {
+        const name = input.dataset.themeVar;
+        const hex = toHex(computed(name));
+        if (hex) input.value = hex;
+        syncValueLabel(root, name, input.value);
+      });
+    }
+
+    function collect(root) {
+      const values = {};
+      root.querySelectorAll('[data-theme-var]').forEach((input) => {
+        values[input.dataset.themeVar] = input.value;
+      });
+      return values;
+    }
+
+    function cssBlock(values) {
+      const lines = VARS.map((name) => `  ${name}: ${values[name] || ''};`);
+      return `:root {\n${lines.join('\n')}\n}`;
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(text);
+      const helper = document.createElement('textarea');
+      helper.value = text;
+      helper.setAttribute('readonly', '');
+      helper.style.position = 'fixed';
+      helper.style.opacity = '0';
+      document.body.append(helper);
+      helper.select();
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch {
+        ok = false;
+      }
+      helper.remove();
+      return ok ? Promise.resolve() : Promise.reject(new Error('copy failed'));
+    }
+
+    function showStatus(root, kind) {
+      const messages = {
+        saved: { id: 'Tersimpan.', en: 'Saved.' },
+        reset: { id: 'Direset.', en: 'Reset.' },
+        copied: { id: 'CSS tersalin.', en: 'CSS copied.' },
+        failed: { id: 'Gagal menyalin.', en: 'Copy failed.' },
+      };
+      const message = messages[kind];
+      const wrap = root.querySelector('[data-theme-status]');
+      const idTarget = root.querySelector('[data-theme-status-id]');
+      const enTarget = root.querySelector('[data-theme-status-en]');
+      if (!message || !wrap || !idTarget || !enTarget) return;
+      idTarget.textContent = message.id;
+      enTarget.textContent = message.en;
+      wrap.hidden = false;
+      window.clearTimeout(root.themeStatusTimer);
+      root.themeStatusTimer = window.setTimeout(() => { wrap.hidden = true; }, 2400);
+    }
+
+    function bind(root) {
+      captureBaseline();
+
+      const override = readOverride();
+      VARS.forEach((name) => {
+        const value = override[name];
+        if (typeof value === 'string' && value) document.documentElement.style.setProperty(name, value);
+      });
+      syncInputs(root);
+
+      root.querySelectorAll('[data-theme-var]').forEach((input) => {
+        input.addEventListener('input', () => {
+          const name = input.dataset.themeVar;
+          document.documentElement.style.setProperty(name, input.value);
+          syncValueLabel(root, name, input.value);
+        });
+      });
+
+      root.querySelector('[data-theme-apply]')?.addEventListener('click', () => {
+        writeOverride(collect(root));
+        showStatus(root, 'saved');
+      });
+
+      root.querySelector('[data-theme-reset]')?.addEventListener('click', () => {
+        VARS.forEach((name) => {
+          const value = baseline.get(name) || '';
+          if (value) document.documentElement.style.setProperty(name, value);
+          else document.documentElement.style.removeProperty(name);
+        });
+        try {
+          localStorage.removeItem(key());
+        } catch {
+          /* storage is optional */
+        }
+        syncInputs(root);
+        showStatus(root, 'reset');
+      });
+
+      root.querySelector('[data-theme-copy]')?.addEventListener('click', () => {
+        copyText(cssBlock(collect(root)))
+          .then(() => showStatus(root, 'copied'))
+          .catch(() => showStatus(root, 'failed'));
+      });
+    }
+
+    function init() {
+      document.querySelectorAll('[data-theme-editor]').forEach((root) => {
+        if (root.dataset.themeBound === 'bound') return;
+        root.dataset.themeBound = 'bound';
+        bind(root);
+      });
+    }
+
+    document.addEventListener('astro:page-load', init);
+    init();
+  })();
+</script>
+
+<style>
+  .theme-widget { display: grid; gap: var(--space-4); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .theme-title { margin: 0; font-size: var(--step-1); font-family: var(--font-display); font-weight: 600; }
+  .theme-hint { margin: 0; color: var(--muted); font-size: var(--step--1); }
+  .theme-fields { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
+  .theme-field { display: grid; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
+  .theme-field-name { color: var(--muted); font-size: var(--step--1); }
+  .theme-field-control { display: flex; align-items: center; gap: var(--space-2); }
+  .theme-field input[type='color'] { inline-size: 2.5rem; block-size: 2rem; padding: 0; border: 1px solid var(--line); border-radius: var(--radius); background: transparent; cursor: pointer; }
+  .theme-field code { color: var(--muted); font-family: var(--font-mono); font-size: var(--step--1); }
+  .theme-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .theme-action { min-block-size: 40px; padding: var(--space-2) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); color: var(--text); font: inherit; font-size: var(--step--1); font-weight: 600; cursor: pointer; }
+  .theme-action:hover { border-color: var(--accent); color: var(--accent); }
+  .theme-action[data-theme-apply] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+  .theme-status { margin: 0; color: var(--accent); font-size: var(--step--1); }
+</style>

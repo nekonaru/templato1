@@ -7,7 +7,11 @@ import Reveal from '~/components/Reveal.astro';
 import GalleryGrid from '~/components/GalleryGrid.astro';
 import Lightbox from '~/components/Lightbox.astro';
 import Slideshow from '~/components/Slideshow.astro';
-import { gallery } from '~/data/gallery';
+import PhotoMap from '~/components/PhotoMap.astro';
+import { gallery as allGallery } from '~/data/gallery';
+import { published } from '~/lib/content.mjs';
+
+const gallery = published(allGallery);
 
 const slides = await Promise.all(
   gallery.map(async (item) => {
@@ -29,6 +33,7 @@ const slides = await Promise.all(
   <section class="section">
     <div class="container">
       <Reveal><GalleryGrid /></Reveal>
+      <PhotoMap photos={gallery} />
       <div class="gallery-cta">
         <Slideshow items={slides} />
         <p class="text-muted"><B id="Suka dengan sudut pandang ini? Ikuti karya terbaru di Instagram." en="Like this point of view? Follow the latest work on Instagram." /></p>

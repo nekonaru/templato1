@@ -1,0 +1,52 @@
+---
+import B from './B.astro';
+
+interface Props {
+  photos: Array<{ id: string; title: string; lat?: number; lng?: number }>;
+}
+
+const { photos } = Astro.props;
+const points = (photos || []).filter((photo) => typeof photo.lat === 'number' && typeof photo.lng === 'number');
+const width = 800;
+const height = 320;
+const pad = 48;
+const lats = points.map((photo) => Number(photo.lat));
+const lngs = points.map((photo) => Number(photo.lng));
+const minLat = Math.min(...lats);
+const maxLat = Math.max(...lats);
+const minLng = Math.min(...lngs);
+const maxLng = Math.max(...lngs);
+const project = (lat: number, lng: number) => ({
+  x: pad + ((lng - minLng) / (maxLng - minLng || 1)) * (width - pad * 2),
+  y: pad + ((maxLat - lat) / (maxLat - minLat || 1)) * (height - pad * 2),
+});
+---
+
+{points.length > 0 && (
+  <section class="photo-map">
+    <h2 class="mono">Photo map</h2>
+    <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Photo locations">
+      <rect x="0" y="0" width={width} height={height} class="map-frame" />
+      {points.map((photo) => {
+        const { x, y } = project(Number(photo.lat), Number(photo.lng));
+        return (
+          <a href={`#${photo.id}`}>
+            <circle cx={x} cy={y} r="7" class="map-dot" />
+            <text x={x + 12} y={y + 4} class="map-label">{photo.title}</text>
+            <title>{photo.title}</title>
+          </a>
+        );
+      })}
+    </svg>
+    <p class="text-muted"><B id="Klik titik untuk membuka foto." en="Click a dot to open the photo." /></p>
+  </section>
+)}
+
+<style>
+  .photo-map { margin-block-start: var(--space-8); }
+  .photo-map svg { inline-size: 100%; block-size: auto; border: 1px solid var(--line); background: var(--surface); }
+  .map-frame { fill: none; stroke: var(--line); stroke-width: 1; }
+  .map-dot { fill: var(--accent); opacity: 0.85; }
+  .map-dot:hover { opacity: 1; }
+  .map-label { fill: var(--muted); font-family: var(--font-mono); font-size: 10px; }
+</style>

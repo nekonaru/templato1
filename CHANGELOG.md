@@ -1,3 +1,46 @@
+## v6.0.0
+
+A large feature release across content, media, personalization, discovery, and the build pipeline.
+
+### New features
+
+- **Tag system.** Tag pages, tag chips on detail pages, related content, and RSS per tag.
+- **Drafts and scheduling.** `draft` and `publishAt` fields keep entries out of production builds.
+- **Series navigation.** Previous and next links between notes.
+- **Reading position.** Resume where you stopped on each note, per persona.
+- **Markdown extensions.** Tables, callouts, footnotes, task lists, duplicate heading ids, and lightweight code highlighting.
+- **Gallery layouts.** Grid, masonry, and justified, remembered per persona.
+- **Photo map.** Optional coordinates rendered as a simple SVG map.
+- **Lightbox tools.** Fullscreen, download, and share.
+- **Slideshow interval.** Choose 2, 4, or 6 seconds.
+- **Theme presets.** Sepia, midnight, and contrast join light and dark.
+- **Font pair selector.** Five combinations stored per persona.
+- **Reading mode.** Distraction free layout.
+- **Mood journal.** Daily mood and note with a year heatmap and streak.
+- **Focus stats.** Sessions and a 14 day chart.
+- **Shortcut editor.** Rebind keys with conflict detection.
+- **Theme editor.** Live accent, paper, and ink editing with CSS export.
+- **Command palette prefixes.** `>` for actions, `/` for pages, `#` for content.
+- **Workspace transfer.** Copy scoped data from another persona with confirmation.
+- **Storage quota and backup reminder.**
+- **Guestbook moderation.** Hide or show entries from the workspace.
+- **Service worker update toast** with a reload action.
+- **Toast queue.** Messages display in order, with an optional action.
+- **Manifest shortcuts.** Workspace, gallery, and search from the app icon.
+- **Per persona sitemaps** and a meta coverage audit.
+
+### Improvements
+
+- **Self contained build.** Sitemap splitting runs automatically after build.
+- **Global language.** Language persists across personas, pages, and tabs.
+- **Article rhythm.** Compact density no longer squeezes article text.
+- **RSS and structured data.** Feeds respect drafts, and detail pages emit Article or CreativeWork JSON-LD.
+
+### Bug Fixes
+
+- **Related content filter.** Items without an id are no longer dropped.
+- **Persona shortcut 1.** The empty professional route is no longer treated as falsy.
+
 ## v5.1.1
 
 ### Bug fixes

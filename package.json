@@ -1,6 +1,6 @@
 {
   "name": "templato1",
-  "version": "5.1.1",
+  "version": "6.0.0",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -9,6 +9,7 @@
     "dev": "astro dev",
     "prebuild": "node scripts/make-persona-config.mjs && node scripts/make-catalog.mjs && node scripts/make-search-index.mjs && node scripts/make-persona-pages.mjs && node scripts/make-en-pages.mjs",
     "build": "astro build",
+    "postbuild": "node scripts/split-sitemap.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "test": "node --test --experimental-test-coverage --test-coverage-lines=70 --test-coverage-functions=70 --test-coverage-branches=60 test/*.test.mjs",
@@ -29,6 +30,7 @@
     "scaffold": "node scripts/scaffold.mjs",
     "validate:content": "node scripts/validate-content.mjs",
     "audit:a11y": "node scripts/audit-a11y.mjs",
+    "audit:meta": "node scripts/audit-meta.mjs",
     "i18n:parity": "node scripts/i18n-check.mjs",
     "i18n:coverage": "node scripts/i18n-check.mjs",
     "og": "node scripts/make-persona-config.mjs && node scripts/make-og.mjs && node scripts/make-icons.mjs && node scripts/make-page-og.mjs && node scripts/make-catalog.mjs && node scripts/make-search-index.mjs && node scripts/make-persona-pages.mjs && node scripts/make-en-pages.mjs && node scripts/make-persona-og.mjs && node scripts/design-lint.mjs",

@@ -1,6 +1,7 @@
 import { gallery } from '~/data/gallery';
 import { bindDocument, bindOnce, currentLang, pick } from '../lib/locale.mjs';
 import { albumOf } from '~/data/albums';
+import { createStorage } from '../lib/core/storage.mjs';
 
 const dialog = document.getElementById('lightbox') as HTMLDialogElement | null;
 const image = document.getElementById('lightbox-image') as HTMLImageElement | null;
@@ -61,6 +62,44 @@ function init(): void {
   document.querySelectorAll<HTMLButtonElement>('[data-gallery-index]').forEach((button) => {
     bindOnce(button, 'click', () => open(Number(button.dataset.galleryIndex)), 'lightboxBound');
   });
+
+  const grid = document.getElementById('gallery-grid');
+  const layoutButtons = document.querySelectorAll<HTMLButtonElement>('[data-gallery-layout]');
+  const applyLayout = (layout: string) => {
+    if (grid) grid.dataset.layout = layout;
+    layoutButtons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.galleryLayout === layout)));
+  };
+  if (layoutButtons.length) {
+    const storage = createStorage();
+    applyLayout(String(storage.get('galleryLayout') || 'grid'));
+    layoutButtons.forEach((button) => {
+      bindOnce(button, 'click', () => {
+        const layout = button.dataset.galleryLayout || 'grid';
+        applyLayout(layout);
+        storage.set('galleryLayout', layout);
+      }, 'galleryLayoutBound');
+    });
+  }
+
+  bindOnce(document.getElementById('lightbox-fullscreen'), 'click', () => {
+    const stage = document.getElementById('lightbox-stage');
+    if (!document.fullscreenElement) stage?.requestFullscreen?.().catch(() => {});
+    else document.exitFullscreen?.().catch(() => {});
+  }, 'lightboxFullscreenBound');
+
+  bindOnce(document.getElementById('lightbox-download'), 'click', () => {
+    if (!image?.src) return;
+    const link = document.createElement('a');
+    link.href = image.src;
+    link.download = `photo-${current + 1}`;
+    link.click();
+  }, 'lightboxDownloadBound');
+
+  bindOnce(document.getElementById('lightbox-share'), 'click', () => {
+    const url = window.location.href;
+    if (navigator.share) navigator.share({ title: document.title, url }).catch(() => {});
+    else navigator.clipboard?.writeText(url).catch(() => {});
+  }, 'lightboxShareBound');
 
   bindOnce(document.getElementById('lightbox-close'), 'click', () => dialog.close(), 'lightboxCloseBound');
   bindOnce(document.getElementById('lightbox-prev'), 'click', () => step(-1), 'lightboxPrevBound');

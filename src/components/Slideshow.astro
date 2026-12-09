@@ -14,6 +14,11 @@ const { items } = Astro.props;
     <div class="slide-controls">
       <button id="slide-prev" type="button" aria-label="Previous">&#8592;</button>
       <button id="slide-play" type="button" aria-label="Play or pause">II</button>
+      <select id="slide-interval" aria-label="Interval">
+        <option value="2000">2s</option>
+        <option value="4000" selected>4s</option>
+        <option value="6000">6s</option>
+      </select>
       <button id="slide-next" type="button" aria-label="Next">&#8594;</button>
       <button id="slide-close" type="button" aria-label="Close">&times;</button>
     </div>
@@ -52,11 +57,20 @@ const { items } = Astro.props;
       render();
     }
 
+    const interval = document.getElementById('slide-interval');
+    const delay = () => Number(interval?.value || 4000);
+
     function start() {
       if (timer) return;
-      timer = setInterval(() => step(1), 4000);
+      timer = setInterval(() => step(1), delay());
       play.textContent = 'II';
     }
+
+    interval?.addEventListener('change', () => {
+      if (!timer) return;
+      clearInterval(timer);
+      timer = setInterval(() => step(1), delay());
+    });
 
     function stop() {
       if (timer) clearInterval(timer);

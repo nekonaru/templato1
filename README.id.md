@@ -60,7 +60,29 @@ Konten disimpan dalam file data bertipe dan koleksi JSON. Gambar dioptimalkan sa
 | **Halaman konten** | Tentang, pendidikan, keahlian, proyek, galeri, catatan, karya, manifesto, dan lainnya |
 | **Empty state** | Setiap daftar menjelaskan apa yang harus ditambah dan file mana yang diedit |
 | **Kontak** | Form dengan honeypot, fallback email, tombol salin, dan tautan sosial |
-| **Ruang kerja** | Koleksi, preferensi, ekspor, impor, dan reset per persona |
+| **Ruang kerja** | Koleksi, preferensi, widget, ekspor, impor, transfer, dan reset per persona |
+| **Tag** | Indeks tag global dan halaman per tag untuk proyek, catatan, karya, dan foto |
+| **Catatan Markdown** | Tabel, callout, footnote, task list, dan highlighting kode ringan |
+
+### Mesin konten
+
+| Fitur | Deskripsi |
+|-------|-----------|
+| **Draft dan jadwal** | Entri dengan `draft: true` atau `publishAt` di masa depan tidak ikut build produksi |
+| **Navigasi seri** | Tautan sebelumnya dan berikutnya antar catatan dalam satu seri |
+| **Konten terkait** | Saran berdasarkan tag dan kategori yang sama |
+| **Posisi baca** | Lanjutkan dari tempat terakhir di setiap catatan, per persona |
+| **Scroll spy daftar isi** | Bagian aktif disorot saat menggulir |
+| **Feed per tag** | RSS per tag selain feed catatan utama |
+
+### Media
+
+| Fitur | Deskripsi |
+|-------|-----------|
+| **Layout galeri** | Mode kisi, masonry, dan rata, diingat per persona |
+| **Peta foto** | Latitude dan longitude opsional digambar pada peta SVG sederhana |
+| **Alat lightbox** | Fullscreen, unduh, bagikan, zoom, dan navigasi keyboard |
+| **Kontrol slideshow** | Putar, jeda, dan interval yang bisa dipilih |
 
 ### Antarmuka
 
@@ -68,9 +90,10 @@ Konten disimpan dalam file data bertipe dan koleksi JSON. Gambar dioptimalkan sa
 |-------|-----------|
 | **Persona terisolasi** | Tiap rute menyimpan state, tautan, navigasi, dan identitas visualnya sendiri |
 | **Ganti persona** | Kontrol di header membuka dialog dengan tiga tujuan eksplisit |
-| **Kontrol tema** | Tema terang dan gelap mengikuti preferensi sistem dan menyimpan pilihan |
-| **UI dwibahasa** | Teks Indonesia dan English berganti tanpa memuat ulang halaman |
-| **Palette perintah** | Ctrl atau Cmd ditambah K membuka pencarian dengan panah dan riwayat per persona |
+| **Kontrol tema** | Preset terang, gelap, sepia, midnight, dan kontras, plus aksen dan pasangan font khusus |
+| **UI dwibahasa** | Teks Indonesia dan English berganti tanpa memuat ulang halaman, dan pilihan bertahan saat navigasi dan buka tab |
+| **Palette perintah** | Ctrl atau Cmd ditambah K membuka pencarian dengan panah, riwayat per persona, dan prefix `>`, `/`, `#` |
+| **Personalisasi** | Reading mode, densitas, pemilih aksen, pasangan font, dan editor shortcut |
 | **Gerakan berkurang** | Animasi kembali ke keadaan akhir saat sistem meminta lebih sedikit gerakan |
 
 ### Teknis
@@ -81,8 +104,8 @@ Konten disimpan dalam file data bertipe dan koleksi JSON. Gambar dioptimalkan sa
 | **Token desain** | Satu config persona menghasilkan warna, spasi, skala tipografi, radius, dan gerakan |
 | **Data bertipe** | Profil, proyek, galeri, catatan, linimasa, dan skill disimpan dalam modul bertipe |
 | **Alat authoring** | Buat entri baru dan periksa slug serta referensi gambar |
-| **SEO dan feed** | URL kanonik, tag Open Graph, skema Person, sitemap, robots, dan RSS |
-| **Gerbang otomatis** | Pemeriksaan tipe, tes dengan cakupan, build, pemindaian tanda baca dan rahasia, serta pengecekan tautan |
+| **SEO dan feed** | URL kanonik, tag Open Graph, skema Article dan Person, hreflang, sitemap per persona, robots, dan RSS |
+| **Gerbang otomatis** | Pemeriksaan tipe, tes dengan cakupan, paritas i18n, build, scoping tautan, pemindaian tanda baca dan rahasia, pengecekan tautan, aksesibilitas, meta, dan performa |
 
 ---
 
@@ -347,6 +370,8 @@ npm run audit:a11y
 | `case-study` | `src/content/caseStudies.json` |
 
 Ganti nilai placeholder pada entri baru dengan konten Anda sendiri. Simpan gambar di `src/assets/` dan perbarui impor di berkas data. Contoh entri untuk setiap koleksi ada di `examples/`. Folder tersebut hanya dokumentasi dan tidak diimpor saat build.
+
+Field opsional pada sebagian besar entri: `tags` (array string, menggerakkan halaman tag, konten terkait, dan feed tag), `draft: true` (disembunyikan dari build produksi), dan `publishAt` (tanggal ISO, disembunyikan sampai tanggal itu). Foto galeri juga menerima `album`, `camera`, `date`, `location`, `lat`, dan `lng`.
 
 `npm run scaffold:interactive` menanyakan jenis dan slug. `npm run content:status` melaporkan koleksi yang masih kosong. `npm run content:preview` menulis pratinjau HTML mandiri ke `preview/` yang diabaikan git. `npm run validate:content` memeriksa slug dan id duplikat, referensi gambar di `src/assets/`, dan koleksi JSON di `src/content/`. `npm run audit:a11y` memeriksa urutan judul, label, dan alt teks pada situs hasil build. Jalankan semuanya sebelum setiap commit.
 

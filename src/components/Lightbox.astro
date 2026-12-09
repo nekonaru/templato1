@@ -5,9 +5,14 @@ import Icon from './Icon.astro';
 <dialog id="lightbox" class="dialog lightbox" aria-label="Gallery image viewer">
   <div class="lightbox-bar">
     <span id="lightbox-counter"></span>
-    <button id="lightbox-close" type="button" class="icon-button" aria-label="Close image viewer"><Icon name="close" /></button>
+    <div class="lightbox-tools">
+      <button id="lightbox-fullscreen" type="button" class="icon-button" aria-label="Fullscreen">&#x26F6;</button>
+      <button id="lightbox-download" type="button" class="icon-button" aria-label="Download image">&#8595;</button>
+      <button id="lightbox-share" type="button" class="icon-button" aria-label="Share image">&#8599;</button>
+      <button id="lightbox-close" type="button" class="icon-button" aria-label="Close image viewer"><Icon name="close" /></button>
+    </div>
   </div>
-  <div class="lightbox-stage">
+  <div class="lightbox-stage" id="lightbox-stage">
     <button id="lightbox-prev" type="button" class="lightbox-nav" aria-label="Previous image"><Icon name="chevron" class="flip" /></button>
     <img id="lightbox-image" alt="" />
     <button id="lightbox-next" type="button" class="lightbox-nav" aria-label="Next image"><Icon name="chevron" /></button>

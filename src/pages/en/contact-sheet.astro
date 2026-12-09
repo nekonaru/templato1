@@ -2,7 +2,10 @@
 import { getImage } from 'astro:assets';
 import BaseLayout from '~/components/BaseLayout.astro';
 import B from '~/components/B.astro';
-import { gallery } from '~/data/gallery';
+import { gallery as allGallery } from '~/data/gallery';
+import { published } from '~/lib/content.mjs';
+
+const gallery = published(allGallery);
 
 const photos = await Promise.all(
   gallery.map(async (item) => ({

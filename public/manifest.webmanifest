@@ -17,6 +17,11 @@
       "url": "url"
     }
   },
+  "shortcuts": [
+    { "name": "Workspace", "short_name": "Workspace", "url": "/templato1/workspace/", "icons": [{ "src": "/templato1/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Gallery", "short_name": "Gallery", "url": "/templato1/gallery/", "icons": [{ "src": "/templato1/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Search", "short_name": "Search", "url": "/templato1/search/", "icons": [{ "src": "/templato1/icon-192.png", "sizes": "192x192" }] }
+  ],
   "icons": [
     { "src": "/templato1/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
     { "src": "/templato1/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }

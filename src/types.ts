@@ -37,6 +37,8 @@ export interface Project {
   cover: ImageMetadata;
   tags: string[];
   link?: string;
+  draft?: boolean;
+  publishAt?: string;
 }
 
 export interface GalleryImage {
@@ -48,6 +50,10 @@ export interface GalleryImage {
   camera?: string;
   date?: string;
   location?: string;
+  lat?: number;
+  lng?: number;
+  tags?: string[];
+  draft?: boolean;
   caption: Record<Locale, string>;
   alt: Record<Locale, string>;
   src: ImageMetadata;
@@ -67,6 +73,10 @@ export interface Note {
   minutes: number;
   sections: NoteSection[];
   markdown?: string;
+  tags?: string[];
+  series?: string;
+  draft?: boolean;
+  publishAt?: string;
 }
 
 export interface TimelineItem {
@@ -85,6 +95,8 @@ export interface CreativeWork {
   href: string;
   external: boolean;
   cover: ImageMetadata;
+  tags?: string[];
+  draft?: boolean;
 }
 
 export interface Pillar {

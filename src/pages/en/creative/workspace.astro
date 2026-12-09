@@ -8,6 +8,10 @@ import QuickLinks from '~/components/QuickLinks.astro';
 import SnippetLibrary from '~/components/SnippetLibrary.astro';
 import FocusTimer from '~/components/FocusTimer.astro';
 import NoteTemplates from '~/components/NoteTemplates.astro';
+import MoodJournal from '~/components/MoodJournal.astro';
+import FocusStats from '~/components/FocusStats.astro';
+import ShortcutEditor from '~/components/ShortcutEditor.astro';
+import ThemeEditor from '~/components/ThemeEditor.astro';
 import { catalog } from '~/data/catalog';
 ---
 
@@ -49,6 +53,14 @@ import { catalog } from '~/data/catalog';
         <QuickLinks />
         <SnippetLibrary />
       </div>
+      <div class="workspace-wide productivity-grid">
+        <MoodJournal />
+        <FocusStats />
+      </div>
+      <div class="workspace-wide productivity-grid">
+        <ShortcutEditor />
+        <ThemeEditor />
+      </div>
       <div class="workspace-wide">
         <h2><B id="Daftar persiapan" en="Setup checklist" /></h2>
         <ul class="checklist">
@@ -78,6 +90,20 @@ import { catalog } from '~/data/catalog';
           <button id="workspace-reset" class="button button--accent" type="button"><T k="resetPersona" /></button>
         </div>
         <p id="workspace-status" class="mono" role="status"></p>
+        <p id="workspace-quota" class="mono note-status"></p>
+        <p id="workspace-backup" class="mono note-status"></p>
+      </div>
+      <div>
+        <h2><B id="Pindah data antar persona" en="Move data between personas" /></h2>
+        <p class="text-muted"><B id="Pilih sumber lalu salin data persona lain ke persona ini. Data sumber tidak dihapus." en="Pick a source, then copy another persona's data into this one. The source is not deleted." /></p>
+        <div class="data-actions">
+          <select id="workspace-source" aria-label="Source persona"></select>
+          <button id="workspace-transfer" class="button" type="button"><B id="Salin data" en="Copy data" /></button>
+        </div>
+      </div>
+      <div>
+        <h2><B id="Moderasi buku tamu" en="Guestbook moderation" /></h2>
+        <ul id="workspace-guestbook" class="item-list"></ul>
       </div>
     </div>
   </section>
@@ -193,8 +219,91 @@ import { catalog } from '~/data/catalog';
       link.download = `porto7-${persona}.json`;
       link.click();
       URL.revokeObjectURL(link.href);
+      localStorage.setItem(prefix + 'lastExport', JSON.stringify(new Date().toISOString()));
       report('Exported');
+      renderBackup();
     });
+
+    const quotaNode = document.getElementById('workspace-quota');
+    if (navigator.storage?.estimate && quotaNode) {
+      navigator.storage.estimate().then((estimate) => {
+        const used = estimate.usage || 0;
+        const total = estimate.quota || 0;
+        const percent = total ? Math.round((used / total) * 1000) / 10 : 0;
+        quotaNode.textContent = `Storage: ${(used / 1024).toFixed(1)} KB / ${(total / 1024 / 1024).toFixed(1)} MB (${percent}%)`;
+      }).catch(() => {});
+    }
+
+    const backupNode = document.getElementById('workspace-backup');
+    function renderBackup() {
+      if (!backupNode) return;
+      const last = read('lastExport', null);
+      const days = last ? Math.floor((Date.now() - new Date(last).getTime()) / 86400000) : null;
+      backupNode.textContent = days === null
+        ? 'Backup: never exported'
+        : days >= 30
+          ? `Backup: last export ${days} days ago, export again`
+          : `Backup: last export ${days} days ago`;
+    }
+    renderBackup();
+
+    const source = document.getElementById('workspace-source');
+    if (source) {
+      ['professional', 'creative', 'studio'].filter((name) => name !== persona).forEach((name) => {
+        const option = document.createElement('option');
+        option.value = name;
+        option.textContent = name;
+        source.append(option);
+      });
+    }
+
+    document.getElementById('workspace-transfer')?.addEventListener('click', () => {
+      const from = source?.value;
+      if (!from) return;
+      const sourcePrefix = `porto7:${from}:`;
+      const keys = Object.keys(localStorage).filter((key) => key.startsWith(sourcePrefix));
+      if (!keys.length) {
+        report(`No data in ${from}`);
+        return;
+      }
+      if (!confirm(`Copy ${keys.length} items from ${from} into ${persona}?`)) return;
+      keys.forEach((key) => {
+        localStorage.setItem(prefix + key.slice(sourcePrefix.length), localStorage.getItem(key) || '');
+      });
+      report(`Copied ${keys.length} items from ${from}`);
+      location.reload();
+    });
+
+    const guestbookList = document.getElementById('workspace-guestbook');
+    function renderGuestbook() {
+      if (!guestbookList) return;
+      guestbookList.replaceChildren();
+      const entries = read('guestbook', []) || [];
+      if (!entries.length) {
+        const item = document.createElement('li');
+        item.textContent = 'Empty';
+        guestbookList.append(item);
+        return;
+      }
+      entries.forEach((entry, index) => {
+        const item = document.createElement('li');
+        const text = document.createElement('span');
+        text.textContent = `${entry.name || 'Anon'}: ${String(entry.message || '').slice(0, 80)}`;
+        const toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'text-button';
+        toggle.textContent = entry.hidden ? 'Show' : 'Hide';
+        toggle.addEventListener('click', () => {
+          const next = read('guestbook', []) || [];
+          next[index].hidden = !next[index].hidden;
+          localStorage.setItem(prefix + 'guestbook', JSON.stringify(next));
+          renderGuestbook();
+        });
+        item.append(text, toggle);
+        guestbookList.append(item);
+      });
+    }
+    renderGuestbook();
 
     document.getElementById('workspace-file')?.addEventListener('change', (event) => {
       const file = event.target.files?.[0];

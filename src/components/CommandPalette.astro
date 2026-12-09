@@ -85,12 +85,21 @@ import { ui } from '~/i18n/ui';
     if (!results) return;
     const lang = currentLang();
     const normalized = query.trim().toLowerCase();
+    const scopeMatch = normalized.match(/^([>#/])\s*(.*)$/);
+    const scope = scopeMatch ? scopeMatch[1] : '';
+    const needle = scopeMatch ? scopeMatch[2] : normalized;
+    const inScope = (kind: string): boolean => {
+      if (scope === '>') return kind === 'action';
+      if (scope === '/') return kind === 'page';
+      if (scope === '#') return !['action', 'page', 'recent'].includes(kind);
+      return true;
+    };
     const recent = ((history.get('recentSearches') as string[] | null) || []).slice(0, 3);
     const recentItems = !normalized
       ? recent.map((value) => ({ label: value, href: `#recent:${value}`, kind: 'recent' }))
       : [];
-    const matches = [...recentItems, ...items]
-      .map((item) => ({ item, rank: item.kind === 'recent' ? 200 : score(item.label, normalized) }))
+    const matches = [...recentItems, ...items.filter((item) => inScope(item.kind))]
+      .map((item) => ({ item, rank: item.kind === 'recent' ? 200 : score(item.label, needle) }))
       .filter((entry) => entry.rank > 0)
       .sort((a, b) => b.rank - a.rank)
       .map((entry) => entry.item)
@@ -101,9 +110,11 @@ import { ui } from '~/i18n/ui';
     if (!matches.length) {
       const empty = document.createElement('p');
       empty.className = 'command-empty';
-      empty.textContent = normalized
+      empty.textContent = needle
         ? `${t(lang, 'noResultsFor')} ${query}`
-        : t(lang, 'startTyping');
+        : scope
+          ? 'Type after the prefix'
+          : t(lang, 'startTyping');
       results.append(empty);
       return;
     }

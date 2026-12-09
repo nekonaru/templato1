@@ -1,0 +1,271 @@
+---
+---
+
+<section class="mood-widget" data-mood-journal aria-labelledby="mood-title">
+  <h2 id="mood-title" class="mood-title">
+    <span data-lang="id">Jurnal suasana hati</span><span data-lang="en">Mood journal</span>
+  </h2>
+  <p class="mood-hint">
+    <span data-lang="id">Satu catatan per hari, tersimpan di peramban ini.</span>
+    <span data-lang="en">One entry per day, stored in this browser.</span>
+  </p>
+
+  <div class="mood-picker" role="group" aria-label="Mood">
+    <button class="mood-option" type="button" data-mood-value="great" aria-pressed="false"><span data-lang="id">Luar biasa</span><span data-lang="en">Great</span></button>
+    <button class="mood-option" type="button" data-mood-value="good" aria-pressed="false"><span data-lang="id">Baik</span><span data-lang="en">Good</span></button>
+    <button class="mood-option" type="button" data-mood-value="neutral" aria-pressed="false"><span data-lang="id">Biasa</span><span data-lang="en">Neutral</span></button>
+    <button class="mood-option" type="button" data-mood-value="low" aria-pressed="false"><span data-lang="id">Kurang</span><span data-lang="en">Low</span></button>
+    <button class="mood-option" type="button" data-mood-value="bad" aria-pressed="false"><span data-lang="id">Buruk</span><span data-lang="en">Bad</span></button>
+  </div>
+
+  <label class="visually-hidden" for="mood-note"><span data-lang="id">Catatan singkat</span><span data-lang="en">Short note</span></label>
+  <input
+    id="mood-note"
+    class="mood-note"
+    type="text"
+    maxlength="140"
+    autocomplete="off"
+    data-mood-note
+    data-placeholder-id="Catatan singkat (opsional)"
+    data-placeholder-en="Short note (optional)"
+  />
+
+  <p class="mood-today">
+    <span data-lang="id">Hari ini:</span><span data-lang="en">Today:</span>
+    <strong data-mood-today></strong>
+  </p>
+
+  <div class="mood-heatmap-wrap">
+    <div class="mood-heatmap" data-mood-heatmap aria-hidden="true"></div>
+  </div>
+
+  <div class="mood-legend">
+    <span class="mood-legend-item"><span class="mood-swatch" data-mood="great"></span><span data-lang="id">Luar biasa</span><span data-lang="en">Great</span></span>
+    <span class="mood-legend-item"><span class="mood-swatch" data-mood="good"></span><span data-lang="id">Baik</span><span data-lang="en">Good</span></span>
+    <span class="mood-legend-item"><span class="mood-swatch" data-mood="neutral"></span><span data-lang="id">Biasa</span><span data-lang="en">Neutral</span></span>
+    <span class="mood-legend-item"><span class="mood-swatch" data-mood="low"></span><span data-lang="id">Kurang</span><span data-lang="en">Low</span></span>
+    <span class="mood-legend-item"><span class="mood-swatch" data-mood="bad"></span><span data-lang="id">Buruk</span><span data-lang="en">Bad</span></span>
+  </div>
+
+  <p class="mood-streak" data-mood-streak></p>
+</section>
+
+<script>
+// @ts-nocheck
+  (() => {
+    const NAME = 'mood';
+    const WEEK_COUNT = 53;
+    const MOODS = {
+      great: { id: 'Luar biasa', en: 'Great' },
+      good: { id: 'Baik', en: 'Good' },
+      neutral: { id: 'Biasa', en: 'Neutral' },
+      low: { id: 'Kurang', en: 'Low' },
+      bad: { id: 'Buruk', en: 'Bad' },
+    };
+
+    function key() {
+      const persona = document.documentElement.dataset.persona || 'professional';
+      return `porto7:${persona}:${NAME}`;
+    }
+
+    function read() {
+      try {
+        const raw = localStorage.getItem(key());
+        const parsed = raw === null ? {} : JSON.parse(raw);
+        return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function write(entries) {
+      try {
+        localStorage.setItem(key(), JSON.stringify(entries));
+      } catch {
+        /* storage is optional */
+      }
+    }
+
+    function dayKey(date) {
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${date.getFullYear()}-${month}-${day}`;
+    }
+
+    function today() {
+      const date = new Date();
+      date.setHours(12, 0, 0, 0);
+      return date;
+    }
+
+    function adopt(root, element) {
+      root.getAttributeNames()
+        .filter((name) => name.startsWith('data-astro-cid-'))
+        .forEach((name) => element.setAttribute(name, root.getAttribute(name) || ''));
+      return element;
+    }
+
+    function el(root, tag, className) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      return adopt(root, node);
+    }
+
+    function bilingual(root, id, en, className) {
+      const wrap = el(root, 'span', className);
+      const a = el(root, 'span');
+      a.dataset.lang = 'id';
+      a.textContent = id;
+      const b = el(root, 'span');
+      b.dataset.lang = 'en';
+      b.textContent = en;
+      wrap.append(a, b);
+      return wrap;
+    }
+
+    function streak(entries) {
+      let count = 0;
+      const date = today();
+      if (!entries[dayKey(date)]) date.setDate(date.getDate() - 1);
+      while (entries[dayKey(date)]) {
+        count += 1;
+        date.setDate(date.getDate() - 1);
+      }
+      return count;
+    }
+
+    function renderHeatmap(root, entries) {
+      const heatmap = root.querySelector('[data-mood-heatmap]');
+      if (!heatmap) return;
+      heatmap.replaceChildren();
+      const todayDate = today();
+      const sunday = new Date(todayDate);
+      sunday.setDate(todayDate.getDate() - todayDate.getDay());
+      const start = new Date(sunday);
+      start.setDate(sunday.getDate() - (WEEK_COUNT - 1) * 7);
+
+      for (let week = 0; week < WEEK_COUNT; week += 1) {
+        for (let day = 0; day < 7; day += 1) {
+          const date = new Date(start);
+          date.setDate(start.getDate() + week * 7 + day);
+          const cell = el(root, 'span', 'mood-cell');
+          if (date > todayDate) {
+            cell.dataset.future = 'true';
+          } else {
+            const mood = entries[dayKey(date)]?.mood;
+            if (mood && MOODS[mood]) cell.dataset.mood = mood;
+          }
+          heatmap.append(cell);
+        }
+      }
+    }
+
+    function render(root) {
+      const entries = read();
+      const entry = entries[dayKey(today())];
+      const mood = entry && MOODS[entry.mood] ? entry.mood : '';
+
+      root.querySelectorAll('[data-mood-value]').forEach((button) => {
+        button.setAttribute('aria-pressed', String(button.dataset.moodValue === mood));
+      });
+
+      const note = root.querySelector('[data-mood-note]');
+      if (note && document.activeElement !== note) note.value = entry?.note || '';
+      if (note) {
+        const lang = document.documentElement.dataset.lang === 'en' ? 'en' : 'id';
+        note.placeholder = lang === 'en'
+          ? (note.dataset.placeholderEn || '')
+          : (note.dataset.placeholderId || '');
+      }
+
+      const todayTarget = root.querySelector('[data-mood-today]');
+      if (todayTarget) {
+        todayTarget.replaceChildren();
+        if (mood) todayTarget.append(bilingual(root, MOODS[mood].id, MOODS[mood].en, 'mood-today-value'));
+        else todayTarget.append(bilingual(root, 'Belum diisi', 'Not set', 'mood-today-empty'));
+      }
+
+      renderHeatmap(root, entries);
+
+      const streakTarget = root.querySelector('[data-mood-streak]');
+      if (streakTarget) {
+        const count = streak(entries);
+        streakTarget.replaceChildren(bilingual(root, `${count} hari beruntun`, `${count} day streak`, 'mood-streak-text'));
+      }
+    }
+
+    function save(root, mood) {
+      if (!MOODS[mood]) return;
+      const note = root.querySelector('[data-mood-note]');
+      const entries = read();
+      entries[dayKey(today())] = {
+        mood,
+        note: (note?.value || '').trim().slice(0, 140),
+      };
+      write(entries);
+      render(root);
+    }
+
+    function bind(root) {
+      root.querySelectorAll('[data-mood-value]').forEach((button) => {
+        button.addEventListener('click', () => save(root, button.dataset.moodValue || ''));
+      });
+
+      const note = root.querySelector('[data-mood-note]');
+      note?.addEventListener('change', () => {
+        const entries = read();
+        const entry = entries[dayKey(today())];
+        if (!entry) return;
+        entry.note = note.value.trim().slice(0, 140);
+        write(entries);
+        render(root);
+      });
+      note?.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter') return;
+        event.preventDefault();
+        note.blur();
+      });
+    }
+
+    function init() {
+      document.querySelectorAll('[data-mood-journal]').forEach((root) => {
+        if (root.dataset.moodBound !== 'bound') {
+          root.dataset.moodBound = 'bound';
+          bind(root);
+        }
+        render(root);
+      });
+    }
+
+    document.addEventListener('astro:page-load', init);
+    init();
+  })();
+</script>
+
+<style>
+  .mood-widget { display: grid; gap: var(--space-4); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .mood-title { margin: 0; font-size: var(--step-1); font-family: var(--font-display); font-weight: 600; }
+  .mood-hint { margin: 0; color: var(--muted); font-size: var(--step--1); }
+  .mood-picker { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .mood-option { min-block-size: 34px; padding: var(--space-1) var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); color: var(--muted); font: inherit; font-size: var(--step--1); cursor: pointer; }
+  .mood-option:hover { border-color: var(--accent); color: var(--accent); }
+  .mood-option[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .mood-note { inline-size: 100%; min-block-size: 40px; padding: var(--space-2) var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); color: var(--text); font: inherit; font-size: var(--step--1); }
+  .mood-today { margin: 0; color: var(--muted); font-size: var(--step--1); }
+  .mood-today-value { color: var(--accent); }
+  .mood-today-empty { color: var(--muted); }
+  .mood-heatmap-wrap { overflow-x: auto; padding-block-end: var(--space-1); }
+  .mood-heatmap { display: grid; grid-template-rows: repeat(7, auto); grid-auto-flow: column; grid-auto-columns: minmax(6px, 1fr); gap: 2px; }
+  .mood-cell { aspect-ratio: 1; border: 1px solid var(--line); border-radius: 1px; background: var(--paper); }
+  .mood-cell[data-future] { opacity: 0.3; }
+  .mood-swatch { display: inline-block; inline-size: 0.8rem; block-size: 0.8rem; border: 1px solid var(--line); border-radius: 1px; background: var(--paper); }
+  .mood-cell[data-mood='great'], .mood-swatch[data-mood='great'] { border-color: var(--accent); background: var(--accent); }
+  .mood-cell[data-mood='good'], .mood-swatch[data-mood='good'] { border-color: var(--accent-soft); background: var(--accent-soft); }
+  .mood-cell[data-mood='neutral'], .mood-swatch[data-mood='neutral'] { border-color: var(--surface-2); background: var(--surface-2); }
+  .mood-cell[data-mood='low'], .mood-swatch[data-mood='low'] { border-color: var(--line); background: var(--line); }
+  .mood-cell[data-mood='bad'], .mood-swatch[data-mood='bad'] { border-color: var(--muted); background: var(--muted); }
+  .mood-legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); color: var(--muted); font-size: var(--step--1); }
+  .mood-legend-item { display: inline-flex; align-items: center; gap: var(--space-1); }
+  .mood-streak { margin: 0; color: var(--muted); font-size: var(--step--1); }
+  .mood-streak-text { color: var(--accent); }
+</style>

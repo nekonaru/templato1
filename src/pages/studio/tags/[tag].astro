@@ -1,0 +1,61 @@
+---
+import BaseLayout from '~/components/BaseLayout.astro';
+import B from '~/components/B.astro';
+import { projects } from '~/data/projects';
+import { notes } from '~/data/notes';
+import { creativeWorks } from '~/data/creative';
+import { gallery } from '~/data/gallery';
+import { collectTags, published } from '~/lib/content.mjs';
+
+const base = import.meta.env.BASE_URL;
+
+export function getStaticPaths() {
+  const all = [
+    ...published(projects).map((item) => ({ id: `project-${item.slug}`, title: item.title, href: `${base}projects/${item.slug}/`, kind: 'project', tags: item.tags })),
+    ...published(notes).map((item) => ({ id: `note-${item.slug}`, title: item.title, href: `${base}notes/${item.slug}/`, kind: 'note', tags: item.tags })),
+    ...published(creativeWorks).map((item) => ({ id: `work-${item.slug}`, title: item.title, href: item.href, kind: 'work', tags: item.tags })),
+    ...published(gallery).map((item) => ({ id: item.id, title: item.title, href: `${base}gallery/#${item.id}`, kind: 'photo', tags: item.tags })),
+  ];
+  return collectTags(all).map((entry) => ({
+    params: { tag: entry.tag },
+    props: { tag: entry.tag, items: all.filter((item) => (item.tags || []).map((tag) => String(tag).toLowerCase()).includes(entry.tag)) },
+  }));
+}
+
+const { tag, items } = Astro.props;
+const groups = ['project', 'note', 'work', 'photo']
+  .map((kind) => ({ kind, list: items.filter((item) => item.kind === kind) }))
+  .filter((group) => group.list.length > 0);
+---
+
+<BaseLayout title={`#${tag} | Your Name`} description={`Everything tagged ${tag}.`}>
+  <header class="page-header">
+    <div class="container">
+      <p class="eyebrow mono">Archive / Tag</p>
+      <h1>#{tag}</h1>
+      <p class="lede"><B id={`${items.length} entri dengan tag ini.`} en={`${items.length} entries with this tag.`} /></p>
+      <a class="back-link" href={`${base}tags/`}>&#8592; <B id="Semua tag" en="All tags" /></a>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container tag-groups">
+      {groups.map((group) => (
+        <div>
+          <h2 class="mono">{group.kind}</h2>
+          <ul class="tag-list">
+            {group.list.map((item) => <li><a href={item.href}>{item.title}</a></li>)}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .tag-groups { display: grid; gap: var(--space-7); }
+  .tag-groups h2 { font-size: var(--step--1); text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); }
+  .tag-list { list-style: none; padding: 0; margin: 0; border-block-start: 1px solid var(--line); }
+  .tag-list li { padding-block: var(--space-3); border-block-end: 1px solid var(--line); }
+  .back-link { display: inline-block; margin-block-start: var(--space-4); font-size: var(--step--1); }
+</style>

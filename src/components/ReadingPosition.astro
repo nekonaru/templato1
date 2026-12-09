@@ -1,0 +1,66 @@
+---
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+---
+
+<div class="reading-resume" data-reading-resume={id} hidden>
+  <span class="mono"><span data-lang="id">Lanjutkan dari</span><span data-lang="en">Resume at</span> <b data-reading-percent>0%</b></span>
+  <button class="reading-resume-button" type="button" data-reading-resume-button>
+    <span data-lang="id">Lanjutkan</span><span data-lang="en">Resume</span>
+  </button>
+  <button class="reading-resume-clear" type="button" data-reading-resume-clear aria-label="Clear">&times;</button>
+</div>
+
+<script>
+  // @ts-nocheck
+  import { createStorage } from '../lib/core/storage.mjs';
+
+  (() => {
+    const root = document.querySelector('[data-reading-resume]');
+    if (!root || root.dataset.bound === 'true') return;
+    root.dataset.bound = 'true';
+    const storage = createStorage();
+    const key = `readingPos:${root.dataset.readingResume}`;
+    const saved = storage.get(key);
+    const percentNode = root.querySelector('[data-reading-percent]');
+    let target = 0;
+
+    if (saved && typeof saved.percent === 'number' && saved.percent > 5 && saved.percent < 95) {
+      target = saved.y || 0;
+      if (percentNode) percentNode.textContent = `${Math.round(saved.percent)}%`;
+      root.hidden = false;
+    }
+
+    root.querySelector('[data-reading-resume-button]')?.addEventListener('click', () => {
+      window.scrollTo({ top: target, behavior: 'smooth' });
+      root.hidden = true;
+    });
+
+    root.querySelector('[data-reading-resume-clear]')?.addEventListener('click', () => {
+      storage.remove(key);
+      root.hidden = true;
+    });
+
+    let frame = 0;
+    window.addEventListener('scroll', () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const percent = max > 0 ? Math.min(100, Math.round((window.scrollY / max) * 100)) : 0;
+        if (percent >= 95) storage.remove(key);
+        else storage.set(key, { y: window.scrollY, percent, at: Date.now() });
+      });
+    }, { passive: true });
+  })();
+</script>
+
+<style>
+  .reading-resume { display: flex; align-items: center; gap: var(--space-3); margin-block: var(--space-4); padding: var(--space-3) var(--space-4); border: 1px solid var(--line); background: var(--surface); font-size: var(--step--1); }
+  .reading-resume .mono { color: var(--muted); }
+  .reading-resume-button { padding: var(--space-1) var(--space-3); border: 1px solid var(--accent); background: transparent; color: var(--accent); font: inherit; cursor: pointer; }
+  .reading-resume-clear { margin-inline-start: auto; border: 0; background: transparent; color: var(--muted); font: inherit; cursor: pointer; }
+</style>

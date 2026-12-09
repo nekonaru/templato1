@@ -1,4 +1,4 @@
----
+﻿---
 import '~/styles/global.css';
 import Header from './Header.astro';
 import Footer from './Footer.astro';
@@ -10,6 +10,7 @@ import ShortcutHelp from './ShortcutHelp.astro';
 import ConsentBanner from './ConsentBanner.astro';
 import Preferences from './Preferences.astro';
 import PersonaSwitch from './PersonaSwitch.astro';
+import { personas } from '~/personas/config.mjs';
 import InstallPrompt from './InstallPrompt.astro';
 import ShareCard from './ShareCard.astro';
 import Hreflang from './Hreflang.astro';
@@ -35,20 +36,36 @@ const urlLang = pathname.includes('/en/') ? 'en' : 'id';
 const { title, description, image, schemaType = 'Person', lang = urlLang } = Astro.props;
 const persona = Astro.props.persona || (pathname.includes('/creative/') ? 'creative' : pathname.includes('/studio/') ? 'studio' : 'professional');
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const pageTitle = persona === 'professional' ? title : `${title} - ${personas[persona].brand}`;
 const ogFile = image || `og-${persona}.jpg`;
 const ogImage = new URL(`${import.meta.env.BASE_URL}${ogFile}`, Astro.site).href;
-const schema = {
-  '@context': 'https://schema.org',
-  '@type': schemaType,
-  name: profile.name,
-  alternateName: profile.creativeAlias,
-  email: `mailto:${profile.email}`,
-  url: canonical,
-  jobTitle: profile.role.en,
-  address: { '@type': 'PostalAddress', addressLocality: 'Your City', addressRegion: 'Your Region', addressCountry: 'ID' },
-  sameAs: profile.socials.map((social) => social.href),
-  knowsAbout: profile.interests.en,
-};
+const author = { '@type': 'Person', name: profile.name, url: new URL(import.meta.env.BASE_URL, Astro.site).href };
+const schema = schemaType === 'Person'
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'Person',
+      name: profile.name,
+      alternateName: profile.creativeAlias,
+      email: `mailto:${profile.email}`,
+      url: canonical,
+      jobTitle: profile.role.en,
+      address: { '@type': 'PostalAddress', addressLocality: 'Your City', addressRegion: 'Your Region', addressCountry: 'ID' },
+      sameAs: profile.socials.map((social) => social.href),
+      knowsAbout: profile.interests.en,
+    }
+  : {
+      '@context': 'https://schema.org',
+      '@type': schemaType,
+      headline: title,
+      name: title,
+      description,
+      image: ogImage,
+      url: canonical,
+      mainEntityOfPage: canonical,
+      inLanguage: lang,
+      author,
+      publisher: author,
+    };
 ---
 
 <!doctype html>
@@ -58,19 +75,19 @@ const schema = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#fafafa" />
     <meta name="site-base" content={import.meta.env.BASE_URL} />
-    <title>{title}</title>
+    <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <Hreflang />
     <link rel="icon" href={`${import.meta.env.BASE_URL}favicon.ico`} sizes="any" />
     <link rel="manifest" href={`${import.meta.env.BASE_URL}manifest.webmanifest`} />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content={title} />
+    <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
+    <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
     <script type="application/ld+json" is:inline set:html={JSON.stringify(schema)} />

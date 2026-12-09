@@ -4,8 +4,11 @@ import BaseLayout from '~/components/BaseLayout.astro';
 import B from '~/components/B.astro';
 import Icon from '~/components/Icon.astro';
 import Reveal from '~/components/Reveal.astro';
-import { notes } from '~/data/notes';
+import { notes as allNotes } from '~/data/notes';
+import { published } from '~/lib/content.mjs';
 import { ui } from '~/i18n/ui';
+
+const notes = published(allNotes);
 ---
 
 <BaseLayout title="Notes | Your Name" description="Articles and notes by Your Name.">

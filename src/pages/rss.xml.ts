@@ -1,6 +1,9 @@
 import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
-import { notes } from '~/data/notes';
+import { notes as allNotes } from '~/data/notes';
+import { published } from '~/lib/content.mjs';
+
+const notes = published(allNotes);
 
 export function GET(context: APIContext) {
   return rss({

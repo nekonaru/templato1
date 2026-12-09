@@ -60,7 +60,29 @@ Content lives in typed data files and JSON collections. Images are optimized at 
 | **Content pages** | About, education, skills, projects, gallery, notes, karya, manifesto, and more |
 | **Empty states** | Every list explains what to add and which file to edit |
 | **Contact** | Form with honeypot, email fallback, copy button, and social links |
-| **Workspace** | Per persona collections, preferences, export, import, and reset |
+| **Workspace** | Per persona collections, preferences, widgets, export, import, transfer, and reset |
+| **Tags** | Global tag index and per tag pages across projects, notes, works, and photos |
+| **Markdown notes** | Tables, callouts, footnotes, task lists, and lightweight code highlighting |
+
+### Content engine
+
+| Feature | Description |
+|---------|-------------|
+| **Drafts and scheduling** | Entries with `draft: true` or a future `publishAt` are left out of production builds |
+| **Series navigation** | Previous and next links between notes in the same series |
+| **Related content** | Suggestions ranked by shared tags and category |
+| **Reading position** | Resume where you stopped on each note, per persona |
+| **Table of contents spy** | The active section is highlighted while scrolling |
+| **Tag feeds** | RSS per tag in addition to the main notes feed |
+
+### Media
+
+| Feature | Description |
+|---------|-------------|
+| **Gallery layouts** | Grid, masonry, and justified modes, remembered per persona |
+| **Photo map** | Optional latitude and longitude are plotted on a simple SVG map |
+| **Lightbox tools** | Fullscreen, download, share, zoom, and keyboard navigation |
+| **Slideshow controls** | Play, pause, and a selectable interval |
 
 ### Interface
 
@@ -68,9 +90,10 @@ Content lives in typed data files and JSON collections. Images are optimized at 
 |---------|-------------|
 | **Isolated personas** | Each route keeps its own storage, links, navigation, and visual identity |
 | **Persona switch** | Header control opens an explicit dialog with three destinations |
-| **Theme control** | Light and dark themes follow the system preference and remember the choice |
-| **Bilingual UI** | Indonesian and English text switch without a page reload |
-| **Command palette** | Ctrl or Cmd plus K searches with arrow keys and per persona history |
+| **Theme control** | Light, dark, sepia, midnight, and contrast presets, plus a custom accent and font pair |
+| **Bilingual UI** | Indonesian and English text switch without a page reload, and the choice survives navigation and tabs |
+| **Command palette** | Ctrl or Cmd plus K searches with arrow keys, per persona history, and `>`, `/`, `#` prefixes |
+| **Personalization** | Reading mode, density, accent picker, font pairs, and shortcut editor |
 | **Reduced motion** | Animations fall back to final states when the system requests less motion |
 
 ### Technical
@@ -81,8 +104,8 @@ Content lives in typed data files and JSON collections. Images are optimized at 
 | **Design tokens** | One persona config generates colors, spacing, type scale, radius, and motion |
 | **Typed data** | Profile, projects, gallery, notes, timeline, and skills live in typed modules |
 | **Authoring tools** | Scaffold new entries and validate slugs and image references |
-| **SEO and feeds** | Canonical URLs, Open Graph tags, Person schema, sitemap, robots, and RSS |
-| **Automated gates** | Typecheck, tests with coverage, build, dash and secret scans, and link check |
+| **SEO and feeds** | Canonical URLs, Open Graph tags, Article and Person schema, hreflang, per persona sitemaps, robots, and RSS |
+| **Automated gates** | Typecheck, tests with coverage, i18n parity, build, link scoping, dash and secret scans, link check, accessibility, meta, and performance audits |
 
 ---
 
@@ -347,6 +370,8 @@ npm run audit:a11y
 | `case-study` | `src/content/caseStudies.json` |
 
 Replace the placeholder values in the new entry with your own content. Put images in `src/assets/` and update the import in the data file. Sample entries for every collection are in `examples/`. That folder is documentation only and is not imported by the build.
+
+Optional fields on most entries: `tags` (array of strings, powers the tag pages, related content, and tag feeds), `draft: true` (hidden from production builds), and `publishAt` (ISO date, hidden until that date). Gallery photos also accept `album`, `camera`, `date`, `location`, `lat`, and `lng`.
 
 `npm run scaffold:interactive` asks for the type and slug. `npm run content:status` reports which collections are still empty. `npm run content:preview` writes a self contained HTML preview into `preview/`, which is ignored by git. `npm run validate:content` checks duplicate slugs and ids, image references under `src/assets/`, and the JSON collections in `src/content/`. `npm run audit:a11y` checks heading order, labels, and alt text on the built site. Run these before every commit.
 

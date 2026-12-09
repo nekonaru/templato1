@@ -1,3 +1,46 @@
+## v6.0.0
+
+Rilis fitur besar di konten, media, personalisasi, penemuan, dan pipeline build.
+
+### Fitur baru
+
+- **Sistem tag.** Halaman tag, chip tag di halaman detail, konten terkait, dan RSS per tag.
+- **Draft dan jadwal.** Field `draft` dan `publishAt` menyembunyikan entri dari build produksi.
+- **Navigasi seri.** Tautan sebelumnya dan berikutnya antar catatan.
+- **Posisi baca.** Lanjutkan dari tempat terakhir di setiap catatan, per persona.
+- **Ekstensi Markdown.** Tabel, callout, footnote, task list, id heading unik, dan highlighting kode ringan.
+- **Layout galeri.** Kisi, masonry, dan rata, diingat per persona.
+- **Peta foto.** Koordinat opsional digambar sebagai peta SVG sederhana.
+- **Alat lightbox.** Fullscreen, unduh, dan bagikan.
+- **Interval slideshow.** Pilih 2, 4, atau 6 detik.
+- **Preset tema.** Sepia, midnight, dan kontras bergabung dengan terang dan gelap.
+- **Pemilih pasangan font.** Lima kombinasi tersimpan per persona.
+- **Reading mode.** Tampilan tanpa gangguan.
+- **Mood journal.** Mood harian dan catatan dengan heatmap setahun serta streak.
+- **Statistik fokus.** Sesi dan grafik 14 hari.
+- **Editor shortcut.** Ubah tombol dengan deteksi konflik.
+- **Editor tema.** Edit aksen, kertas, dan tinta langsung dengan ekspor CSS.
+- **Prefix command palette.** `>` untuk aksi, `/` untuk halaman, `#` untuk konten.
+- **Transfer workspace.** Salin data persona lain dengan konfirmasi.
+- **Kuota storage dan pengingat backup.**
+- **Moderasi buku tamu.** Sembunyikan atau tampilkan entri dari workspace.
+- **Toast update service worker** dengan aksi muat ulang.
+- **Antrean toast.** Pesan tampil berurutan dengan aksi opsional.
+- **Shortcut manifest.** Workspace, galeri, dan pencarian dari ikon aplikasi.
+- **Sitemap per persona** dan audit cakupan meta.
+
+### Peningkatan
+
+- **Build mandiri.** Pembagian sitemap berjalan otomatis setelah build.
+- **Bahasa global.** Bahasa bertahan lintas persona, halaman, dan tab.
+- **Ritme artikel.** Densitas kompak tidak lagi menekan teks artikel.
+- **RSS dan structured data.** Feed menghormati draft, dan halaman detail memancarkan JSON-LD Article atau CreativeWork.
+
+### Perbaikan bug
+
+- **Filter konten terkait.** Item tanpa id tidak lagi terbuang.
+- **Shortcut persona 1.** Rute profesional yang kosong tidak lagi dianggap falsy.
+
 ## v5.1.1
 
 ### Perbaikan bug

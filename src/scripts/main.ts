@@ -363,6 +363,18 @@ function initPreferences(): void {
   });
 }
 
+function initServiceWorkerUpdate(): void {
+  if (!('serviceWorker' in navigator)) return;
+  const hadController = Boolean(navigator.serviceWorker.controller);
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController) return;
+    showToast(pick(currentLang(), 'Versi baru tersedia', 'New version available'), {
+      label: pick(currentLang(), 'Muat ulang', 'Reload'),
+      onClick: () => window.location.reload(),
+    });
+  });
+}
+
 function initChords(): void {
   if (document.documentElement.dataset.chordBound === 'bound') return;
   document.documentElement.dataset.chordBound = 'bound';
@@ -430,6 +442,7 @@ function init(): void {
   initLinkGuard();
   initUser();
   initOfflineQueue();
+  initServiceWorkerUpdate();
 }
 
 document.addEventListener('astro:page-load', init);

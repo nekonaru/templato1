@@ -1,0 +1,197 @@
+---
+const actions = [
+  { id: 'persona1', key: '1', prefix: '', idLabel: 'Persona 1', enLabel: 'Persona 1' },
+  { id: 'persona2', key: '2', prefix: '', idLabel: 'Persona 2', enLabel: 'Persona 2' },
+  { id: 'persona3', key: '3', prefix: '', idLabel: 'Persona 3', enLabel: 'Persona 3' },
+  { id: 'palette', key: '/', prefix: '', idLabel: 'Palet perintah', enLabel: 'Command palette' },
+  { id: 'search', key: 'k', prefix: 'Ctrl +', idLabel: 'Pencarian', enLabel: 'Search' },
+  { id: 'help', key: '?', prefix: '', idLabel: 'Bantuan', enLabel: 'Help' },
+];
+---
+
+<section class="shortcut-widget" data-shortcut-editor aria-labelledby="shortcut-title">
+  <h2 id="shortcut-title" class="shortcut-title">
+    <span data-lang="id">Pintasan papan ketik</span><span data-lang="en">Keyboard shortcuts</span>
+  </h2>
+  <p class="shortcut-hint">
+    <span data-lang="id">Klik kolom lalu ketik satu tombol untuk mengganti. Perubahan disimpan di peramban ini.</span>
+    <span data-lang="en">Focus a field and press one key to rebind. Changes are stored in this browser.</span>
+  </p>
+
+  <ul class="shortcut-list">
+    {actions.map((action) => (
+      <li class="shortcut-row" data-shortcut-row={action.id}>
+        <span class="shortcut-name">
+          <span data-lang="id">{action.idLabel}</span><span data-lang="en">{action.enLabel}</span>
+        </span>
+        <span class="shortcut-binding">
+          {action.prefix && <span class="shortcut-prefix">{action.prefix}</span>}
+          <input
+            class="shortcut-input"
+            type="text"
+            maxlength="1"
+            autocomplete="off"
+            spellcheck="false"
+            data-shortcut-input={action.id}
+            data-shortcut-default={action.key}
+            data-name-id={action.idLabel}
+            data-name-en={action.enLabel}
+            aria-label={`${action.enLabel} shortcut`}
+          />
+        </span>
+      </li>
+    ))}
+  </ul>
+
+  <p class="shortcut-warning" data-shortcut-warning hidden>
+    <span data-lang="id" data-shortcut-warning-id></span>
+    <span data-lang="en" data-shortcut-warning-en></span>
+  </p>
+</section>
+
+<script>
+// @ts-nocheck
+  (() => {
+    const NAME = 'shortcuts';
+
+    function key() {
+      const persona = document.documentElement.dataset.persona || 'professional';
+      return `porto7:${persona}:${NAME}`;
+    }
+
+    function readMap(defaults) {
+      let stored = {};
+      try {
+        const raw = localStorage.getItem(key());
+        if (raw !== null) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) stored = parsed;
+        }
+      } catch {
+        /* storage is optional */
+      }
+      const map = {};
+      Object.keys(defaults).forEach((id) => {
+        const value = stored[id];
+        map[id] = typeof value === 'string' ? value.slice(0, 1) : defaults[id];
+      });
+      return map;
+    }
+
+    function writeMap(map) {
+      try {
+        localStorage.setItem(key(), JSON.stringify(map));
+      } catch {
+        /* storage is optional */
+      }
+    }
+
+    function collectInputs(root) {
+      return Array.from(root.querySelectorAll('[data-shortcut-input]'));
+    }
+
+    function defaultsFrom(inputs) {
+      const map = {};
+      inputs.forEach((input) => {
+        map[input.dataset.shortcutInput] = input.dataset.shortcutDefault || '';
+      });
+      return map;
+    }
+
+    function namesFrom(inputs) {
+      const map = {};
+      inputs.forEach((input) => {
+        const id = input.dataset.shortcutInput;
+        map[id] = { id: input.dataset.nameId || id, en: input.dataset.nameEn || id };
+      });
+      return map;
+    }
+
+    function applyMap(inputs, map) {
+      inputs.forEach((input) => {
+        if (document.activeElement !== input) input.value = map[input.dataset.shortcutInput] || '';
+      });
+    }
+
+    function renderWarning(root, map, names) {
+      const warning = root.querySelector('[data-shortcut-warning]');
+      const idTarget = root.querySelector('[data-shortcut-warning-id]');
+      const enTarget = root.querySelector('[data-shortcut-warning-en]');
+      if (!warning || !idTarget || !enTarget) return;
+
+      const groups = new Map();
+      Object.keys(map).forEach((actionId) => {
+        const value = (map[actionId] || '').trim().toLowerCase();
+        if (!value) return;
+        if (!groups.has(value)) groups.set(value, []);
+        groups.get(value).push(actionId);
+      });
+      const conflicts = Array.from(groups.entries()).filter(([, ids]) => ids.length > 1);
+
+      if (!conflicts.length) {
+        warning.hidden = true;
+        idTarget.textContent = '';
+        enTarget.textContent = '';
+        return;
+      }
+
+      const idParts = conflicts.map(([value, ids]) => `"${value}": ${ids.map((id) => names[id]?.id || id).join(' dan ')}`);
+      const enParts = conflicts.map(([value, ids]) => `"${value}": ${ids.map((id) => names[id]?.en || id).join(' and ')}`);
+      idTarget.textContent = `Konflik tombol: ${idParts.join('; ')}.`;
+      enTarget.textContent = `Key conflict: ${enParts.join('; ')}.`;
+      warning.hidden = false;
+    }
+
+    function bind(root) {
+      const inputs = collectInputs(root);
+      const defaults = defaultsFrom(inputs);
+      const names = namesFrom(inputs);
+
+      inputs.forEach((input) => {
+        input.addEventListener('input', () => {
+          const map = readMap(defaults);
+          map[input.dataset.shortcutInput] = input.value.slice(0, 1);
+          writeMap(map);
+          renderWarning(root, map, names);
+          document.dispatchEvent(new CustomEvent('porto:shortcuts', { detail: map, bubbles: true }));
+        });
+        input.addEventListener('keydown', (event) => {
+          if (event.key !== 'Enter') return;
+          event.preventDefault();
+          input.blur();
+        });
+      });
+
+      const map = readMap(defaults);
+      applyMap(inputs, map);
+      renderWarning(root, map, names);
+    }
+
+    function init() {
+      document.querySelectorAll('[data-shortcut-editor]').forEach((root) => {
+        if (root.dataset.shortcutBound !== 'bound') {
+          root.dataset.shortcutBound = 'bound';
+          bind(root);
+        }
+      });
+    }
+
+    document.addEventListener('astro:page-load', init);
+    init();
+  })();
+</script>
+
+<style>
+  .shortcut-widget { display: grid; gap: var(--space-4); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .shortcut-title { margin: 0; font-size: var(--step-1); font-family: var(--font-display); font-weight: 600; }
+  .shortcut-hint { margin: 0; color: var(--muted); font-size: var(--step--1); }
+  .shortcut-list { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-2); }
+  .shortcut-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding-block: var(--space-2); border-block-start: 1px solid var(--line); }
+  .shortcut-row:first-child { border-block-start: 0; }
+  .shortcut-name { font-size: var(--step--1); }
+  .shortcut-binding { display: inline-flex; align-items: center; gap: var(--space-2); }
+  .shortcut-prefix { color: var(--muted); font-family: var(--font-mono); font-size: var(--step--1); }
+  .shortcut-input { inline-size: 3rem; min-block-size: 36px; padding: var(--space-1) var(--space-2); border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); color: var(--text); font-family: var(--font-mono); font-size: var(--step-0); text-align: center; }
+  .shortcut-input:focus-visible { border-color: var(--accent); }
+  .shortcut-warning { margin: 0; padding: var(--space-2) var(--space-3); border: 1px solid var(--accent); border-radius: var(--radius); background: var(--accent-soft); color: var(--accent); font-size: var(--step--1); }
+</style>
