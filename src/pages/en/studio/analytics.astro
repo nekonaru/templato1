@@ -19,7 +19,15 @@ import B from '~/components/B.astro';
       <div><span class="mono stat-label"><span data-lang="id">Halaman</span><span data-lang="en">Pages</span></span><strong id="stat-pages">0</strong></div>
     </div>
     <div class="container">
-      <button id="stat-export" class="button" type="button">Export CSV</button>
+      <div class="stat-toolbar">
+        <label for="stat-range" class="mono"><span data-lang="id">Rentang</span><span data-lang="en">Range</span></label>
+        <select id="stat-range">
+          <option value="0">All</option>
+          <option value="30">30 days</option>
+          <option value="7">7 days</option>
+        </select>
+        <button id="stat-export" class="button" type="button">Export CSV</button>
+      </div>
       <div id="stat-chart" class="stat-chart" aria-label="Views by page"></div>
       <ul id="stat-list" class="stat-list"></ul>
     </div>
@@ -31,62 +39,76 @@ import B from '~/components/B.astro';
   import { formatNumber } from '~/lib/format.mjs';
 
   (() => {
-    const data = stats();
-    const total = document.getElementById('stat-total');
-    const days = document.getElementById('stat-days');
-    const pages = document.getElementById('stat-pages');
-    if (total) total.textContent = formatNumber(data.total);
-    if (days) days.textContent = formatNumber(data.days);
-    if (pages) pages.textContent = formatNumber(Object.keys(data.pages).length);
-    const list = document.getElementById('stat-list');
-    const chart = document.getElementById('stat-chart');
-    const ranked = (Object.entries(data.pages) as Array<[string, number]>)
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 12);
-    const max = ranked[0]?.[1] || 1;
-    if (list) {
-      ranked.forEach(([path, count]) => {
-        const li = document.createElement('li');
-        const link = document.createElement('a');
-        link.href = path;
-        link.textContent = path;
-        const value = document.createElement('span');
-        value.className = 'mono';
-        value.textContent = String(count);
-        li.append(link, value);
-        list.append(li);
-      });
-      if (!ranked.length) {
-        const empty = document.createElement('li');
-        empty.textContent = 'No visits recorded yet.';
-        list.append(empty);
+    const range = document.getElementById('stat-range') as HTMLSelectElement | null;
+    let ranked: Array<[string, number]> = [];
+
+    function render(): void {
+      const data = stats(Number(range?.value || 0));
+      const total = document.getElementById('stat-total');
+      const days = document.getElementById('stat-days');
+      const pages = document.getElementById('stat-pages');
+      if (total) total.textContent = formatNumber(data.total);
+      if (days) days.textContent = formatNumber(data.days);
+      if (pages) pages.textContent = formatNumber(Object.keys(data.pages).length);
+
+      const list = document.getElementById('stat-list');
+      const chart = document.getElementById('stat-chart');
+      ranked = (Object.entries(data.pages) as Array<[string, number]>)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 12);
+      const max = ranked[0]?.[1] || 1;
+
+      if (list) {
+        list.replaceChildren();
+        ranked.forEach(([path, count]) => {
+          const li = document.createElement('li');
+          const link = document.createElement('a');
+          link.href = path;
+          link.textContent = path;
+          const value = document.createElement('span');
+          value.className = 'mono';
+          value.textContent = formatNumber(count);
+          li.append(link, value);
+          list.append(li);
+        });
+        if (!ranked.length) {
+          const empty = document.createElement('li');
+          empty.textContent = 'No visits recorded yet.';
+          list.append(empty);
+        }
+      }
+
+      if (chart) {
+        chart.replaceChildren();
+        ranked.forEach(([path, count]) => {
+          const row = document.createElement('div');
+          row.className = 'stat-bar-row';
+          const label = document.createElement('span');
+          label.className = 'mono';
+          label.textContent = path;
+          const bar = document.createElement('span');
+          bar.className = 'stat-bar';
+          bar.style.setProperty('--value', `${Math.max(4, Math.round((count / max) * 100))}%`);
+          row.append(label, bar);
+          chart.append(row);
+        });
       }
     }
+
+    range?.addEventListener('change', render);
+    render();
+
     document.getElementById('stat-export')?.addEventListener('click', () => {
+      const days = Number(range?.value || 0);
       const rows = [['path', 'views'], ...ranked];
       const csv = rows.map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
-      link.download = 'analytics.csv';
+      link.download = `analytics-${days || 'all'}.csv`;
       link.click();
       URL.revokeObjectURL(link.href);
     });
-
-    if (chart) {
-      ranked.forEach(([path, count]) => {
-        const row = document.createElement('div');
-        row.className = 'stat-bar-row';
-        const label = document.createElement('span');
-        label.className = 'mono';
-        label.textContent = path;
-        const bar = document.createElement('span');
-        bar.className = 'stat-bar';
-        bar.style.setProperty('--value', `${Math.max(4, Math.round((count / max) * 100))}%`);
-        row.append(label, bar);
-        chart.append(row);
-      });
-    }
   })();
 </script>
 
@@ -95,6 +117,9 @@ import B from '~/components/B.astro';
   .stats-grid > div { padding: var(--space-5); border: 1px solid var(--line); background: var(--surface); display: grid; gap: var(--space-2); }
   .stat-label { font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
   .stats-grid strong { font-family: var(--font-display); font-size: var(--step-3); font-weight: 400; }
+  .stat-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-block-end: var(--space-5); }
+  .stat-toolbar label { font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .stat-toolbar select { padding: var(--space-2) var(--space-3); border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-size: var(--step--1); }
   .stat-chart { display: grid; gap: var(--space-2); margin-block-end: var(--space-6); }
   .stat-bar-row { display: grid; grid-template-columns: minmax(6rem, 14rem) 1fr; gap: var(--space-4); align-items: center; }
   .stat-bar-row .mono { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }

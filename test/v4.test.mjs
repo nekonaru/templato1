@@ -57,7 +57,7 @@ test('workspace has scratchpad and checklist', () => {
 });
 
 test('analytics can export CSV', () => {
-  assert.match(read('src/pages/analytics.astro'), /analytics\.csv/);
+  assert.match(read('src/pages/analytics.astro'), /analytics-\$\{days/);
 });
 
 test('PWA install and share card are wired', () => {

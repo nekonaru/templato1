@@ -280,6 +280,12 @@ npm run build && npm run links
 | `npm run lint:dash` | Tidak ada em dash atau en dash dalam berkas sumber |
 | `npm run links` | Tidak ada tautan internal rusak pada hasil build |
 | `npm run lint:secrets` | Tidak ada pola kredensial di repositori |
+| `npm run audit:a11y` | Urutan judul, label, dan alt teks pada situs hasil build |
+| `npm run audit:meta` | Judul unik plus canonical, OG, hreflang, dan lang di setiap halaman |
+| `npm run i18n:parity` | Setiap kunci UI ada di kedua bahasa |
+| `npm run audit:perf` | Ukuran JS dan berkas tetap dalam batas |
+| `npm run audit:lighthouse` | Pemeriksaan proxy bergaya Lighthouse pada halaman utama |
+| `npm run validate:content` | Tidak ada slug, id duplikat, atau referensi gambar hilang |
 
 Aturan lint dijalankan lewat skrip di `package.json` dan hook pre-commit yang dipasang dengan `node scripts/install-hooks.mjs`.
 

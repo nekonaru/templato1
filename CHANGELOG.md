@@ -1,3 +1,23 @@
+## v6.1.0
+
+Polish pass: dependency security, reusable canvas field, and analytics controls.
+
+### New features
+
+- **Analytics range filter.** Switch between all time, 30 days, and 7 days, with CSV names that match the range.
+- **Multiple canvas fields.** The animated canvas can now appear more than once per page and is demonstrated in the component lab.
+
+### Improvements
+
+- **Meta audit in verify.** Unique titles and SEO tags are checked in the main verification chain.
+- **Audit documentation.** README lists every audit command next to the checks it performs.
+- **Dependency overrides.** Pinned `css-select` and `css-what` to patched versions, clearing four moderate advisories without downgrading Astro.
+- **Lab coverage.** Every shared primitive is now exercised, including the canvas field.
+
+### Bug fixes
+
+- **Canvas field id collision.** Replaced the fixed element id with a guarded data attribute so repeated instances no longer conflict.
+
 ## v6.0.0
 
 A large feature release across content, media, personalization, discovery, and the build pipeline.

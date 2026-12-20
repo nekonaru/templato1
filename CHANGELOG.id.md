@@ -1,3 +1,23 @@
+## v6.1.0
+
+Penyempurnaan: keamanan dependency, canvas field yang bisa dipakai ulang, dan kontrol analytics.
+
+### Fitur baru
+
+- **Filter rentang analytics.** Pilih semua waktu, 30 hari, atau 7 hari, dengan nama CSV yang sesuai rentang.
+- **Beberapa canvas field.** Kanvas animasi kini bisa muncul lebih dari sekali per halaman dan didemokan di lab komponen.
+
+### Peningkatan
+
+- **Audit meta di verify.** Judul unik dan tag SEO diperiksa di rantai verifikasi utama.
+- **Dokumentasi audit.** README mencantumkan setiap perintah audit di samping pemeriksaan yang dijalankannya.
+- **Override dependency.** `css-select` dan `css-what` dipin ke versi yang sudah diperbaiki, menghapus empat advisory moderat tanpa menurunkan Astro.
+- **Cakupan lab.** Semua primitive bersama kini dipakai, termasuk canvas field.
+
+### Perbaikan bug
+
+- **Tabrakan id canvas field.** Id elemen tetap diganti atribut data yang dijaga, sehingga instance berulang tidak lagi bentrok.
+
 ## v6.0.0
 
 Rilis fitur besar di konten, media, personalisasi, penemuan, dan pipeline build.

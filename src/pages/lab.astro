@@ -11,6 +11,7 @@ import Dialog from '~/components/Dialog.astro';
 import EmptyState from '~/components/EmptyState.astro';
 import CompareSlider from '~/components/CompareSlider.astro';
 import Markdown from '~/components/Markdown.astro';
+import CanvasField from '~/components/CanvasField.astro';
 import FavoriteButton from '~/components/FavoriteButton.astro';
 import ShareButton from '~/components/ShareButton.astro';
 import PhilosophyDiagram from '~/components/PhilosophyDiagram.astro';
@@ -115,6 +116,11 @@ const rows = [
       <Card>
         <SectionHeader eyebrow="09 / Diagram" id="Diagram" en="Diagram" />
         <PhilosophyDiagram />
+      </Card>
+
+      <Card>
+        <SectionHeader eyebrow="10 / Canvas" id="Kanvas" en="Canvas" />
+        <CanvasField />
       </Card>
     </div>
   </section>

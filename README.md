@@ -280,6 +280,12 @@ npm run build && npm run links
 | `npm run lint:dash` | No em dash or en dash in source files |
 | `npm run links` | No broken internal links in the build output |
 | `npm run lint:secrets` | No credential patterns in the repository |
+| `npm run audit:a11y` | Heading order, labels, and alt text on the built site |
+| `npm run audit:meta` | Unique titles plus canonical, OG, hreflang, and lang on every page |
+| `npm run i18n:parity` | Every UI key exists in both languages |
+| `npm run audit:perf` | JS and file size stay within budget |
+| `npm run audit:lighthouse` | Lighthouse style proxy checks on key pages |
+| `npm run validate:content` | No duplicate slugs, ids, or missing image references |
 
 Lints are enforced by the scripts in `package.json` and by the pre-commit hook installed with `node scripts/install-hooks.mjs`.
 

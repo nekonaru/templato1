@@ -1,8 +1,12 @@
 {
   "name": "templato1",
-  "version": "6.0.0",
+  "version": "6.1.0",
   "private": true,
   "license": "MIT",
+  "overrides": {
+    "css-select": "7.0.0",
+    "css-what": "8.1.0"
+  },
   "type": "module",
   "description": "A bilingual multi persona portfolio starter built with Astro.",
   "scripts": {
@@ -13,7 +17,7 @@
     "preview": "astro preview",
     "check": "astro check",
     "test": "node --test --experimental-test-coverage --test-coverage-lines=70 --test-coverage-functions=70 --test-coverage-branches=60 test/*.test.mjs",
-    "verify": "npm run check && npm run test && npm run i18n:parity && npm run build && npm run scope:links && npm run lint:dash",
+    "verify": "npm run check && npm run test && npm run i18n:parity && npm run build && npm run scope:links && npm run audit:meta && npm run lint:dash",
     "verify:fast": "npm run check && npm run test && npm run lint:dash",
     "lint:dash": "node scripts/check-dashes.mjs",
     "lint:secrets": "node scripts/check-secrets.mjs",

@@ -14,14 +14,19 @@ export function trackView(path) {
   createStorage().set('views', views);
 }
 
-export function stats() {
+/**
+ * @param {number} [days] 0 means all recorded days
+ */
+export function stats(days = 0) {
   const views = read();
-  const total = Object.values(views).reduce((sum, day) => sum + Object.values(day).reduce((a, b) => a + b, 0), 0);
+  const cutoff = days > 0 ? new Date(Date.now() - days * 86400000).toISOString().slice(0, 10) : '';
+  const entries = Object.entries(views).filter(([date]) => !cutoff || date >= cutoff);
+  const total = entries.reduce((sum, [, day]) => sum + Object.values(day).reduce((a, b) => a + b, 0), 0);
   const pages = {};
-  Object.values(views).forEach((day) => {
+  entries.forEach(([, day]) => {
     Object.entries(day).forEach(([path, count]) => {
       pages[path] = (pages[path] || 0) + count;
     });
   });
-  return { total, days: Object.keys(views).length, pages };
+  return { total, days: entries.length, pages };
 }
